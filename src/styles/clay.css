@@ -1,0 +1,164 @@
+/* Claymorphism Design Tokens & Reusable Utilities */
+
+:root {
+  --bg-main: #FFF5E6;
+  --bg-card: #FFFAF2;
+  --bg-secondary: #F5E5CE;
+  --color-primary: #279B65;
+  --color-primary-dark: #145C49;
+  --color-primary-soft: #DDF2D5;
+  --text-primary: #263832;
+  --text-secondary: #8A8175;
+  --color-highlight: #FFFFFF;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  /* Accessible visible focus rings across all interactive elements */
+  :focus-visible {
+    outline: 2.5px solid #279B65;
+    outline-offset: 3px;
+  }
+}
+
+/* Primary Clay Surface Card */
+.clay-card {
+  background: #FFFAF2;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    8px 12px 24px rgba(166, 122, 70, 0.13),
+    inset 3px 3px 8px rgba(255, 255, 255, 0.9),
+    inset -4px -4px 10px rgba(210, 176, 130, 0.12);
+}
+
+.clay-card-sm {
+  background: #FFFAF2;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    6px 9px 18px rgba(166, 122, 70, 0.11),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.9),
+    inset -3px -3px 8px rgba(210, 176, 130, 0.1);
+}
+
+/* Floating Navigation Pill */
+.clay-nav {
+  background: rgba(255, 250, 242, 0.94);
+  backdrop-filter: blur(10px);
+  border-radius: 36px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 28px rgba(166, 122, 70, 0.13),
+    inset 3px 3px 8px rgba(255, 255, 255, 0.95),
+    inset -3px -4px 9px rgba(210, 176, 130, 0.12);
+}
+
+/* Primary Green Clay Button */
+.clay-btn-primary {
+  background: #279B65;
+  color: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 8px 18px rgba(39, 155, 101, 0.28),
+    inset 2px 3px 6px rgba(255, 255, 255, 0.34),
+    inset -3px -4px 8px rgba(20, 92, 73, 0.35);
+}
+
+.clay-btn-primary:hover {
+  background: #228B5A;
+}
+
+/* Secondary Cream Clay Button */
+.clay-btn-secondary {
+  background: #FFFAF2;
+  color: #263832;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    5px 8px 16px rgba(166, 122, 70, 0.12),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.92),
+    inset -3px -3px 7px rgba(210, 176, 130, 0.14);
+}
+
+.clay-btn-secondary:hover {
+  background: #FFFDF8;
+}
+
+/* Soft Green Clay Button / Active Nav Container */
+.clay-btn-soft {
+  background: #DDF2D5;
+  color: #145C49;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    4px 6px 14px rgba(39, 155, 101, 0.12),
+    inset 2px 2px 5px rgba(255, 255, 255, 0.8),
+    inset -2px -3px 6px rgba(39, 155, 101, 0.12);
+}
+
+.clay-btn-soft:hover {
+  background: #D1ECC7;
+}
+
+/* Recessed Clay Input / Well */
+.clay-inset {
+  background: #F5E5CE;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 3px 4px 8px rgba(166, 122, 70, 0.15),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.72);
+}
+
+.clay-input {
+  background: #FFF9EF;
+  border-radius: 16px;
+  border: 1.5px solid rgba(210, 176, 130, 0.35);
+  box-shadow:
+    inset 2px 3px 6px rgba(166, 122, 70, 0.1),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+}
+
+.clay-input:focus {
+  border-color: #279B65;
+  background: #FFFFFF;
+}
+
+/* Clay Icon Container */
+.clay-icon-tile {
+  background: #FFF5E6;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    5px 8px 16px rgba(166, 122, 70, 0.11),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.9),
+    inset -3px -3px 7px rgba(210, 176, 130, 0.12);
+}
+
+/* Soft edge blending for studio clay renders against cream surfaces */
+.clay-image-blend {
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 72%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 72%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

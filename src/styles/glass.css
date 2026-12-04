@@ -1,0 +1,709 @@
+/* Softly v3 — Strict Monochromatic Eggshell Glass, Parallax Water Droplets, Water Ripples & Kinetic Motion */
+
+:root {
+  --bg: #f6f1e6;
+  --bg-highlight: #fcf9f2;
+  --bg-shade: #ebe2d0;
+  --glass: rgba(255, 253, 248, 0.64);
+  --glass-strong: rgba(253, 250, 243, 0.88);
+  --line: rgba(28, 24, 19, 0.095);
+  --surface-soft: rgba(28, 24, 19, 0.055);
+  --tx: #1a1815;
+  --mut: #655d52;
+  --bronze: #8c785b;
+  --sz: 58px;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f1e6;
+  --glass: rgba(255, 253, 248, 0.64);
+  --glass-strong: rgba(253, 250, 243, 0.88);
+  --line: rgba(28, 24, 19, 0.095);
+  --surface-soft: rgba(28, 24, 19, 0.055);
+  --tx: #1a1815;
+  --mut: #655d52;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background: radial-gradient(
+      ellipse 120% 90% at 50% 10%,
+      var(--bg-highlight) 0%,
+      var(--bg) 52%,
+      var(--bg-shade) 100%
+    );
+    background-attachment: fixed;
+    color: var(--tx);
+    font-family: "Rajdhani", "Battambang", "Khmer OS Battambang", system-ui, -apple-system, sans-serif;
+    letter-spacing: 0;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  /* Hide all scrollbars globally while keeping mouse, trackpad, touch, and keyboard scrolling smooth */
+  html,
+  body,
+  * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+  }
+
+  /* Critical for Khmer Unicode OpenType shaping (HarfBuzz/Blink):
+     any non-zero letter-spacing breaks Khmer coengs (ជើងអក្សរ) & vowel reordering (េ ែ ៃ). */
+  html[lang="km"],
+  html[lang="km"] * {
+    letter-spacing: 0 !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Rajdhani", "Koulen", "Khmer OS Koulen", "Battambang", system-ui, sans-serif;
+    font-synthesis-weight: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(26, 24, 21, 0.72);
+    outline-offset: 2px;
+  }
+}
+
+/* Primary Softly Eggshell Liquid Glass Surface */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 32px -16px rgba(42, 34, 22, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+/* Pure Tonal Daylight Caustic Light Washes (Zero Multi-Color Blobs) */
+.caustic-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.caustic-1 {
+  width: 56vmax;
+  height: 56vmax;
+  left: -14vmax;
+  top: -18vmax;
+  background: radial-gradient(circle, rgba(255, 254, 250, 0.95) 0%, rgba(255, 252, 244, 0) 70%);
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+.caustic-2 {
+  width: 52vmax;
+  height: 52vmax;
+  right: -14vmax;
+  bottom: -16vmax;
+  background: radial-gradient(circle, rgba(220, 206, 182, 0.58) 0%, rgba(220, 206, 182, 0) 72%);
+  animation: drift 28s ease-in-out infinite alternate-reverse;
+}
+
+.caustic-3 {
+  width: 42vmax;
+  height: 22vmax;
+  left: 28%;
+  top: 22%;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.75), rgba(236, 225, 204, 0.28));
+  transform: rotate(-18deg);
+  animation: causticSweep 18s ease-in-out infinite alternate;
+}
+
+@keyframes causticSweep {
+  0% {
+    transform: translate3d(-4vmax, -2vmax, 0) rotate(-18deg) scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(5vmax, 3vmax, 0) rotate(-10deg) scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+/* Crystal-Clear Optical Water Droplets on Warm Eggshell Canvas */
+.water-droplet {
+  position: absolute;
+  display: block;
+  background:
+    radial-gradient(
+      circle at 28% 24%,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.28) 23%,
+      rgba(255, 255, 255, 0.03) 56%,
+      rgba(255, 252, 244, 0.45) 85%,
+      rgba(255, 255, 255, 0.78) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 6px 13px -2px rgba(58, 46, 28, 0.17),
+    0 1.5px 3px rgba(58, 46, 28, 0.11),
+    inset 1.5px 2px 3.5px rgba(82, 72, 58, 0.16),
+    inset -2px -2.5px 4.5px rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(1.5px) brightness(1.04) contrast(1.06);
+  -webkit-backdrop-filter: blur(1.5px) brightness(1.04) contrast(1.06);
+  will-change: transform;
+  animation: waterDropletFloat ease-in-out infinite alternate;
+}
+
+.water-droplet-glint {
+  position: absolute;
+  top: 15%;
+  left: 19%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.95);
+  transform: rotate(-28deg);
+}
+
+.water-droplet-glint-sub {
+  position: absolute;
+  bottom: 18%;
+  right: 22%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+}
+
+/* Concentric Crystal Water Ripple Wave on Click / App Switch */
+.water-ripple-ring {
+  position: fixed;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1.25px solid rgba(26, 24, 21, 0.14);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 12px rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%) scale(0.12);
+  animation: waterRippleExpand 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.water-ripple-ring-inner {
+  animation-delay: 0.14s;
+  opacity: 0;
+}
+
+@keyframes waterRippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0.72;
+  }
+  65% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes waterDropletFloat {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--drop-rot, 0deg)) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5px, -3.5px, 0) rotate(calc(var(--drop-rot, 0deg) + 3.5deg)) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-2px, 3px, 0) rotate(calc(var(--drop-rot, 0deg) - 2.5deg)) scale(0.98);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(7vmax, 5vmax) scale(1.12);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+}
+
+@keyframes heroin {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(24px);
+    filter: blur(8px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes bump {
+  35% {
+    transform: scale(1.24) translateY(-6px);
+  }
+  70% {
+    transform: scale(0.96) translateY(0);
+  }
+}
+
+@keyframes stagePulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@keyframes toastAnim {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.9);
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.95);
+  }
+}
+
+.hero-in {
+  animation: heroin 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.rise {
+  animation: rise 0.58s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.float {
+  animation: float 5.2s ease-in-out infinite;
+}
+
+/* Precision Architectural Gyroscopic Orbital Rings */
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 24, 21, 0.11);
+  animation: spin linear infinite;
+  pointer-events: none;
+}
+
+.ring-dashed {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(140, 120, 91, 0.24);
+  animation: spin linear infinite;
+  pointer-events: none;
+}
+
+.ring i {
+  position: absolute;
+  top: -3.5px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--tx);
+  box-shadow:
+    0 0 0 2.5px rgba(246, 241, 230, 0.9),
+    0 0 12px 1px rgba(26, 24, 21, 0.28);
+}
+
+.ring-bronze i {
+  background: var(--bronze);
+  box-shadow:
+    0 0 0 2.5px rgba(246, 241, 230, 0.9),
+    0 0 12px 1px rgba(140, 120, 91, 0.34);
+}
+
+.stage-pulse-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 24, 21, 0.16);
+  pointer-events: none;
+  animation: stagePulse 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Refined Monochromatic Obsidian-Bronze Shimmering Title */
+.name-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1a1815 0%,
+    #7c694e 25%,
+    #1a1815 50%,
+    #7c694e 75%,
+    #1a1815 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Bespoke V Software Wordmark Architectural Styling */
+.brand-v-letter {
+  background: linear-gradient(
+    135deg,
+    #141210 0%,
+    #8c785b 48%,
+    #1a1815 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7.5s linear infinite;
+}
+
+.brand-emblem-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-emblem-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -80%;
+  width: 55%;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgba(255, 252, 244, 0.42),
+    transparent
+  );
+  transform: skewX(-22deg);
+  transition: left 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.group:hover .brand-emblem-sheen::after,
+.brand-emblem-sheen:hover::after {
+  left: 135%;
+}
+
+.bump {
+  animation: bump 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.toast-pill {
+  animation: toastAnim 2.2s ease both;
+}
+
+/* Right Workspace Active Panel (Compact & Fullscreen Expanded States) */
+.softly-panel {
+  position: fixed;
+  top: 52px;
+  bottom: 122px;
+  right: 16px;
+  width: 368px;
+  z-index: 15;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(70px) scale(0.95);
+  transition:
+    top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    right 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.35s ease;
+}
+
+.softly-panel.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.softly-panel.open.expanded {
+  top: 48px;
+  bottom: 16px;
+  right: 16px;
+  width: calc(100vw - 32px);
+  z-index: 25;
+  background: rgba(252, 249, 241, 0.93);
+  backdrop-filter: blur(36px) saturate(1.25);
+  -webkit-backdrop-filter: blur(36px) saturate(1.25);
+}
+
+/* Physics-Driven macOS Dock Items */
+.di {
+  position: relative;
+  width: var(--sz);
+  height: var(--sz);
+  --s: 1;
+  --x: 0px;
+  animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.ico {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 23%;
+  display: grid;
+  place-items: center;
+  transform: translateX(var(--x)) scale(var(--s));
+  transform-origin: 50% 100%;
+  box-shadow:
+    0 10px 20px -8px rgba(28, 24, 18, 0.38),
+    inset 0 1px 0 rgba(255, 252, 245, 0.34);
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sz) * var(--s) + 18px);
+  transform: translateX(calc(-50% + var(--x))) translateY(6px);
+  padding: 4px 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tx);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px -6px rgba(36, 30, 22, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.di:hover .tip {
+  opacity: 1;
+  transform: translateX(calc(-50% + var(--x)));
+}
+
+.dot {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--tx);
+  box-shadow: 0 0 6px rgba(26, 24, 21, 0.32);
+  transform: translateX(var(--x)) scale(0);
+  transition: transform 0.32s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.dot.on {
+  transform: translateX(var(--x)) scale(1);
+}
+
+/* Shimmering Diagonal Crystal Shine Sweep on Buy CTA */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 42%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 252, 244, 0.36),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shine:hover::after {
+  left: 130%;
+}
+
+/* Shared Glass Subpage Utilities — Strict Monochromatic Eggshell Edition */
+.glass-menubar {
+  background: var(--glass);
+  backdrop-filter: blur(26px) saturate(1.2);
+  -webkit-backdrop-filter: blur(26px) saturate(1.2);
+  border-bottom: 1px solid var(--line);
+}
+
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(26px) saturate(1.2);
+  -webkit-backdrop-filter: blur(26px) saturate(1.2);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 20px 48px -18px rgba(48, 39, 26, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.glass-card-sm {
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 28px -14px rgba(48, 39, 26, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.glass-panel {
+  background: var(--glass-strong);
+  backdrop-filter: blur(28px) saturate(1.25);
+  -webkit-backdrop-filter: blur(28px) saturate(1.25);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 28px 60px -16px rgba(44, 36, 24, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.glass-well {
+  background: rgba(28, 24, 19, 0.045);
+  border-radius: 16px;
+  border: 1px solid rgba(28, 24, 19, 0.085);
+}
+
+.glass-btn-primary {
+  background: linear-gradient(145deg, #2d2925, #141210);
+  color: #faf7f0;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 252, 245, 0.16);
+  box-shadow: 0 10px 24px -8px rgba(20, 18, 16, 0.42);
+}
+
+.glass-btn-primary:hover {
+  filter: brightness(1.12);
+}
+
+.glass-btn-secondary {
+  background: rgba(28, 24, 19, 0.06);
+  color: var(--tx);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+
+.glass-btn-secondary:hover {
+  background: rgba(28, 24, 19, 0.11);
+}
+
+.glass-btn-soft {
+  background: rgba(28, 24, 19, 0.075);
+  color: var(--tx);
+  border-radius: 14px;
+  border: 1px solid rgba(28, 24, 19, 0.13);
+}
+
+.glass-btn-soft:hover {
+  background: rgba(28, 24, 19, 0.14);
+}
+
+.glass-input {
+  background: rgba(255, 254, 250, 0.78);
+  border-radius: 14px;
+  border: 1px solid rgba(28, 24, 19, 0.13);
+  color: var(--tx);
+}
+
+.glass-input::placeholder {
+  color: var(--mut);
+}
+
+.glass-input:focus {
+  border-color: #1a1815;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.glass-scroll {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.glass-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --sz: 42px;
+  }
+
+  .softly-panel {
+    top: auto;
+    bottom: 112px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    height: 295px;
+    transform: translateY(60px) scale(0.96);
+  }
+
+  .softly-panel.open.expanded {
+    top: 48px;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+  }
+}

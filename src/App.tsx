@@ -1,0 +1,74 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { MainLayout } from './layouts/MainLayout';
+import HomePage from './pages/HomePage';
+import MobileAppsPage from './pages/MobileAppsPage';
+import { ClayCard } from './components/ui/ClayCard';
+import { ClayButton } from './components/ui/ClayButton';
+import { useLanguageStore } from './store/languageStore';
+import { getTranslations } from './i18n/translations';
+
+// Route-based code splitting for secondary pages (ProductDetailPage & Cart removed)
+const ProductsPage = lazy(() => import('./pages/ProductsPage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[260px] items-center justify-center">
+      <div className="h-10 w-10 rounded-[14px] bg-[color:var(--surface-soft)] animate-pulse" />
+    </div>
+  );
+}
+
+function NotFoundView() {
+  const lang = useLanguageStore((state) => state.lang);
+  const t = getTranslations(lang);
+
+  return (
+    <ClayCard className="mx-auto max-w-md p-10 text-center">
+      <h1 className="text-xl font-bold text-[color:var(--tx)]">{t.notFound.title}</h1>
+      <p className="mt-2 text-sm text-[color:var(--mut)]">
+        {t.notFound.subtitle}
+      </p>
+      <div className="mt-6">
+        <a href="/">
+          <ClayButton>{t.notFound.backHome}</ClayButton>
+        </a>
+      </div>
+    </ClayCard>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <MainLayout>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/mobile" element={<MobileAppsPage />} />
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/support" element={<SupportPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="*" element={<NotFoundView />} />
+            </Routes>
+          </Suspense>
+        </MainLayout>
+      </BrowserRouter>
+    </MotionConfig>
+  );
+}
