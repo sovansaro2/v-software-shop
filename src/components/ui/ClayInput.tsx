@@ -27,7 +27,7 @@ export function ClayInput({
         {...props}
       />
       {error && (
-        <p className="text-xs font-medium text-rose-600" role="alert">
+        <p className="text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
           {error}
         </p>
       )}
@@ -58,11 +58,11 @@ export function ClayTextarea({
       )}
       <textarea
         id={inputId}
-        className={`glass-input w-full px-3.5 py-2.5 text-sm text-[color:var(--tx)] transition-all duration-150 focus:outline-none ${className}`}
+        className={`glass-input w-full px-3.5 py-2.5 text-sm text-[color:var(--tx)] transition-colors duration-150 focus:outline-none ${className}`}
         {...props}
       />
       {error && (
-        <p className="text-xs font-medium text-rose-600" role="alert">
+        <p className="text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
           {error}
         </p>
       )}

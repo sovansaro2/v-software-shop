@@ -5,6 +5,8 @@ import type { Product } from '../../types/product';
 import { ProductAppIcon } from './ProductAppIcon';
 import { formatPlatforms, formatPrice } from '../../utils/format';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useLanguageStore } from '../../store/languageStore';
+import { GROUNDED_HOVER, MOTION_TRANSITION } from '../../lib/motion';
 
 interface ClayProductCardProps {
   product: Product;
@@ -16,6 +18,8 @@ export function ClayProductCard({
   layout = 'grid',
 }: ClayProductCardProps) {
   const prefersReduced = useReducedMotion();
+  const lang = useLanguageStore((state) => state.lang);
+  const openLabel = lang === 'km' ? 'បើកមើល' : 'Open';
   const inspectUrl =
     product.deviceType === 'mobile'
       ? `/mobile?app=${product.slug}`
@@ -26,7 +30,7 @@ export function ClayProductCard({
       <article className="glass-card-sm flex items-center gap-3.5 p-3.5">
         <Link
           to={inspectUrl}
-          aria-label={`View ${product.name} in workspace`}
+          aria-label={`View ${product.name}`}
           className="shrink-0"
         >
           <ProductAppIcon iconId={product.icon} size="sm" />
@@ -49,11 +53,11 @@ export function ClayProductCard({
 
         <Link
           to={inspectUrl}
-          aria-label={`View ${product.name} in workspace`}
-          title="មើលក្នុងផ្ទាំង"
-          className="glass-btn-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] transition-colors"
+          aria-label={`View ${product.name}`}
+          title={openLabel}
+          className="glass-btn-soft flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors"
         >
-          <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </article>
     );
@@ -61,13 +65,13 @@ export function ClayProductCard({
 
   return (
     <motion.article
-      whileHover={!prefersReduced ? { y: -5, scale: 1.015 } : undefined}
-      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+      whileHover={!prefersReduced ? GROUNDED_HOVER.card : undefined}
+      transition={MOTION_TRANSITION.product}
       className="glass-card flex h-full flex-col p-5 sm:p-6"
     >
       <Link
         to={inspectUrl}
-        className="glass-well flex flex-col items-center py-7 transition-colors hover:bg-white/60"
+        className="glass-well flex flex-col items-center py-7 transition-colors hover:bg-[color:var(--surface)]"
       >
         <ProductAppIcon iconId={product.icon} size="lg" />
       </Link>
@@ -97,9 +101,9 @@ export function ClayProductCard({
         <div className="mt-5 flex items-center justify-end gap-3 pt-1">
           <Link
             to={inspectUrl}
-            className="glass-btn-soft inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors"
+            className="glass-btn-soft inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors"
           >
-            <span>មើលក្នុងផ្ទាំង</span>
+            <span>{openLabel}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

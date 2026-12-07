@@ -28,7 +28,7 @@ export interface Product {
   icon: string;
   /** Two-stop gradient colors [startHex, endHex] for dynamic blobs, orbital rings & button glow */
   colors: [string, string];
-  /** Feature tags displayed as pills in the right panel (e.g., ["AI", "RAW", "Layers"]) */
+  /** Feature highlights displayed in the right panel */
   features: string[];
   screenshots: string[];
   requirements: string[];
@@ -36,8 +36,12 @@ export interface Product {
   isFeatured: boolean;
   status: ProductStatus;
   fileSize?: string;
+  fileSizeBytes?: number;
+  packageUrl?: string;
+  packageFileName?: string;
   releaseDate?: string;
   changelog?: ProductChangelogEntry[];
+  source?: 'cloud' | 'starter';
 }
 
 export interface CategoryInfo {

@@ -4,16 +4,24 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   Globe,
   Monitor,
+  Moon,
   Smartphone,
+  Sun,
   LifeBuoy,
   Info,
+  LogOut,
+  Package,
   User,
   X,
 } from 'lucide-react';
 import { StoreLogo } from './StoreLogo';
 import { ClayIconButton } from '../ui/ClayIconButton';
 import { useLanguageStore } from '../../store/languageStore';
+import { useThemeStore } from '../../store/themeStore';
+import { useAuth } from '../../context/AuthContext';
 import { getTranslations } from '../../i18n/translations';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_TRANSITION } from '../../lib/motion';
 
 interface MobileDrawerProps {
   open: boolean;
@@ -24,15 +32,26 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const location = useLocation();
   const lang = useLanguageStore((state) => state.lang);
   const toggleLang = useLanguageStore((state) => state.toggleLang);
+  const theme = useThemeStore((state) => state.theme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const isDark = theme === 'dark';
+  const { user, profile, isAdmin, needsOnboarding, signOutUser } = useAuth();
   const t = getTranslations(lang);
+  const prefersReduced = useReducedMotion();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const accountRoute = user && !needsOnboarding ? '/account' : '/login';
+  const accountLabel = user
+    ? profile?.displayName || user.displayName || t.login.accountTitle
+    : t.nav.account;
 
   const menuItems = [
     { label: t.nav.desktop, to: '/', icon: Monitor },
     { label: t.nav.mobile, to: '/mobile', icon: Smartphone },
     { label: t.nav.support, to: '/support', icon: LifeBuoy },
     { label: t.nav.about, to: '/about', icon: Info },
-    { label: t.nav.account, to: '/login', icon: User },
+    ...(isAdmin ? [{ label: t.nav.manage, to: '/manage', icon: Package }] : []),
+    { label: accountLabel, to: accountRoute, icon: User },
   ];
 
   useEffect(() => {
@@ -80,16 +99,16 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: prefersReduced ? 0.01 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#2C2418]/28 backdrop-blur-[4px]"
+            className="fixed inset-0 bg-[#1A1815]/28 backdrop-blur-[4px] dark:bg-black/62"
           />
 
           <motion.aside
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            initial={prefersReduced ? { opacity: 0 } : { x: '100%' }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { x: '100%' }}
+            transition={prefersReduced ? { duration: 0.01 } : MOTION_TRANSITION.modal}
             className="glass-panel fixed bottom-3 right-3 top-3 z-10 flex w-[280px] max-w-[85vw] flex-col p-5"
           >
             <div className="flex items-center justify-between border-b border-[color:var(--line)] pb-4">
@@ -101,7 +120,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[color:var(--surface-soft)] text-[color:var(--tx)] transition-colors hover:bg-black/10"
+                className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[color:var(--surface-soft)] text-[color:var(--tx)] transition-colors hover:bg-black/10 dark:hover:bg-white/15"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -121,7 +140,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                     onClick={onClose}
                     className={`flex min-h-[46px] items-center justify-between rounded-[14px] px-3.5 py-2 text-sm font-semibold transition-colors ${
                       active
-                        ? 'border border-[color:var(--line)] bg-white/85 text-[color:var(--tx)] shadow-xs'
+                        ? 'border border-[color:var(--line)] bg-white/85 text-[color:var(--tx)] shadow-xs dark:bg-white/[0.12]'
                         : 'text-[color:var(--mut)] hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]'
                     }`}
                   >
@@ -135,8 +154,26 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
 
               <button
                 type="button"
+                onClick={toggleTheme}
+                className="mt-2 flex min-h-[46px] items-center justify-between rounded-[14px] border border-[color:var(--line)] bg-[color:var(--surface-soft)] px-3.5 py-2 text-sm font-semibold text-[color:var(--tx)] transition-colors hover:bg-white/75 dark:hover:bg-white/[0.12]"
+              >
+                <span className="flex items-center gap-3">
+                  {isDark ? (
+                    <Sun className="h-4 w-4 text-[#E8C98F]" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-[color:var(--bronze)]" aria-hidden="true" />
+                  )}
+                  <span>{isDark ? t.nav.darkMode : t.nav.lightMode}</span>
+                </span>
+                <span className="text-xs text-[color:var(--mut)]">
+                  {isDark ? '→ Light' : '→ Dark'}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={toggleLang}
-                className="mt-2 flex min-h-[46px] items-center justify-between rounded-[14px] border border-[color:var(--line)] bg-[color:var(--surface-soft)] px-3.5 py-2 text-sm font-semibold text-[color:var(--tx)] transition-colors hover:bg-white/75"
+                className="mt-1.5 flex min-h-[46px] items-center justify-between rounded-[14px] border border-[color:var(--line)] bg-[color:var(--surface-soft)] px-3.5 py-2 text-sm font-semibold text-[color:var(--tx)] transition-colors hover:bg-white/75 dark:hover:bg-white/[0.12]"
               >
                 <span className="flex items-center gap-3">
                   <Globe className="h-4 w-4 text-[color:var(--bronze)]" aria-hidden="true" />
@@ -146,10 +183,24 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                   {lang === 'km' ? '→ EN' : '→ ខ្មែរ'}
                 </span>
               </button>
+
+              {user && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await signOutUser();
+                    onClose();
+                  }}
+                  className="mt-1.5 flex min-h-[46px] items-center gap-3 rounded-[14px] border border-[color:var(--line)] bg-[color:var(--surface-soft)] px-3.5 py-2 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.login.signOut}</span>
+                </button>
+              )}
             </nav>
 
             <div className="mt-4 border-t border-[color:var(--line)] pt-3 text-center text-xs text-[color:var(--mut)]">
-              V Software · Liquid Glass Store
+              V Software
             </div>
           </motion.aside>
         </div>

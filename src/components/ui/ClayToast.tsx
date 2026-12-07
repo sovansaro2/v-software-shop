@@ -17,7 +17,7 @@ export function ClayToastContainer() {
         key={latest.id}
         type="button"
         onClick={() => dismissToast(latest.id)}
-        className="toast-pill glass pointer-events-auto fixed left-1/2 top-14 z-50 rounded-full px-4 py-2 text-sm font-medium shadow-xl"
+        className="toast-pill studio-glass-elevated pointer-events-auto fixed left-1/2 top-14 z-50 rounded-full px-4 py-2 text-sm font-medium text-[color:var(--tx)]"
       >
         {latest.message}
       </button>

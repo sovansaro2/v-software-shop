@@ -1,0 +1,447 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Phase 3: Hardened Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'sovansaro2025@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 80 && slug.matches('^[a-z0-9_\\-]+$');
+    }
+
+    function isValidUsernameId(handle) {
+      return handle is string && handle.size() >= 3 && handle.size() <= 24 && handle.matches('^[a-z0-9_\\-]+$');
+    }
+
+    function isValidPlatform(platform) {
+      return platform is string && platform in ['all', 'macOS', 'Windows', 'iOS', 'Android'];
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['km', 'en'];
+    }
+
+    // --- Pillar 2: Standalone Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'username',
+          'photoURL',
+          'preferredPlatform',
+          'preferredLanguage',
+          'bio',
+          'onboardingCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'username',
+          'photoURL',
+          'preferredPlatform',
+          'preferredLanguage',
+          'bio',
+          'onboardingCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 80
+        && data.username is string
+        && isValidUsernameId(data.username)
+        && data.photoURL is string
+        && data.photoURL.size() <= 500
+        && isValidPlatform(data.preferredPlatform)
+        && isValidLanguage(data.preferredLanguage)
+        && data.bio is string
+        && data.bio.size() <= 160
+        && data.onboardingCompleted is bool
+        && data.onboardingCompleted == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'phone',
+          'organization',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'phone',
+          'organization',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.phone is string
+        && data.phone.size() <= 24
+        && data.phone.matches('^[0-9+\\-() ]*$')
+        && data.organization is string
+        && data.organization.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameReservation(data, handle) {
+      return data.keys().hasAll(['uid', 'username', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'username', 'createdAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.username is string
+        && isValidUsernameId(data.username)
+        && data.username == handle
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSoftwareItem(data, softwareId) {
+      return data.keys().hasAll([
+          'id',
+          'slug',
+          'name',
+          'tagline',
+          'taglineEn',
+          'description',
+          'descriptionEn',
+          'category',
+          'deviceType',
+          'platforms',
+          'price',
+          'isFree',
+          'version',
+          'fileSize',
+          'fileSizeBytes',
+          'packageUrl',
+          'packageFileName',
+          'icon',
+          'screenshots',
+          'requirements',
+          'features',
+          'changelogVersion',
+          'changelogDate',
+          'changelogNotes',
+          'releaseDate',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'slug',
+          'name',
+          'tagline',
+          'taglineEn',
+          'description',
+          'descriptionEn',
+          'category',
+          'deviceType',
+          'platforms',
+          'price',
+          'isFree',
+          'version',
+          'fileSize',
+          'fileSizeBytes',
+          'packageUrl',
+          'packageFileName',
+          'icon',
+          'screenshots',
+          'requirements',
+          'features',
+          'changelogVersion',
+          'changelogDate',
+          'changelogNotes',
+          'releaseDate',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == softwareId
+        && data.slug is string
+        && isValidSlug(data.slug)
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.tagline is string
+        && data.tagline.size() <= 140
+        && data.taglineEn is string
+        && data.taglineEn.size() <= 140
+        && data.description is string
+        && data.description.size() <= 2000
+        && data.descriptionEn is string
+        && data.descriptionEn.size() <= 2000
+        && data.category is string
+        && data.category in ['software', 'utilities', 'tools']
+        && data.deviceType is string
+        && data.deviceType in ['desktop', 'mobile']
+        && data.platforms is list
+        && data.platforms.size() >= 1
+        && data.platforms.size() <= 5
+        && data.platforms.hasOnly(['Windows', 'macOS', 'Linux', 'iOS', 'Android'])
+        && data.price is number
+        && data.price >= 0
+        && data.price <= 99999
+        && data.isFree is bool
+        && data.isFree == (data.price == 0)
+        && data.version is string
+        && data.version.size() >= 1
+        && data.version.size() <= 32
+        && data.fileSize is string
+        && data.fileSize.size() >= 1
+        && data.fileSize.size() <= 40
+        && data.fileSizeBytes is number
+        && data.fileSizeBytes >= 0
+        && data.fileSizeBytes <= 1073741824
+        && data.packageUrl is string
+        && data.packageUrl.size() <= 500
+        && data.packageFileName is string
+        && data.packageFileName.size() <= 200
+        && data.icon is string
+        && data.icon.size() >= 1
+        && data.icon.size() <= 500
+        && data.screenshots is list
+        && data.screenshots.size() <= 5
+        && (data.screenshots.size() == 0 || (data.screenshots[0] is string && data.screenshots[0].size() <= 500))
+        && data.requirements is list
+        && data.requirements.size() <= 12
+        && (data.requirements.size() == 0 || (data.requirements[0] is string && data.requirements[0].size() <= 240))
+        && data.features is list
+        && data.features.size() <= 6
+        && (data.features.size() == 0 || (data.features[0] is string && data.features[0].size() <= 40))
+        && data.changelogVersion is string
+        && data.changelogVersion.size() <= 32
+        && data.changelogDate is string
+        && data.changelogDate.size() <= 40
+        && data.changelogNotes is list
+        && data.changelogNotes.size() <= 15
+        && (data.changelogNotes.size() == 0 || (data.changelogNotes[0] is string && data.changelogNotes[0].size() <= 300))
+        && data.releaseDate is string
+        && data.releaseDate.size() >= 1
+        && data.releaseDate.size() <= 40
+        && data.status is string
+        && data.status in ['available', 'coming-soon', 'draft']
+        && data.createdBy is string
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} (Public-safe member profile, owner/admin only) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(userId)/private/contact)
+        && existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))
+        && getAfter(/databases/$(database)/documents/usernames/$(incoming().username)).data.uid == request.auth.uid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().username == existing().username
+        && incoming().createdAt == existing().createdAt
+        && incoming().onboardingCompleted == existing().onboardingCompleted
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'photoURL',
+            'preferredPlatform',
+            'preferredLanguage',
+            'bio',
+            'updatedAt'
+          ])) ||
+          isAdmin()
+        );
+
+      allow delete: if false;
+
+      // --- Subcollection: /users/{userId}/private/{docId} (Pillar 6 PII Isolation + Pillar 1 Master Gate) ---
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'contact'
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == userId;
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'contact'
+          && isOwner(userId)
+          && isValidPrivateContact(incoming(), userId)
+          && incoming().uid == request.auth.uid
+          && incoming().email == request.auth.token.email
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && getAfter(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && docId == 'contact'
+          && isValidPrivateContact(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().email == existing().email
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == userId
+          && (
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+              'phone',
+              'organization',
+              'updatedAt'
+            ])) ||
+            isAdmin()
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // --- Collection: /usernames/{username} (Unique handle reservation) ---
+    match /usernames/{username} {
+      allow get: if isVerifiedUser() && isValidUsernameId(username);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidUsernameId(username)
+        && isValidUsernameReservation(incoming(), username)
+        && incoming().createdAt == request.time
+        && !exists(/databases/$(database)/documents/usernames/$(username))
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == username;
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- Collection: /admins/{userId} (Trusted RBAC lookup — never client writable) ---
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- Collection: /software/{softwareId} (Admin-managed storefront catalog) ---
+    match /software/{softwareId} {
+      allow get: if isValidId(softwareId) && (existing().status == 'available' || isAdmin());
+      allow list: if existing().status == 'available' || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(softwareId)
+        && isValidSoftwareItem(incoming(), softwareId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(softwareId)
+        && isValidSoftwareItem(incoming(), softwareId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug',
+          'name',
+          'tagline',
+          'taglineEn',
+          'description',
+          'descriptionEn',
+          'category',
+          'deviceType',
+          'platforms',
+          'price',
+          'isFree',
+          'version',
+          'fileSize',
+          'fileSizeBytes',
+          'packageUrl',
+          'packageFileName',
+          'icon',
+          'screenshots',
+          'requirements',
+          'features',
+          'changelogVersion',
+          'changelogDate',
+          'changelogNotes',
+          'releaseDate',
+          'status',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(softwareId)
+        && isAdmin();
+    }
+  }
+}

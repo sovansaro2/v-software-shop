@@ -1,13 +1,29 @@
-import { Activity, Camera, Check, Download, FileText, Folder, Search, Sparkles, Wallet } from 'lucide-react';
+import { Activity, Camera, Check, Download, FileText, Folder, Search, Wallet } from 'lucide-react';
+import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 
 interface AppScreenshotPreviewProps {
   screenshotId: string;
 }
 
 /**
- * Translucent macOS desktop & iOS/Android mobile application previews with crisp English + Khmer UI.
+ * Translucent macOS desktop & iOS/Android mobile application previews with crisp English + Khmer UI,
+ * plus full support for uploaded software preview screenshots.
  */
 export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps) {
+  if (isUploadedAssetUrl(screenshotId)) {
+    return (
+      <div className="w-full overflow-hidden rounded-[18px] border border-[color:var(--line)] bg-[color:var(--surface-soft)] shadow-md">
+        <img
+          src={screenshotId}
+          alt="Application preview"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="aspect-video w-full object-cover"
+        />
+      </div>
+    );
+  }
+
   if (screenshotId === 'mobile-camera-studio') {
     return (
       <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
@@ -172,7 +188,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
             <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
           </div>
           <span className="text-xs font-medium text-white/75">Print &amp; PDF Export</span>
-          <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+          <Download className="h-3.5 w-3.5 text-emerald-300" />
         </div>
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <div className="flex flex-col justify-between rounded-xl border border-white/12 bg-white/8 p-4">

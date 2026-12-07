@@ -6,6 +6,9 @@ import HomePage from './pages/HomePage';
 import MobileAppsPage from './pages/MobileAppsPage';
 import { ClayCard } from './components/ui/ClayCard';
 import { ClayButton } from './components/ui/ClayButton';
+import { FirebaseErrorBoundary } from './components/ui/FirebaseErrorBoundary';
+import { FirebaseAuthProvider } from './context/AuthContext';
+import { CatalogProvider } from './context/CatalogContext';
 import { useLanguageStore } from './store/languageStore';
 import { getTranslations } from './i18n/translations';
 
@@ -14,6 +17,11 @@ const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
+const ManageSoftwarePage = lazy(() => import('./pages/ManageSoftwarePage'));
+const ApplicationStudioPage = lazy(
+  () => import('./pages/ApplicationStudioPage')
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -52,23 +60,39 @@ function NotFoundView() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <ScrollToTop />
-        <MainLayout>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/mobile" element={<MobileAppsPage />} />
-              <Route path="/products" element={<ProductsPage />} />
-              <Route path="/support" element={<SupportPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="*" element={<NotFoundView />} />
-            </Routes>
-          </Suspense>
-        </MainLayout>
-      </BrowserRouter>
-    </MotionConfig>
+    <FirebaseErrorBoundary>
+      <FirebaseAuthProvider>
+        <CatalogProvider>
+          <MotionConfig reducedMotion="user">
+            <BrowserRouter>
+              <ScrollToTop />
+              <MainLayout>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/mobile" element={<MobileAppsPage />} />
+                    <Route path="/products" element={<ProductsPage />} />
+                    <Route path="/support" element={<SupportPage />} />
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route path="/manage" element={<ManageSoftwarePage />} />
+                    <Route
+                      path="/manage/new"
+                      element={<ApplicationStudioPage />}
+                    />
+                    <Route
+                      path="/manage/edit/:id"
+                      element={<ApplicationStudioPage />}
+                    />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/account" element={<AccountPage />} />
+                    <Route path="*" element={<NotFoundView />} />
+                  </Routes>
+                </Suspense>
+              </MainLayout>
+            </BrowserRouter>
+          </MotionConfig>
+        </CatalogProvider>
+      </FirebaseAuthProvider>
+    </FirebaseErrorBoundary>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Product } from '../../types/product';
 import { getGradient } from '../../data/products';
 import { ProductAppGlyph } from '../products/ProductAppIcon';
+import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 
 interface MacDockProps {
   products: Product[];
@@ -147,7 +148,7 @@ export function MacDock({
       aria-label="Applications dock"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="glass fixed bottom-[calc(14px+env(safe-area-inset-bottom,0px))] left-1/2 z-20 flex max-w-[calc(100vw-12px)] -translate-x-1/2 items-end gap-1.5 rounded-[26px] px-2.5 py-2 sm:gap-2.5 sm:px-3.5 sm:py-2.5"
+      className="dock-shelf fixed bottom-[calc(16px+env(safe-area-inset-bottom,0px))] left-1/2 z-20 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-end gap-1.5 rounded-[26px] px-3 py-2.5 sm:gap-2.5 sm:px-4 sm:py-2.5"
     >
       {/* Clipped Cursor-Following Liquid Specular Sheen inside Dock Bar */}
       <div
@@ -156,44 +157,56 @@ export function MacDock({
       >
         <div
           ref={sheenRef}
-          className="absolute inset-y-0 left-0 w-[180px] opacity-0 transition-opacity duration-300"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.22) 45%, transparent 72%)',
-          }}
+          className="absolute inset-y-0 left-0 w-[190px] opacity-0 transition-opacity duration-300 [background:radial-gradient(ellipse_at_50%_50%,rgba(255,255,255,0.92)_0%,rgba(140,120,91,0.12)_48%,transparent_74%)] dark:[background:radial-gradient(ellipse_at_50%_50%,rgba(164,132,255,0.26)_0%,rgba(86,184,255,0.12)_48%,transparent_74%)]"
         />
       </div>
 
-      {products.map((app, i) => (
-        <div
-          key={app.id}
-          ref={(el) => {
-            itemRefs.current[i] = el;
-          }}
-          className={`di ${bouncedIndex === i ? 'bump' : ''}`}
-          style={{ animationDelay: `${0.15 + i * 0.06}s` }}
-        >
-          <span className="tip">{app.name}</span>
-          <button
-            type="button"
-            aria-label={app.name}
-            aria-pressed={activeIndex === i}
-            style={{ background: getGradient(app.colors) }}
-            onPointerEnter={(e) => {
-              if (e.pointerType === 'mouse') onHoverIndex(i);
+      {products.map((app, i) => {
+        const isUploaded = isUploadedAssetUrl(app.icon);
+        return (
+          <div
+            key={app.id}
+            ref={(el) => {
+              itemRefs.current[i] = el;
             }}
-            onClick={() => handleIconClick(i)}
-            className="ico relative overflow-hidden"
+            className={`di ${bouncedIndex === i ? 'bump' : ''}`}
+            style={{ animationDelay: `${0.12 + i * 0.055}s` }}
           >
-            <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/24 via-transparent to-black/15" />
-            <ProductAppGlyph
-              iconId={app.icon}
-              className="relative h-[58%] w-[58%]"
-            />
-          </button>
-          <i className={`dot ${activeIndex === i ? 'on' : ''}`} />
-        </div>
-      ))}
+            <span className="tip">{app.name}</span>
+            <button
+              type="button"
+              aria-label={app.name}
+              aria-pressed={activeIndex === i}
+              style={
+                isUploaded
+                  ? undefined
+                  : {
+                      background: getGradient(app.colors),
+                      boxShadow: `0 6px 14px -6px ${app.colors[0]}66, inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1.5px 3px rgba(0, 0, 0, 0.22)`,
+                    }
+              }
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') onHoverIndex(i);
+              }}
+              onClick={() => handleIconClick(i)}
+              className={`ico relative overflow-hidden ${isUploaded ? 'ico-uploaded' : 'border border-white/20'} ${
+                activeIndex === i
+                  ? 'ring-2 ring-[#8C785B]/60 ring-offset-2 ring-offset-white/80 dark:ring-[#F3D299]/80 dark:ring-offset-[#121426]'
+                  : ''
+              }`}
+            >
+              {!isUploaded && (
+                <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/26 via-transparent to-black/14" />
+              )}
+              <ProductAppGlyph
+                iconId={app.icon}
+                className="relative h-[58%] w-[58%]"
+              />
+            </button>
+            <i className={`dot ${activeIndex === i ? 'on' : ''}`} />
+          </div>
+        );
+      })}
     </nav>
   );
 }

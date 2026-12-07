@@ -70,7 +70,7 @@ export function StoreLogo({ showName = true, size = 'md' }: StoreLogoProps) {
             className={`inline-block w-px self-center bg-gradient-to-b from-transparent via-[#8C785B]/65 to-transparent ${dividerHeight}`}
           />
           <span
-            className={`font-display font-semibold leading-none text-[color:var(--tx)] transition-colors duration-200 group-hover:text-[#5B4D3A] ${softwareTextSize}`}
+            className={`font-display font-semibold leading-none text-[color:var(--tx)] transition-colors duration-200 group-hover:text-[#5B4D3A] dark:group-hover:text-[#E5C996] ${softwareTextSize}`}
           >
             Software
           </span>

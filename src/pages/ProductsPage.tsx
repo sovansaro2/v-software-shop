@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Search } from 'lucide-react';
-import { CATEGORIES, getAvailableProducts } from '../data/products';
+import { CATEGORIES } from '../data/products';
 import type { ProductCategory, ProductPlatform } from '../types/product';
 import { ClayProductCard } from '../components/products/ClayProductCard';
 import { ClayButton } from '../components/ui/ClayButton';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useCatalog } from '../context/CatalogContext';
+import { MOTION_TRANSITION } from '../lib/motion';
 
 type CategoryFilter = 'all' | ProductCategory;
 type PlatformFilter = 'all' | ProductPlatform;
@@ -25,7 +27,7 @@ export default function ProductsPage() {
   const [platform, setPlatform] = useState<PlatformFilter>('all');
   const [query, setQuery] = useState('');
 
-  const availableProducts = useMemo(() => getAvailableProducts(), []);
+  const { allAvailableProducts: availableProducts } = useCatalog();
 
   const handleCategoryChange = (next: CategoryFilter) => {
     setCategory(next);
@@ -59,10 +61,10 @@ export default function ProductsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[color:var(--tx)] sm:text-3xl">
-            All Applications
+            Applications
           </h1>
           <p className="mt-1 text-sm text-[color:var(--mut)]">
-            Focused desktop software and utilities for Windows and macOS.
+            Windows &amp; macOS desktop software.
           </p>
         </div>
 
@@ -76,7 +78,7 @@ export default function ProductsPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by name..."
+            placeholder="Search apps..."
             aria-label="Filter products by name"
             className="glass-input min-h-[42px] w-full pl-10 pr-4 text-sm text-[color:var(--tx)] focus:outline-none"
           />
@@ -97,8 +99,8 @@ export default function ProductsPage() {
             onClick={() => handleCategoryChange('all')}
             className={`min-h-[38px] rounded-[13px] px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors sm:text-sm ${
               category === 'all'
-                ? 'border border-[color:var(--line)] bg-white text-[color:var(--tx)] shadow-xs'
-                : 'border border-[color:var(--line)] bg-white/45 text-[color:var(--mut)] hover:bg-white/75 hover:text-[color:var(--tx)]'
+                ? 'border border-[color:var(--line)] bg-white text-[color:var(--tx)] shadow-xs dark:bg-white/[0.14]'
+                : 'border border-[color:var(--line)] bg-white/45 text-[color:var(--mut)] hover:bg-white/75 hover:text-[color:var(--tx)] dark:bg-white/[0.05] dark:hover:bg-white/[0.1]'
             }`}
           >
             All
@@ -112,8 +114,8 @@ export default function ProductsPage() {
               onClick={() => handleCategoryChange(cat.id)}
               className={`min-h-[38px] rounded-[13px] px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors sm:text-sm ${
                 category === cat.id
-                  ? 'border border-[color:var(--line)] bg-white text-[color:var(--tx)] shadow-xs'
-                  : 'border border-[color:var(--line)] bg-white/45 text-[color:var(--mut)] hover:bg-white/75 hover:text-[color:var(--tx)]'
+                  ? 'border border-[color:var(--line)] bg-white text-[color:var(--tx)] shadow-xs dark:bg-white/[0.14]'
+                  : 'border border-[color:var(--line)] bg-white/45 text-[color:var(--mut)] hover:bg-white/75 hover:text-[color:var(--tx)] dark:bg-white/[0.05] dark:hover:bg-white/[0.1]'
               }`}
             >
               {cat.label}
@@ -132,8 +134,8 @@ export default function ProductsPage() {
               onClick={() => setPlatform(os)}
               className={`min-h-[36px] rounded-[12px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 platform === os
-                  ? 'bg-[#1A1815] text-[#FAF7F0] shadow-sm'
-                  : 'border border-[color:var(--line)] bg-white/45 text-[color:var(--mut)] hover:bg-white/75 hover:text-[color:var(--tx)]'
+                  ? 'bg-[#1A1815] text-[#FAF7F0] shadow-sm dark:bg-[#F5F3EE] dark:text-[#0B0C14]'
+                  : 'border border-[color:var(--line)] bg-white/45 text-[color:var(--mut)] hover:bg-white/75 hover:text-[color:var(--tx)] dark:bg-white/[0.05] dark:hover:bg-white/[0.1]'
               }`}
             >
               {os === 'all' ? 'All OS' : os}
@@ -171,12 +173,11 @@ export default function ProductsPage() {
             {filteredProducts.map((product, index) => (
               <motion.div
                 key={product.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.35,
-                  delay: index * 0.06,
-                  ease: 'easeOut',
+                  ...MOTION_TRANSITION.product,
+                  delay: Math.min(index * 0.035, 0.2),
                 }}
               >
                 <ClayProductCard product={product} layout="row" />
@@ -189,12 +190,11 @@ export default function ProductsPage() {
             {filteredProducts.map((product, index) => (
               <motion.div
                 key={product.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.35,
-                  delay: index * 0.06,
-                  ease: 'easeOut',
+                  ...MOTION_TRANSITION.product,
+                  delay: Math.min(index * 0.035, 0.2),
                 }}
               >
                 <ClayProductCard product={product} layout="grid" />

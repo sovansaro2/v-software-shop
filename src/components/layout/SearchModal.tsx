@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, ArrowRight } from 'lucide-react';
 import { ClayModal } from '../ui/ClayModal';
-import { getAvailableProducts, getProductTagline } from '../../data/products';
+import { getProductTagline } from '../../data/products';
 import { ProductAppIcon } from '../products/ProductAppIcon';
 import { formatPlatforms, formatPrice } from '../../utils/format';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
+import { useCatalog } from '../../context/CatalogContext';
 
 interface SearchModalProps {
   open: boolean;
@@ -17,7 +18,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const lang = useLanguageStore((state) => state.lang);
   const t = getTranslations(lang);
-  const allProducts = useMemo(() => getAvailableProducts(), []);
+  const { allAvailableProducts: allProducts } = useCatalog();
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -68,7 +69,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                 key={product.id}
                 to={targetPath}
                 onClick={onClose}
-                className="flex items-center gap-3.5 rounded-[16px] border border-[color:var(--line)] bg-white/55 p-3 transition-colors hover:border-black/20 hover:bg-white/85"
+                className="flex items-center gap-3.5 rounded-[16px] border border-[color:var(--line)] bg-white/55 p-3 transition-colors hover:border-black/20 hover:bg-white/85 dark:bg-white/[0.05] dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
               >
                 <ProductAppIcon iconId={product.icon} size="xs" />
                 <div className="min-w-0 flex-1">

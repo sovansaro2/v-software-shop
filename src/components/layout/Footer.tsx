@@ -12,7 +12,7 @@ export function Footer() {
 
   return (
     <>
-      <footer className="mt-12 border-t border-[color:var(--line)] bg-[#FAF6EC]/72 px-4 py-6 backdrop-blur-md sm:px-6">
+      <footer className="mt-12 border-t border-[color:var(--line)] bg-[color:var(--glass)] px-4 py-6 backdrop-blur-md sm:px-6">
         <div className="mx-auto flex max-w-[1220px] flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-4">
             <Link to="/" aria-label="V Software Home">

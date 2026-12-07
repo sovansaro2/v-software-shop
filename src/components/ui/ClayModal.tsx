@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { ClayIconButton } from './ClayIconButton';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { MOTION_TRANSITION } from '../../lib/motion';
 
 interface ClayModalProps {
   open: boolean;
@@ -19,6 +21,7 @@ export function ClayModal({
   maxWidthClass = 'max-w-lg',
 }: ClayModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
@@ -54,18 +57,18 @@ export function ClayModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: prefersReduced ? 0.01 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#2C2418]/28 backdrop-blur-[6px]"
+            className="fixed inset-0 bg-[#1A1815]/28 backdrop-blur-[5px] dark:bg-black/62"
           />
 
           <motion.div
             ref={containerRef}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.985, y: 4 }}
+            transition={prefersReduced ? { duration: 0.01 } : MOTION_TRANSITION.modal}
             className={`glass-panel glass-scroll relative z-10 w-full ${maxWidthClass} max-h-[85vh] overflow-y-auto p-6 focus:outline-none`}
           >
             <div className="mb-5 flex items-center justify-between gap-4 border-b border-[color:var(--line)] pb-3.5">

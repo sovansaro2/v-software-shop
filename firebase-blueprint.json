@@ -1,0 +1,393 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe V Software member registration profile linked to Firebase Auth UID (strictly excludes PII such as email and phone).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User full display name (supports Khmer Unicode and Latin scripts).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique lowercase V Software member handle.",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar HTTPS URL or empty string.",
+          "maxLength": 500
+        },
+        "preferredPlatform": {
+          "type": "string",
+          "description": "Primary software platform preference.",
+          "enum": ["all", "macOS", "Windows", "iOS", "Android"]
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Preferred interface language.",
+          "enum": ["km", "en"]
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short optional member bio.",
+          "maxLength": 160
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Indicates whether full registration onboarding has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "username",
+        "photoURL",
+        "preferredPlatform",
+        "preferredLanguage",
+        "bio",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Strictly isolated private PII document (email, phone, organization) owned by a single user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional contact phone number.",
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-() ]*$"
+        },
+        "organization": {
+          "type": "string",
+          "description": "Optional company, studio, or school name.",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private contact record was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent private contact update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "phone",
+        "organization",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Atomic unique handle reservation mapping lowercase username document ID to owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID that owns this reserved handle (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Reserved lowercase handle matching the document ID.",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the handle was reserved (immutable)."
+        }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator lookup record (read-only from client SDKs).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "SoftwareItem": {
+      "title": "SoftwareItem",
+      "description": "Managed V Software storefront listing with uploaded package metadata, auto-detected size, icon, 3-5 screenshots, system requirements, changelog, and pricing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document identifier matching the Firestore document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL-safe lowercase slug for storefront linking.",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Software display name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short Khmer tagline.",
+          "maxLength": 140
+        },
+        "taglineEn": {
+          "type": "string",
+          "description": "Short English tagline.",
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "description": "Full Khmer product description.",
+          "maxLength": 2000
+        },
+        "descriptionEn": {
+          "type": "string",
+          "description": "Full English product description.",
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category.",
+          "enum": ["software", "utilities", "tools"]
+        },
+        "deviceType": {
+          "type": "string",
+          "description": "Target device workspace.",
+          "enum": ["desktop", "mobile"]
+        },
+        "platforms": {
+          "type": "array",
+          "description": "Supported operating systems (1 to 5 values from Windows, macOS, Linux, iOS, Android)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in USD (0 for free software)."
+        },
+        "isFree": {
+          "type": "boolean",
+          "description": "True when price equals 0."
+        },
+        "version": {
+          "type": "string",
+          "description": "Current software version string.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "fileSize": {
+          "type": "string",
+          "description": "Human-readable file size auto-detected on package upload.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fileSizeBytes": {
+          "type": "number",
+          "description": "Exact package size in bytes."
+        },
+        "packageUrl": {
+          "type": "string",
+          "description": "Uploaded software installer URL or empty string.",
+          "maxLength": 500
+        },
+        "packageFileName": {
+          "type": "string",
+          "description": "Original uploaded package filename.",
+          "maxLength": 200
+        },
+        "icon": {
+          "type": "string",
+          "description": "Uploaded app icon URL or built-in preset icon identifier.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Up to 5 uploaded screenshot URLs or preset preview IDs."
+        },
+        "requirements": {
+          "type": "array",
+          "description": "Up to 12 system requirement lines."
+        },
+        "features": {
+          "type": "array",
+          "description": "Up to 6 concise feature highlights."
+        },
+        "changelogVersion": {
+          "type": "string",
+          "description": "Version label for the latest changelog entry.",
+          "maxLength": 32
+        },
+        "changelogDate": {
+          "type": "string",
+          "description": "Release date label for the latest changelog entry.",
+          "maxLength": 40
+        },
+        "changelogNotes": {
+          "type": "array",
+          "description": "Up to 15 release notes for the latest version."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Formatted release date.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "description": "Publication state.",
+          "enum": ["available", "coming-soon", "draft"]
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Admin UID who created this software record (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the software listing was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "tagline",
+        "taglineEn",
+        "description",
+        "descriptionEn",
+        "category",
+        "deviceType",
+        "platforms",
+        "price",
+        "isFree",
+        "version",
+        "fileSize",
+        "fileSizeBytes",
+        "packageUrl",
+        "packageFileName",
+        "icon",
+        "screenshots",
+        "requirements",
+        "features",
+        "changelogVersion",
+        "changelogDate",
+        "changelogNotes",
+        "releaseDate",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Registered member profile documents keyed by Firebase Auth UID (owner/admin read-write, no PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateContact"
+      },
+      "description": "Strictly isolated private contact PII subcollection (only docId == 'contact', owner/admin only)."
+    },
+    "/usernames/{username}": {
+      "schema": {
+        "$ref": "#/entities/UsernameReservation"
+      },
+      "description": "Unique lowercase username reservation lookup collection (created atomically with user registration)."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Trusted administrator lookup collection (client writes strictly forbidden)."
+    },
+    "/software/{softwareId}": {
+      "schema": {
+        "$ref": "#/entities/SoftwareItem"
+      },
+      "description": "Storefront software catalog managed exclusively by verified admins; published items (status == 'available') are publicly readable."
+    }
+  }
+}

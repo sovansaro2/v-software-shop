@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ClayNavigation } from '../components/layout/ClayNavigation';
 import { Footer } from '../components/layout/Footer';
-import { WaterDropletsBackground } from '../components/layout/WaterDropletsBackground';
+import { StarfieldBackground } from '../components/layout/StarfieldBackground';
 import { ClayToastContainer } from '../components/ui/ClayToast';
 
 interface MainLayoutProps {
@@ -13,6 +13,11 @@ export function MainLayout({ children }: MainLayoutProps) {
   const location = useLocation();
   const isFullScreenWorkspace =
     location.pathname === '/' || location.pathname === '/mobile';
+  const isStudioRoute =
+    location.pathname === '/manage/new' ||
+    location.pathname.startsWith('/manage/edit/');
+  const isManageListRoute = location.pathname === '/manage';
+  const isAccountRoute = location.pathname === '/account';
 
   return (
     <div className="relative min-h-screen text-[color:var(--tx)]">
@@ -22,16 +27,32 @@ export function MainLayout({ children }: MainLayoutProps) {
         children
       ) : (
         <div className="relative flex min-h-screen flex-col pt-10">
-          {/* Pure Tonal Daylight Caustic Washes & Transparent Water Droplets */}
+          {/* Pure Luminous Daylight Washes & Interactive Celestial Starfield */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden">
             <div className="caustic-wash caustic-1" />
             <div className="caustic-wash caustic-2" />
             <div className="caustic-wash caustic-3" />
           </div>
-          <WaterDropletsBackground />
+          <StarfieldBackground />
 
-          <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-4 pb-6 pt-6 sm:px-6 sm:pt-8">
-            <div className="mx-auto w-full max-w-[1140px]">{children}</div>
+          <main
+            className={`relative z-10 mx-auto w-full flex-1 px-4 pb-6 pt-5 sm:px-6 sm:pt-7 ${
+              isStudioRoute ? 'max-w-[1560px]' : 'max-w-[1440px]'
+            }`}
+          >
+            <div
+              className={`mx-auto w-full ${
+                isStudioRoute
+                  ? 'max-w-[1520px]'
+                  : isAccountRoute
+                    ? 'max-w-[1380px]'
+                    : isManageListRoute
+                      ? 'max-w-[1260px]'
+                      : 'max-w-[1140px]'
+              }`}
+            >
+              {children}
+            </div>
           </main>
 
           <div className="relative z-10">

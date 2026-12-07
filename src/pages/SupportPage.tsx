@@ -71,7 +71,7 @@ export default function SupportPage() {
         <div className="lg:col-span-6">
           <ClayCard className="p-6 sm:p-7">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-[color:var(--line)] bg-white/75 text-[color:var(--bronze)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-[color:var(--line)] bg-white/75 text-[color:var(--bronze)] dark:bg-white/[0.07]">
                 <MessageSquare className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -120,12 +120,15 @@ export default function SupportPage() {
                     <option
                       key={p.id}
                       value={p.id}
-                      className="bg-[#FAF6EE] text-[#1E222D]"
+                      className="bg-[#FAF6EE] text-[#1E222D] dark:bg-[#121526] dark:text-[#F5F3EE]"
                     >
                       {p.name}
                     </option>
                   ))}
-                  <option value="general" className="bg-[#FAF6EE] text-[#1E222D]">
+                  <option
+                    value="general"
+                    className="bg-[#FAF6EE] text-[#1E222D] dark:bg-[#121526] dark:text-[#F5F3EE]"
+                  >
                     {t.support.generalOption}
                   </option>
                 </select>

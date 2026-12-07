@@ -5,7 +5,7 @@ import type { StageIdleTheme } from '../../data/products';
 import { MacPreviewStage } from './MacPreviewStage';
 import { MacInspectorPanel } from './MacInspectorPanel';
 import { MacDock } from './MacDock';
-import { WaterDropletsBackground } from '../layout/WaterDropletsBackground';
+import { StarfieldBackground } from '../layout/StarfieldBackground';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
 
@@ -93,6 +93,7 @@ export function WorkspaceShowcase({
   const handleClosePanel = useCallback(() => {
     setPanelExpanded(false);
     setActiveIndex(null);
+    setPreviewIndex(null);
   }, []);
 
   const handlePlatformChange = (platform: PlatformFilterOption) => {
@@ -106,14 +107,14 @@ export function WorkspaceShowcase({
 
   const handlePickIndex = (index: number) => {
     setSwipeDirection(0);
-    setPreviewIndex(index);
-    setActiveIndex((prev) => {
-      if (prev === index) {
-        setPanelExpanded(false);
-        return null;
-      }
-      return index;
-    });
+    if (activeIndex === index) {
+      setPanelExpanded(false);
+      setActiveIndex(null);
+      setPreviewIndex(null);
+    } else {
+      setPreviewIndex(index);
+      setActiveIndex(index);
+    }
   };
 
   // Horizontal swipe to next application
@@ -166,6 +167,7 @@ export function WorkspaceShowcase({
           setPanelExpanded(false);
         } else {
           setActiveIndex(null);
+          setPreviewIndex(null);
         }
       } else if (e.key === 'ArrowRight') {
         handleSwipeNext();
@@ -180,13 +182,13 @@ export function WorkspaceShowcase({
 
   return (
     <div className="fixed inset-0 overflow-hidden">
-      {/* Pure Tonal Daylight Caustic Washes & Parallax Transparent Water Droplets */}
+      {/* Pure Luminous Daylight Washes & Interactive Celestial Starfield */}
       <div className="pointer-events-none absolute inset-0">
         <div className="caustic-wash caustic-1" />
         <div className="caustic-wash caustic-2" />
         <div className="caustic-wash caustic-3" />
       </div>
-      <WaterDropletsBackground />
+      <StarfieldBackground />
 
       {/* Optional Platform Segmented Control (Top-Left, clear of Orbital Rings) */}
       {platformFilters && platformFilters.length > 0 && !panelExpanded && (
@@ -206,7 +208,7 @@ export function WorkspaceShowcase({
                 onClick={() => handlePlatformChange(os)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   isActive
-                    ? 'bg-[#1A1815] text-[#FAF7F0] shadow-sm'
+                    ? 'bg-[#1A1815] text-[#FAF7F0] shadow-sm dark:bg-[#F5F3EE] dark:text-[#0B0C14]'
                     : 'text-[color:var(--mut)] hover:text-[color:var(--tx)]'
                 }`}
               >
@@ -217,8 +219,9 @@ export function WorkspaceShowcase({
         </div>
       )}
 
-      {/* Center 3D Specular Tilt, Horizontal Trackpad Swipe & Gyroscopic Orbital Stage */}
+      {/* Center 3D Specular Tilt, Horizontal Trackpad Swipe & 5-App Galaxy Orbital Ring */}
       <MacPreviewStage
+        products={products}
         product={shownProduct}
         shownKey={
           safeShownIndex === null
@@ -226,6 +229,13 @@ export function WorkspaceShowcase({
             : `${selectedPlatform}-${products[safeShownIndex]?.id ?? safeShownIndex}`
         }
         activeIndex={safeShownIndex}
+        selectedIndex={
+          activeIndex !== null && activeIndex < products.length
+            ? activeIndex
+            : previewIndex !== null && previewIndex < products.length
+              ? previewIndex
+              : null
+        }
         totalCount={products.length}
         open={activeIndex !== null}
         swipeDirection={swipeDirection}
@@ -233,6 +243,17 @@ export function WorkspaceShowcase({
         onSwipeNext={handleSwipeNext}
         onSwipePrev={handleSwipePrev}
         onSelectIndex={handlePickIndex}
+        onHoverIndex={(idx) => {
+          if (idx !== null) setSwipeDirection(0);
+          setHoverIndex(idx);
+        }}
+        onActivateStage={() => {
+          if (safeShownIndex !== null) {
+            handlePickIndex(safeShownIndex);
+          } else if (products.length > 0) {
+            handlePickIndex(0);
+          }
+        }}
       />
 
       {/* Right Workspace Active Panel (expands to Fullscreen when the green traffic light is clicked) */}

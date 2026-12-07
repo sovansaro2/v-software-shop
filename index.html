@@ -21,8 +21,25 @@
       href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Koulen&family=Rajdhani:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('v-software-theme');
+          var isDark =
+            saved === 'dark' ||
+            (saved === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.dataset.theme = 'dark';
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F6F1E6] text-[#1A1815] antialiased selection:bg-[#1A1815]/14 selection:text-[#1A1815]">
+  <body class="bg-[color:var(--bg)] text-[color:var(--tx)] antialiased selection:bg-[#1A1815]/14 dark:selection:bg-white/20 selection:text-[color:var(--tx)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -17,7 +17,7 @@ export const IDLE_STAGE_THEME: StageIdleTheme = {
   tagline: 'កម្មវិធីកុំព្យូទ័រ · ជ្រើសកម្មវិធីខាងក្រោម',
   taglineEn: 'Desktop Software · Pick an app below',
   icon: 'softly-core',
-  colors: ['#2D2925', '#151311'],
+  colors: ['#2D2542', '#12101F'],
 };
 
 export const IDLE_MOBILE_STAGE_THEME: StageIdleTheme = {
@@ -26,7 +26,7 @@ export const IDLE_MOBILE_STAGE_THEME: StageIdleTheme = {
   tagline: 'កម្មវិធីទូរស័ព្ទ iOS & Android · ជ្រើសកម្មវិធីខាងក្រោម',
   taglineEn: 'iOS & Android Mobile Apps · Pick an app below',
   icon: 'softly-mobile-core',
-  colors: ['#35302A', '#191714'],
+  colors: ['#36284F', '#141126'],
 };
 
 export const CATEGORIES: CategoryInfo[] = [
@@ -73,7 +73,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '4.2',
     platforms: ['macOS', 'Windows'],
     icon: 'photopro',
-    colors: ['#322D28', '#171513'],
+    colors: ['#FF6B8B', '#C0266A'],
     features: ['AI', 'RAW', 'Layers'],
     screenshots: ['kh-office-export', 'kh-office-main'],
     requirements: [
@@ -114,7 +114,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '3.8',
     platforms: ['macOS', 'Windows'],
     icon: 'videocut',
-    colors: ['#262320', '#11100E'],
+    colors: ['#9366FF', '#4924A8'],
     features: ['4K', 'Effects', 'Export'],
     screenshots: ['rv-downloader-queue', 'rv-view-tabs'],
     requirements: [
@@ -155,7 +155,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '7.0',
     platforms: ['Windows', 'macOS'],
     icon: 'kh-office-editor',
-    colors: ['#3B352E', '#1E1B18'],
+    colors: ['#3DA2FF', '#1752CC'],
     features: ['Docs', 'Sheets', 'Slides'],
     screenshots: ['kh-office-main', 'kh-office-export'],
     requirements: [
@@ -197,7 +197,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '12.1',
     platforms: ['Windows', 'macOS'],
     icon: 'shield',
-    colors: ['#2E2A25', '#141210'],
+    colors: ['#2CE0A0', '#0A7C62'],
     features: ['Virus', 'VPN', 'Live'],
     screenshots: ['rv-downloader-rules', 'rv-view-reader'],
     requirements: [
@@ -238,7 +238,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '2.5',
     platforms: ['macOS', 'Windows', 'Linux'],
     icon: 'codelab',
-    colors: ['#211F1C', '#0E0D0C'],
+    colors: ['#2AD8F2', '#0C568D'],
     features: ['AI', 'Git', 'Debug'],
     screenshots: ['rv-view-reader', 'rv-view-tabs'],
     requirements: [
@@ -279,7 +279,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '5.1',
     platforms: ['macOS', 'Windows'],
     icon: 'beatmaker',
-    colors: ['#39332C', '#1C1915'],
+    colors: ['#FFA23B', '#D9363E'],
     features: ['Mix', 'Synth', 'Loop'],
     screenshots: ['rv-downloader-queue', 'rv-downloader-rules'],
     requirements: [
@@ -320,7 +320,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     version: '1.9',
     platforms: ['macOS', 'Windows'],
     icon: 'cleaner',
-    colors: ['#453D34', '#231F1B'],
+    colors: ['#36E5CF', '#0C8B8E'],
     features: ['Clean', 'Boost', 'Auto'],
     screenshots: ['rv-downloader-rules', 'kh-office-export'],
     requirements: [
@@ -364,7 +364,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '3.4',
     platforms: ['iOS', 'Android'],
     icon: 'snapcam',
-    colors: ['#2F2B26', '#151311'],
+    colors: ['#FF7A59', '#C6286D'],
     features: ['HDR', 'RAW', 'Filters'],
     screenshots: ['mobile-camera-studio', 'mobile-khmer-notes'],
     requirements: [
@@ -405,7 +405,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '2.9',
     platforms: ['iOS', 'Android'],
     icon: 'khmernote',
-    colors: ['#3B352E', '#1D1A17'],
+    colors: ['#FFCA45', '#D97706'],
     features: ['Voice', 'Khmer', 'Sync'],
     screenshots: ['mobile-khmer-notes', 'mobile-finance-dashboard'],
     requirements: [
@@ -446,7 +446,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '4.1',
     platforms: ['iOS', 'Android'],
     icon: 'paytrack',
-    colors: ['#25221E', '#11100E'],
+    colors: ['#16C48B', '#066248'],
     features: ['KHR/USD', 'Budget', 'Report'],
     screenshots: ['mobile-finance-dashboard', 'mobile-khmer-notes'],
     requirements: [
@@ -487,7 +487,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '3.2',
     platforms: ['iOS', 'Android'],
     icon: 'fitpulse',
-    colors: ['#352F29', '#191614'],
+    colors: ['#FF5C82', '#BE123C'],
     features: ['Steps', 'Heart', 'Sleep'],
     screenshots: ['mobile-health-pulse', 'mobile-finance-dashboard'],
     requirements: [
@@ -527,7 +527,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '2.4',
     platforms: ['iOS', 'Android'],
     icon: 'learnkh',
-    colors: ['#2B2722', '#141210'],
+    colors: ['#6C72FF', '#2E34B8'],
     features: ['Audio', 'Quiz', 'Offline'],
     screenshots: ['mobile-khmer-notes', 'mobile-health-pulse'],
     requirements: [
@@ -567,7 +567,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '1.8',
     platforms: ['iOS'],
     icon: 'skycast',
-    colors: ['#423B33', '#221E1A'],
+    colors: ['#3AC4FF', '#0269C2'],
     features: ['Radar', 'Hourly', 'Widget'],
     screenshots: ['mobile-camera-studio', 'mobile-health-pulse'],
     requirements: [
@@ -608,7 +608,7 @@ export const MOBILE_PRODUCTS: Product[] = [
     version: '5.0',
     platforms: ['Android', 'iOS'],
     icon: 'safevault',
-    colors: ['#22201D', '#0E0D0C'],
+    colors: ['#8574FF', '#342E8A'],
     features: ['AES-256', 'FaceID', 'Offline'],
     screenshots: ['mobile-finance-dashboard', 'mobile-camera-studio'],
     requirements: [

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Check, Cpu, HardDrive, Layers, Monitor, Sparkles } from 'lucide-react';
+import { Calendar, Check, Cpu, HardDrive, Layers, Monitor } from 'lucide-react';
 import type { Product } from '../../types/product';
 import {
   getGradient,
@@ -12,6 +12,8 @@ import { useAnimatedCounter } from '../../hooks/useAnimatedCounter';
 import { formatPlatforms } from '../../utils/format';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
+import { useToastStore } from '../../store/toastStore';
+import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 
 interface MacInspectorPanelProps {
   product: Product;
@@ -35,10 +37,38 @@ export function MacInspectorPanel({
 }: MacInspectorPanelProps) {
   const lang = useLanguageStore((state) => state.lang);
   const t = getTranslations(lang);
+  const showToast = useToastStore((state) => state.showToast);
   const animatedPrice = useAnimatedCounter(product.price ?? 0);
 
   const tagline = getProductTagline(product, lang);
   const description = getProductDescription(product, lang);
+
+  const handlePrimaryAction = () => {
+    if (
+      product.isFree &&
+      product.packageUrl &&
+      isUploadedAssetUrl(product.packageUrl)
+    ) {
+      const downloadHref = product.packageFileName
+        ? `${product.packageUrl}?name=${encodeURIComponent(product.packageFileName)}`
+        : product.packageUrl;
+      const anchor = document.createElement('a');
+      anchor.href = downloadHref;
+      anchor.download = product.packageFileName || `${product.slug}`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    }
+
+    const msg = product.isFree
+      ? lang === 'km'
+        ? `កំពុងទាញយក ${product.name} v${product.version}`
+        : `Downloading ${product.name} v${product.version}`
+      : lang === 'km'
+        ? `បានជ្រើសរើស ${product.name} ($${product.price}) · ត្រៀមសម្រាប់ភ្ជាប់ប្រព័ន្ធទូទាត់`
+        : `Selected ${product.name} ($${product.price}) · Ready for payment checkout`;
+    showToast(msg, 'success');
+  };
 
   const delayStyle = (step: number): CSSProperties => ({
     animationDelay: `${0.12 + step * 0.07}s`,
@@ -48,20 +78,20 @@ export function MacInspectorPanel({
     <aside
       aria-label={`${product.name} details panel`}
       aria-hidden={!open}
-      className={`softly-panel glass flex flex-col gap-4 rounded-3xl p-5 shadow-2xl sm:p-6 ${
+      className={`softly-panel studio-glass-elevated flex flex-col gap-4 rounded-3xl p-5 sm:p-6 ${
         open ? 'open' : ''
       } ${expanded ? 'expanded' : ''}`}
     >
       {/* Top Bar: Authentic macOS Traffic Light Buttons (Red ×, Yellow −, Green Fullscreen ⤢) */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center">
         <div className="group flex items-center gap-2">
-          {/* Red Close Button (subtle monochrome stone at rest, subtle tint on hover) */}
+          {/* Red Close Button */}
           <button
             type="button"
             onClick={onClose}
             aria-label={t.panel.close}
             title={t.panel.close}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1A1815]/20 transition-all duration-200 hover:scale-110 group-hover:bg-[#1A1815]/75"
+            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#E0443E]/80 bg-[#FF5F56] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95"
           >
             <svg
               viewBox="0 0 12 12"
@@ -69,14 +99,14 @@ export function MacInspectorPanel({
             >
               <path
                 d="M3.2 3.2 L8.8 8.8 M8.8 3.2 L3.2 8.8"
-                stroke="#FAF7F0"
+                stroke="#4D0000"
                 strokeWidth="1.7"
                 strokeLinecap="round"
               />
             </svg>
           </button>
 
-          {/* Minimize / Restore Button */}
+          {/* Yellow Minimize / Restore Button */}
           <button
             type="button"
             onClick={() => {
@@ -88,7 +118,7 @@ export function MacInspectorPanel({
             }}
             aria-label={expanded ? t.panel.restore : t.panel.minimize}
             title={expanded ? t.panel.restore : t.panel.minimize}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1A1815]/20 transition-all duration-200 hover:scale-110 group-hover:bg-[#8C785B]"
+            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#DEA123]/80 bg-[#FFBD2E] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95"
           >
             <svg
               viewBox="0 0 12 12"
@@ -96,20 +126,19 @@ export function MacInspectorPanel({
             >
               <path
                 d="M2.5 6 H9.5"
-                stroke="#FAF7F0"
+                stroke="#995700"
                 strokeWidth="1.8"
                 strokeLinecap="round"
               />
             </svg>
           </button>
 
-          {/* Fullscreen Expand / Collapse Button */}
+          {/* Green Fullscreen Expand / Collapse Button */}
           <button
             type="button"
             onClick={onToggleExpand}
-            aria-label={expanded ? t.panel.collapse : t.panel.expand}
-            title={expanded ? t.panel.collapse : t.panel.expand}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1A1815]/20 transition-all duration-200 hover:scale-110 group-hover:bg-[#3A342C]"
+            aria-label={expanded ? t.panel.restore : 'Fullscreen'}
+            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#1AAB29]/80 bg-[#27C93F] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95"
           >
             <svg
               viewBox="0 0 12 12"
@@ -118,26 +147,17 @@ export function MacInspectorPanel({
               {expanded ? (
                 <path
                   d="M2.5 5.2 H5.2 V2.5 Z M9.5 6.8 H6.8 V9.5 Z"
-                  fill="#FAF7F0"
+                  fill="#006500"
                 />
               ) : (
                 <path
                   d="M2.6 2.6 H6.8 L2.6 6.8 Z M9.4 9.4 H5.2 L9.4 5.2 Z"
-                  fill="#FAF7F0"
+                  fill="#006500"
                 />
               )}
             </svg>
           </button>
         </div>
-
-        {/* Subtle hint label on the right of the window bar */}
-        <button
-          type="button"
-          onClick={onToggleExpand}
-          className="text-[11px] font-medium text-[color:var(--mut)] transition-colors hover:text-[color:var(--tx)]"
-        >
-          {expanded ? t.panel.collapse : t.panel.expand}
-        </button>
       </div>
 
       {/* Main Content Area: Compact Right Panel vs Expanded Fullscreen View */}
@@ -146,16 +166,35 @@ export function MacInspectorPanel({
         <div key={product.id} className="flex min-h-0 flex-1 flex-col gap-4">
           {/* App Header Row */}
           <div className="rise flex items-center gap-3.5" style={delayStyle(0)}>
-            <div
-              className="relative grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[22%] shadow-lg"
-              style={{ background: getGradient(product.colors) }}
-            >
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 to-transparent" />
-              <ProductAppGlyph
-                iconId={product.icon}
-                className="relative h-[60%] w-[60%]"
-              />
-            </div>
+            {isUploadedAssetUrl(product.icon) ? (
+              <div
+                className="relative h-16 w-16 flex-none overflow-hidden rounded-[22%] border border-[color:var(--line)]"
+                style={{ boxShadow: 'var(--shadow-sm)' }}
+              >
+                <img
+                  src={product.icon}
+                  alt=""
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div
+                className="relative grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[22%] border border-white/15"
+                style={{
+                  background: getGradient(product.colors),
+                  boxShadow:
+                    '0 6px 16px -8px rgba(20, 18, 16, 0.36), inset 0 1px 0 rgba(255, 252, 245, 0.28)',
+                }}
+              >
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/20 to-transparent" />
+                <ProductAppGlyph
+                  iconId={product.icon}
+                  className="relative h-[60%] w-[60%]"
+                />
+              </div>
+            )}
             <div className="min-w-0">
               <div className="truncate text-xl font-bold">{product.name}</div>
               <div className="truncate text-sm text-[color:var(--mut)]">
@@ -164,31 +203,35 @@ export function MacInspectorPanel({
             </div>
           </div>
 
-          {/* Feature Chips */}
-          <div className="flex flex-wrap gap-2">
+          {/* Clean Unboxed Feature Metadata (Zero-Pill Editorial Discipline) */}
+          <div
+            className="rise flex flex-wrap items-center gap-2 border-y border-[color:var(--line)] py-2.5 text-xs font-semibold text-[color:var(--tx)]"
+            style={delayStyle(1)}
+          >
             {product.features.map((feat, idx) => (
-              <span
-                key={feat}
-                className="rise rounded-full bg-[color:var(--surface-soft)] px-3 py-1 text-[13px] font-medium text-[color:var(--tx)]"
-                style={delayStyle(idx + 1)}
-              >
-                {feat}
+              <span key={feat} className="inline-flex items-center gap-2">
+                {idx > 0 && (
+                  <span aria-hidden="true" className="text-[#8C785B]/75">
+                    ·
+                  </span>
+                )}
+                <span>{feat}</span>
               </span>
             ))}
           </div>
 
           {/* Short Description */}
           <p
-            className="rise line-clamp-4 text-xs leading-relaxed text-[color:var(--mut)]"
-            style={delayStyle(3)}
+            className="rise line-clamp-4 text-[13px] leading-relaxed text-[color:var(--mut)]"
+            style={delayStyle(2)}
           >
             {description}
           </p>
 
-          {/* Version / Size / Animated Price 3-Column Grid */}
+          {/* Architectural Hairline-Divided Spec Strip (Version / Size / Price) */}
           <div
-            className="rise mt-auto grid grid-cols-3 gap-2.5"
-            style={delayStyle(4)}
+            className="rise mt-auto grid grid-cols-3 divide-x divide-[color:var(--line)] rounded-2xl border border-[color:var(--line)] bg-white/65 py-3 dark:bg-white/[0.05]"
+            style={delayStyle(3)}
           >
             {(
               [
@@ -202,7 +245,7 @@ export function MacInspectorPanel({
             ).map(([label, val]) => (
               <div
                 key={label}
-                className="rounded-2xl bg-[color:var(--surface-soft)] p-2.5 text-center text-xs text-[color:var(--mut)]"
+                className="px-2 text-center text-[11px] text-[color:var(--mut)]"
               >
                 {label}
                 <b className="mt-0.5 block text-[15px] text-[color:var(--tx)] tabular-nums">
@@ -212,15 +255,12 @@ export function MacInspectorPanel({
             ))}
           </div>
 
-          {/* Shimmering Gradient Purchase CTA Button */}
+          {/* Grounded Primary Action CTA */}
           <button
             type="button"
-            className="shine rise rounded-2xl py-3.5 text-base font-bold text-white transition duration-200 hover:-translate-y-0.5 active:scale-[.97]"
-            style={{
-              ...delayStyle(5),
-              background: getGradient(product.colors),
-              boxShadow: `0 12px 24px -10px ${product.colors[1]}`,
-            }}
+            onClick={handlePrimaryAction}
+            className="studio-btn-champagne rise rounded-2xl py-3.5 text-base font-bold"
+            style={delayStyle(4)}
           >
             {product.isFree
               ? t.panel.downloadFree
@@ -236,36 +276,57 @@ export function MacInspectorPanel({
           {/* Top Fullscreen Hero Header */}
           <div className="flex flex-col justify-between gap-5 border-b border-[color:var(--line)] pb-6 md:flex-row md:items-center">
             <div className="flex items-center gap-5">
-              <div
-                className="relative grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-[23%] shadow-xl sm:h-24 sm:w-24"
-                style={{ background: getGradient(product.colors) }}
-              >
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/35 to-transparent" />
-                <ProductAppGlyph
-                  iconId={product.icon}
-                  className="relative h-[60%] w-[60%]"
-                />
-              </div>
+              {isUploadedAssetUrl(product.icon) ? (
+                <div
+                  className="relative h-20 w-20 flex-none overflow-hidden rounded-[23%] border border-[color:var(--line)] sm:h-24 sm:w-24"
+                  style={{ boxShadow: 'var(--shadow-sm)' }}
+                >
+                  <img
+                    src={product.icon}
+                    alt=""
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="relative grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-[23%] border border-white/15 sm:h-24 sm:w-24"
+                  style={{
+                    background: getGradient(product.colors),
+                    boxShadow:
+                      '0 8px 20px -10px rgba(20, 18, 16, 0.38), inset 0 1px 0 rgba(255, 252, 245, 0.28)',
+                  }}
+                >
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/22 to-transparent" />
+                  <ProductAppGlyph
+                    iconId={product.icon}
+                    className="relative h-[60%] w-[60%]"
+                  />
+                </div>
+              )}
 
               <div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-baseline gap-2.5">
                   <h2 className="text-2xl font-extrabold text-[color:var(--tx)] sm:text-3xl">
                     {product.name}
                   </h2>
-                  <span className="rounded-full bg-[color:var(--surface-soft)] px-3 py-0.5 text-xs font-semibold text-[color:var(--tx)] tabular-nums">
+                  <span className="text-xs font-semibold text-[color:var(--bronze)] tabular-nums">
                     v{product.version}
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-[color:var(--mut)] sm:text-base">
                   {tagline}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {product.features.map((feat) => (
-                    <span
-                      key={feat}
-                      className="rounded-full bg-[color:var(--surface-soft)] px-3 py-1 text-xs font-semibold text-[color:var(--tx)]"
-                    >
-                      {feat}
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[color:var(--tx)]">
+                  {product.features.map((feat, idx) => (
+                    <span key={feat} className="inline-flex items-center gap-2">
+                      {idx > 0 && (
+                        <span aria-hidden="true" className="text-[#8C785B]/75">
+                          ·
+                        </span>
+                      )}
+                      <span>{feat}</span>
                     </span>
                   ))}
                 </div>
@@ -279,11 +340,8 @@ export function MacInspectorPanel({
               </div>
               <button
                 type="button"
-                className="shine min-w-[210px] rounded-2xl px-7 py-3.5 text-base font-bold text-white transition duration-200 hover:-translate-y-0.5 active:scale-[.97]"
-                style={{
-                  background: getGradient(product.colors),
-                  boxShadow: `0 14px 28px -10px ${product.colors[1]}`,
-                }}
+                onClick={handlePrimaryAction}
+                className="studio-btn-champagne min-w-[200px] rounded-2xl px-7 py-3.5 text-base font-bold"
               >
                 {product.isFree
                   ? t.panel.downloadFree
@@ -326,7 +384,7 @@ export function MacInspectorPanel({
 
             <div className="rounded-2xl bg-[color:var(--surface-soft)] p-3.5">
               <div className="flex items-center gap-1.5 text-xs text-[color:var(--mut)]">
-                <Sparkles className="h-3.5 w-3.5 text-[color:var(--bronze)]" />
+                <Calendar className="h-3.5 w-3.5 text-[color:var(--bronze)]" />
                 <span>{t.panel.releaseLabel}</span>
               </div>
               <b className="mt-1 block text-sm text-[color:var(--tx)] tabular-nums">
@@ -339,7 +397,7 @@ export function MacInspectorPanel({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left 7 Columns: Full Description & Application Window Previews */}
             <div className="space-y-5 lg:col-span-7">
-              <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 dark:bg-white/[0.04] sm:p-5">
                 <h3 className="text-sm font-bold text-[color:var(--tx)]">
                   {t.panel.overview}
                 </h3>
@@ -348,16 +406,27 @@ export function MacInspectorPanel({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {product.screenshots.map((shotId) => (
-                  <AppScreenshotPreview key={shotId} screenshotId={shotId} />
-                ))}
-              </div>
+              {product.screenshots.length > 0 && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {product.screenshots.map((shotId, idx) => (
+                    <div
+                      key={`${shotId}-${idx}`}
+                      className={
+                        product.screenshots.length % 2 === 1 && idx === 0
+                          ? 'sm:col-span-2'
+                          : ''
+                      }
+                    >
+                      <AppScreenshotPreview screenshotId={shotId} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Right 5 Columns: System Requirements & Release Notes */}
             <div className="space-y-5 lg:col-span-5">
-              <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 dark:bg-white/[0.04] sm:p-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[color:var(--tx)]">
                   <Cpu className="h-4 w-4 text-[color:var(--bronze)]" />
                   <span>{t.panel.requirements}</span>
@@ -373,7 +442,7 @@ export function MacInspectorPanel({
               </div>
 
               {product.changelog && product.changelog.length > 0 && (
-                <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 sm:p-5">
+                <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 dark:bg-white/[0.04] sm:p-5">
                   <h3 className="text-sm font-bold text-[color:var(--tx)]">
                     {t.panel.changelog}
                   </h3>
