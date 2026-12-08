@@ -219,7 +219,7 @@
         "category": {
           "type": "string",
           "description": "Product category.",
-          "enum": ["software", "utilities", "tools"]
+          "enum": ["software", "utilities", "tools", "games"]
         },
         "deviceType": {
           "type": "string",
@@ -228,7 +228,7 @@
         },
         "platforms": {
           "type": "array",
-          "description": "Supported operating systems (1 to 5 values from Windows, macOS, Linux, iOS, Android)."
+          "description": "Supported operating systems (1 to 6 values from Windows, macOS, Linux, iOS, Android, Web)."
         },
         "price": {
           "type": "number",
@@ -254,15 +254,24 @@
           "type": "number",
           "description": "Exact package size in bytes."
         },
-        "packageUrl": {
-          "type": "string",
-          "description": "Uploaded software installer URL or empty string.",
-          "maxLength": 500
+        "hasPackage": {
+          "type": "boolean",
+          "description": "True when an installer package is stored in software/{id}/private/package."
         },
         "packageFileName": {
           "type": "string",
           "description": "Original uploaded package filename.",
           "maxLength": 200
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Optional 64-character lowercase SHA-256 hex digest of the installer package, or empty string.",
+          "maxLength": 64,
+          "pattern": "^([a-f0-9]{64})?$"
+        },
+        "downloadCount": {
+          "type": "integer",
+          "description": "Total verified installer download count incremented on protected download."
         },
         "icon": {
           "type": "string",
@@ -341,7 +350,6 @@
         "version",
         "fileSize",
         "fileSizeBytes",
-        "packageUrl",
         "packageFileName",
         "icon",
         "screenshots",
@@ -353,6 +361,367 @@
         "releaseDate",
         "status",
         "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SoftwarePrivatePackage": {
+      "title": "SoftwarePrivatePackage",
+      "description": "Protected installer package metadata stored at software/{softwareId}/private/package, readable only by verified admins, active purchasers, or signed-in users for published free software.",
+      "type": "object",
+      "properties": {
+        "softwareId": {
+          "type": "string",
+          "description": "Parent software document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "packageUrl": {
+          "type": "string",
+          "description": "Internal server package reference path or empty string.",
+          "maxLength": 500
+        },
+        "packageFileName": {
+          "type": "string",
+          "description": "Original uploaded package filename.",
+          "maxLength": 200
+        },
+        "fileSizeBytes": {
+          "type": "number",
+          "description": "Exact package size in bytes."
+        },
+        "sha256": {
+          "type": "string",
+          "description": "64-character lowercase SHA-256 hex digest of the installer package, or empty string.",
+          "maxLength": 64,
+          "pattern": "^([a-f0-9]{64})?$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID who last updated this package record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last package update."
+        }
+      },
+      "required": [
+        "softwareId",
+        "packageUrl",
+        "packageFileName",
+        "fileSizeBytes",
+        "sha256",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "UserPurchase": {
+      "title": "UserPurchase",
+      "description": "Admin-granted software purchase entitlement linking a member UID to a paid software ID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the purchaser (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "softwareId": {
+          "type": "string",
+          "description": "Purchased software document ID matching this document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Entitlement status.",
+          "enum": ["active", "revoked"]
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "Admin UID who granted or updated the entitlement.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entitlement was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last entitlement update."
+        }
+      },
+      "required": [
+        "uid",
+        "softwareId",
+        "status",
+        "grantedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "KHQR / ABA PayWay checkout order record created by a signed-in buyer and reconciled by server/admin upon payment confirmation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Order document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the buyer (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "softwareId": {
+          "type": "string",
+          "description": "Target software document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "softwareName": {
+          "type": "string",
+          "description": "Snapshot of the software name at order creation.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "amount": {
+          "type": "number",
+          "description": "Order total in USD (immutable)."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Settlement currency.",
+          "enum": ["USD", "KHR"]
+        },
+        "amountKhr": {
+          "type": "integer",
+          "description": "Equivalent amount in Khmer Riel for KHQR display."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Selected payment rail.",
+          "enum": ["khqr", "aba_payway"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Order payment lifecycle state.",
+          "enum": ["pending", "paid", "failed", "cancelled", "refunded"]
+        },
+        "tranId": {
+          "type": "string",
+          "description": "ABA PayWay / KHQR transaction reference ID (immutable).",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "licenseId": {
+          "type": "string",
+          "description": "Linked LicenseKeyRecord ID once payment is settled, or empty string while pending.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last order update."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "softwareId",
+        "softwareName",
+        "amount",
+        "currency",
+        "amountKhr",
+        "paymentMethod",
+        "status",
+        "tranId",
+        "licenseId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LicenseKeyRecord": {
+      "title": "LicenseKeyRecord",
+      "description": "Admin/server-issued software license key granted to a buyer after verified payment.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "License document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the license holder (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "softwareId": {
+          "type": "string",
+          "description": "Licensed software document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "softwareName": {
+          "type": "string",
+          "description": "Software display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Originating OrderRecord ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "licenseKey": {
+          "type": "string",
+          "description": "Formatted V Software license key (VSW-XXXX-XXXX-XXXX).",
+          "pattern": "^VSW-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "License activation status.",
+          "enum": ["active", "revoked"]
+        },
+        "issuedBy": {
+          "type": "string",
+          "description": "Admin UID who issued or updated the license.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the license was issued (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last license update."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "softwareId",
+        "softwareName",
+        "orderId",
+        "licenseKey",
+        "status",
+        "issuedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry submitted by an authenticated user (owner-only creation, owner/admin read, admin status updates).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Ticket document ID (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the ticket creator (immutable).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Sender name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender contact email.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Related software ID or 'general'.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "description": "Related software display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "description": "Support message body.",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "Ticket lifecycle status.",
+          "enum": ["open", "in-progress", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the ticket was submitted (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last ticket update."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "name",
+        "email",
+        "productId",
+        "productName",
+        "message",
+        "status",
         "createdAt",
         "updatedAt"
       ]
@@ -371,6 +740,12 @@
       },
       "description": "Strictly isolated private contact PII subcollection (only docId == 'contact', owner/admin only)."
     },
+    "/users/{userId}/purchases/{softwareId}": {
+      "schema": {
+        "$ref": "#/entities/UserPurchase"
+      },
+      "description": "Admin-managed software purchase entitlements per member (owner/admin read, admin-only write)."
+    },
     "/usernames/{username}": {
       "schema": {
         "$ref": "#/entities/UsernameReservation"
@@ -387,7 +762,31 @@
       "schema": {
         "$ref": "#/entities/SoftwareItem"
       },
-      "description": "Storefront software catalog managed exclusively by verified admins; published items (status == 'available') are publicly readable."
+      "description": "Storefront software catalog managed exclusively by verified admins; published items (status == 'available') are publicly readable without exposing packageUrl."
+    },
+    "/software/{softwareId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SoftwarePrivatePackage"
+      },
+      "description": "Protected installer package metadata (only docId == 'package'); readable only by admins, active purchasers, or signed-in users for published free software."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/OrderRecord"
+      },
+      "description": "KHQR / ABA PayWay checkout orders (owner creates pending order, owner/admin reads, admin updates settlement status)."
+    },
+    "/licenses/{licenseId}": {
+      "schema": {
+        "$ref": "#/entities/LicenseKeyRecord"
+      },
+      "description": "Issued software license keys (owner/admin reads, admin-only issuance and revocation)."
+    },
+    "/tickets/{ticketId}": {
+      "schema": {
+        "$ref": "#/entities/SupportTicket"
+      },
+      "description": "User support tickets (owner-only creation with status 'open', owner/admin reads, admin status updates)."
     }
   }
 }

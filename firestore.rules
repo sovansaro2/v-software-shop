@@ -27,6 +27,13 @@ service cloud.firestore {
       );
     }
 
+    function hasPurchasedSoftware(uid, softwareId) {
+      return isValidId(uid)
+        && isValidId(softwareId)
+        && exists(/databases/$(database)/documents/users/$(uid)/purchases/$(softwareId))
+        && get(/databases/$(database)/documents/users/$(uid)/purchases/$(softwareId)).data.status == 'active';
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -161,23 +168,22 @@ service cloud.firestore {
           'price',
           'isFree',
           'version',
-          'fileSize',
-          'fileSizeBytes',
-          'packageUrl',
-          'packageFileName',
-          'icon',
-          'screenshots',
-          'requirements',
-          'features',
-          'changelogVersion',
-          'changelogDate',
-          'changelogNotes',
-          'releaseDate',
-          'status',
-          'createdBy',
-          'createdAt',
-          'updatedAt'
-        ])
+        'fileSize',
+        'fileSizeBytes',
+        'packageFileName',
+        'icon',
+        'screenshots',
+        'requirements',
+        'features',
+        'changelogVersion',
+        'changelogDate',
+        'changelogNotes',
+        'releaseDate',
+        'status',
+        'createdBy',
+        'createdAt',
+        'updatedAt'
+      ])
         && data.keys().hasOnly([
           'id',
           'slug',
@@ -194,8 +200,10 @@ service cloud.firestore {
           'version',
           'fileSize',
           'fileSizeBytes',
-          'packageUrl',
+          'hasPackage',
           'packageFileName',
+          'sha256',
+          'downloadCount',
           'icon',
           'screenshots',
           'requirements',
@@ -226,13 +234,13 @@ service cloud.firestore {
         && data.descriptionEn is string
         && data.descriptionEn.size() <= 2000
         && data.category is string
-        && data.category in ['software', 'utilities', 'tools']
+        && data.category in ['software', 'utilities', 'tools', 'games']
         && data.deviceType is string
         && data.deviceType in ['desktop', 'mobile']
         && data.platforms is list
         && data.platforms.size() >= 1
-        && data.platforms.size() <= 5
-        && data.platforms.hasOnly(['Windows', 'macOS', 'Linux', 'iOS', 'Android'])
+        && data.platforms.size() <= 6
+        && data.platforms.hasOnly(['Windows', 'macOS', 'Linux', 'iOS', 'Android', 'Web'])
         && data.price is number
         && data.price >= 0
         && data.price <= 99999
@@ -247,10 +255,11 @@ service cloud.firestore {
         && data.fileSizeBytes is number
         && data.fileSizeBytes >= 0
         && data.fileSizeBytes <= 1073741824
-        && data.packageUrl is string
-        && data.packageUrl.size() <= 500
+        && (!('hasPackage' in data) || data.hasPackage is bool)
         && data.packageFileName is string
         && data.packageFileName.size() <= 200
+        && (!('sha256' in data) || (data.sha256 is string && data.sha256.size() <= 64 && data.sha256.matches('^([a-f0-9]{64})?$')))
+        && (!('downloadCount' in data) || (data.downloadCount is int && data.downloadCount >= 0))
         && data.icon is string
         && data.icon.size() >= 1
         && data.icon.size() <= 500
@@ -277,6 +286,236 @@ service cloud.firestore {
         && data.status in ['available', 'coming-soon', 'draft']
         && data.createdBy is string
         && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSoftwarePackage(data, softwareId) {
+      return data.keys().hasAll([
+          'softwareId',
+          'packageUrl',
+          'packageFileName',
+          'fileSizeBytes',
+          'sha256',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'softwareId',
+          'packageUrl',
+          'packageFileName',
+          'fileSizeBytes',
+          'sha256',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.softwareId is string
+        && isValidId(data.softwareId)
+        && data.softwareId == softwareId
+        && data.packageUrl is string
+        && data.packageUrl.size() <= 500
+        && data.packageFileName is string
+        && data.packageFileName.size() <= 200
+        && data.fileSizeBytes is number
+        && data.fileSizeBytes >= 0
+        && data.fileSizeBytes <= 1073741824
+        && data.sha256 is string
+        && data.sha256.size() <= 64
+        && data.sha256.matches('^([a-f0-9]{64})?$')
+        && data.updatedBy is string
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPurchase(data, userId, softwareId) {
+      return data.keys().hasAll([
+          'uid',
+          'softwareId',
+          'status',
+          'grantedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'softwareId',
+          'status',
+          'grantedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.softwareId is string
+        && isValidId(data.softwareId)
+        && data.softwareId == softwareId
+        && data.status is string
+        && data.status in ['active', 'revoked']
+        && data.grantedBy is string
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'softwareId',
+          'softwareName',
+          'amount',
+          'currency',
+          'amountKhr',
+          'paymentMethod',
+          'status',
+          'tranId',
+          'licenseId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'uid',
+          'softwareId',
+          'softwareName',
+          'amount',
+          'currency',
+          'amountKhr',
+          'paymentMethod',
+          'status',
+          'tranId',
+          'licenseId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == orderId
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.softwareId is string
+        && isValidId(data.softwareId)
+        && data.softwareName is string
+        && data.softwareName.size() >= 1
+        && data.softwareName.size() <= 80
+        && data.amount is number
+        && data.amount >= 0.01
+        && data.amount <= 99999
+        && data.currency is string
+        && data.currency in ['USD', 'KHR']
+        && data.amountKhr is int
+        && data.amountKhr >= 1
+        && data.amountKhr <= 500000000
+        && data.paymentMethod is string
+        && data.paymentMethod in ['khqr', 'aba_payway']
+        && data.status is string
+        && data.status in ['pending', 'paid', 'failed', 'cancelled', 'refunded']
+        && data.tranId is string
+        && data.tranId.size() >= 4
+        && data.tranId.size() <= 32
+        && data.tranId.matches('^[A-Z0-9_\\-]+$')
+        && data.licenseId is string
+        && data.licenseId.size() <= 128
+        && (data.licenseId == '' || isValidId(data.licenseId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLicense(data, licenseId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'softwareId',
+          'softwareName',
+          'orderId',
+          'licenseKey',
+          'status',
+          'issuedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'uid',
+          'softwareId',
+          'softwareName',
+          'orderId',
+          'licenseKey',
+          'status',
+          'issuedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == licenseId
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.softwareId is string
+        && isValidId(data.softwareId)
+        && data.softwareName is string
+        && data.softwareName.size() >= 1
+        && data.softwareName.size() <= 80
+        && data.orderId is string
+        && isValidId(data.orderId)
+        && data.licenseKey is string
+        && data.licenseKey.matches('^VSW-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$')
+        && data.status is string
+        && data.status in ['active', 'revoked']
+        && data.issuedBy is string
+        && isValidId(data.issuedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTicket(data, ticketId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'name',
+          'email',
+          'productId',
+          'productName',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'uid',
+          'name',
+          'email',
+          'productId',
+          'productName',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == ticketId
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.productId is string
+        && isValidId(data.productId)
+        && data.productName is string
+        && data.productName.size() >= 1
+        && data.productName.size() <= 80
+        && data.message is string
+        && data.message.size() >= 5
+        && data.message.size() <= 2000
+        && data.status is string
+        && data.status in ['open', 'in-progress', 'resolved']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -363,6 +602,49 @@ service cloud.firestore {
 
         allow delete: if false;
       }
+
+      // --- Subcollection: /users/{userId}/purchases/{softwareId} (Admin-granted software entitlements) ---
+      match /purchases/{softwareId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(softwareId)
+          && (isOwner(userId) || isAdmin());
+
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && (isOwner(userId) || isAdmin());
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(softwareId)
+          && isAdmin()
+          && isValidUserPurchase(incoming(), userId, softwareId)
+          && incoming().grantedBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/software/$(softwareId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(softwareId)
+          && isAdmin()
+          && isValidUserPurchase(incoming(), userId, softwareId)
+          && incoming().uid == existing().uid
+          && incoming().softwareId == existing().softwareId
+          && incoming().createdAt == existing().createdAt
+          && incoming().grantedBy == request.auth.uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'grantedBy',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(softwareId)
+          && isAdmin();
+      }
     }
 
     // --- Collection: /usernames/{username} (Unique handle reservation) ---
@@ -402,45 +684,241 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && isAdmin();
 
-      allow update: if isVerifiedUser()
+      allow update: if (
+          isVerifiedUser()
+          && isValidId(softwareId)
+          && isValidSoftwareItem(incoming(), softwareId)
+          && incoming().id == existing().id
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isAdmin()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'slug',
+            'name',
+            'tagline',
+            'taglineEn',
+            'description',
+            'descriptionEn',
+            'category',
+            'deviceType',
+            'platforms',
+            'price',
+            'isFree',
+            'version',
+            'fileSize',
+            'fileSizeBytes',
+            'hasPackage',
+            'packageUrl',
+            'packageFileName',
+            'sha256',
+            'icon',
+            'screenshots',
+            'requirements',
+            'features',
+            'changelogVersion',
+            'changelogDate',
+            'changelogNotes',
+            'releaseDate',
+            'status',
+            'updatedAt'
+          ])
+        ) || (
+          isSignedIn()
+          && isValidId(softwareId)
+          && existing().status == 'available'
+          && (
+            existing().isFree == true
+            || hasPurchasedSoftware(request.auth.uid, softwareId)
+            || isAdmin()
+          )
+          && incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount'])
+          && incoming().downloadCount is int
+          && incoming().downloadCount == (('downloadCount' in existing() ? existing().downloadCount : 0) + 1)
+        );
+
+      allow delete: if isVerifiedUser()
         && isValidId(softwareId)
-        && isValidSoftwareItem(incoming(), softwareId)
+        && isAdmin();
+
+      // --- Subcollection: /software/{softwareId}/private/{docId} (Protected installer package URL) ---
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(softwareId)
+          && docId == 'package'
+          && exists(/databases/$(database)/documents/software/$(softwareId))
+          && (
+            isAdmin() || (
+              get(/databases/$(database)/documents/software/$(softwareId)).data.status == 'available'
+              && (
+                get(/databases/$(database)/documents/software/$(softwareId)).data.isFree == true
+                || hasPurchasedSoftware(request.auth.uid, softwareId)
+              )
+            )
+          );
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(softwareId)
+          && docId == 'package'
+          && isAdmin()
+          && isValidSoftwarePackage(incoming(), softwareId)
+          && incoming().updatedBy == request.auth.uid
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/software/$(softwareId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(softwareId)
+          && docId == 'package'
+          && isAdmin()
+          && isValidSoftwarePackage(incoming(), softwareId)
+          && incoming().softwareId == existing().softwareId
+          && incoming().updatedBy == request.auth.uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/software/$(softwareId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'packageUrl',
+            'packageFileName',
+            'fileSizeBytes',
+            'sha256',
+            'updatedBy',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(softwareId)
+          && docId == 'package'
+          && isAdmin();
+      }
+    }
+
+    // --- Collection: /orders/{orderId} (KHQR / ABA PayWay orders) ---
+    match /orders/{orderId} {
+      allow get: if isSignedIn()
+        && isValidId(orderId)
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().licenseId == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          !exists(/databases/$(database)/documents/software/$(incoming().softwareId))
+          || incoming().amount == get(/databases/$(database)/documents/software/$(incoming().softwareId)).data.price
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isAdmin()
+        && isValidOrder(incoming(), orderId)
         && incoming().id == existing().id
-        && incoming().createdBy == existing().createdBy
+        && incoming().uid == existing().uid
+        && incoming().softwareId == existing().softwareId
+        && incoming().softwareName == existing().softwareName
+        && incoming().amount == existing().amount
+        && incoming().currency == existing().currency
+        && incoming().amountKhr == existing().amountKhr
+        && incoming().paymentMethod == existing().paymentMethod
+        && incoming().tranId == existing().tranId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && isAdmin()
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'slug',
-          'name',
-          'tagline',
-          'taglineEn',
-          'description',
-          'descriptionEn',
-          'category',
-          'deviceType',
-          'platforms',
-          'price',
-          'isFree',
-          'version',
-          'fileSize',
-          'fileSizeBytes',
-          'packageUrl',
-          'packageFileName',
-          'icon',
-          'screenshots',
-          'requirements',
-          'features',
-          'changelogVersion',
-          'changelogDate',
-          'changelogNotes',
-          'releaseDate',
+          'status',
+          'licenseId',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(orderId)
+        && isAdmin();
+    }
+
+    // --- Collection: /licenses/{licenseId} (Admin/server-issued license keys) ---
+    match /licenses/{licenseId} {
+      allow get: if isSignedIn()
+        && isValidId(licenseId)
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(licenseId)
+        && isAdmin()
+        && isValidLicense(incoming(), licenseId)
+        && incoming().issuedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(licenseId)
+        && isAdmin()
+        && isValidLicense(incoming(), licenseId)
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().softwareId == existing().softwareId
+        && incoming().softwareName == existing().softwareName
+        && incoming().orderId == existing().orderId
+        && incoming().licenseKey == existing().licenseKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().issuedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'issuedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(licenseId)
+        && isAdmin();
+    }
+
+    // --- Collection: /tickets/{ticketId} (Owner-created support tickets) ---
+    match /tickets/{ticketId} {
+      allow get: if isSignedIn()
+        && isValidId(ticketId)
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (existing().uid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidId(ticketId)
+        && isValidTicket(incoming(), ticketId)
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isAdmin()
+        && isValidTicket(incoming(), ticketId)
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().productId == existing().productId
+        && incoming().productName == existing().productName
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
           'status',
           'updatedAt'
         ]);
 
       allow delete: if isVerifiedUser()
-        && isValidId(softwareId)
+        && isValidId(ticketId)
         && isAdmin();
     }
   }

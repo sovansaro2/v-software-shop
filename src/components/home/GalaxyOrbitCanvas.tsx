@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import type { Product } from '../../types/product';
-import { getGradient } from '../../data/products';
 import { ProductAppGlyph, getIconPalette } from '../products/ProductAppIcon';
 import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -22,10 +21,14 @@ interface GalaxyOrbitStageProps {
   activeIndex?: number | null;
   /** Explicitly clicked/selected product index — whips smoothly to the front spotlight */
   selectedIndex?: number | null;
+  /** Pause the rAF animation loop when obscured (e.g. expanded fullscreen panel) */
+  paused?: boolean;
   /** Called when an orbiting app satellite is clicked */
   onSelectOrbitIndex?: (index: number) => void;
   /** Called when an orbiting app satellite is hovered */
   onHoverOrbitIndex?: (index: number | null) => void;
+  /** Optional className for sizing the isolated relative galaxy stage container */
+  className?: string;
   /** The floating 3D center core icon nestled INSIDE the exact heart of the 3D Spiral Galaxy */
   children: ReactNode;
 }
@@ -37,8 +40,7 @@ interface ArrivalBurst {
     angle: number;
     speed: number;
     size: number;
-    colorLight: RGB;
-    colorDark: RGB;
+    colorIdx: number;
   }>;
 }
 
@@ -54,8 +56,7 @@ interface NebulaCloud {
   sizeNorm: number;
   stretch: number;
   alpha: number;
-  colorLight: RGB;
-  colorDark: RGB;
+  colorIdx: number;
   zNorm: number;
   speedMul: number;
 }
@@ -69,8 +70,7 @@ interface GalaxyStar {
   baseAlpha: number;
   twinkleFreq: number;
   twinklePhase: number;
-  colorLight: RGB;
-  colorDark: RGB;
+  colorIdx: number;
   kind: 'dust' | 'pin' | 'jewel' | 'flare';
 }
 
@@ -80,6 +80,7 @@ interface GalacticComet {
   speed: number;
   tailArc: number;
   zNorm: number;
+  colorHeadIdx: number;
   colorHeadLight: RGB;
   colorMidLight: RGB;
   colorTailLight: RGB;
@@ -87,6 +88,18 @@ interface GalacticComet {
   colorMidDark: RGB;
   colorTailDark: RGB;
   width: number;
+}
+
+type SpriteSurface = OffscreenCanvas | HTMLCanvasElement;
+
+interface ThemeSpriteAtlas {
+  dots: SpriteSurface[];
+  jewels: SpriteSurface[];
+  flares: SpriteSurface[];
+  clouds: SpriteSurface[];
+  outerMist: SpriteSurface;
+  frontVeil: SpriteSurface;
+  spotGlow: SpriteSurface;
 }
 
 // Jewel-tone cosmic pigments calibrated for Porcelain Daylight mode
@@ -126,6 +139,69 @@ function lerpColor(c1: RGB, c2: RGB, t: number): RGB {
   };
 }
 
+// 10 quantized cosmic color buckets covering the full golden-core to sapphire/cyan arm spectrum
+const LIGHT_BUCKETS: RGB[] = [
+  LIGHT_PALETTE.gold, // 0
+  lerpColor(LIGHT_PALETTE.gold, LIGHT_PALETTE.amberRose, 0.55), // 1
+  LIGHT_PALETTE.amberRose, // 2
+  LIGHT_PALETTE.magenta, // 3
+  lerpColor(LIGHT_PALETTE.amberRose, LIGHT_PALETTE.violet, 0.55), // 4
+  LIGHT_PALETTE.violet, // 5
+  LIGHT_PALETTE.indigo, // 6
+  lerpColor(LIGHT_PALETTE.violet, LIGHT_PALETTE.sapphire, 0.55), // 7
+  LIGHT_PALETTE.sapphire, // 8
+  LIGHT_PALETTE.cyan, // 9
+];
+
+const DARK_BUCKETS: RGB[] = [
+  DARK_PALETTE.gold, // 0
+  lerpColor(DARK_PALETTE.gold, DARK_PALETTE.amberRose, 0.55), // 1
+  DARK_PALETTE.amberRose, // 2
+  DARK_PALETTE.magenta, // 3
+  lerpColor(DARK_PALETTE.amberRose, DARK_PALETTE.violet, 0.55), // 4
+  DARK_PALETTE.violet, // 5
+  DARK_PALETTE.indigo, // 6
+  lerpColor(DARK_PALETTE.violet, DARK_PALETTE.sapphire, 0.55), // 7
+  DARK_PALETTE.sapphire, // 8
+  DARK_PALETTE.cyan, // 9
+];
+
+function bucketIndexForRadius(rNorm: number, armIndex: number, jitter: number): number {
+  const t = Math.max(0, Math.min(1, (rNorm - 0.36) / 0.56 + jitter * 0.14));
+  if (armIndex % 2 === 0) {
+    if (t < 0.16) return 0;
+    if (t < 0.3) return 1;
+    if (t < 0.44) return 2;
+    if (t < 0.58) return 4;
+    if (t < 0.72) return 5;
+    if (t < 0.86) return 7;
+    return 8;
+  }
+  if (t < 0.15) return 0;
+  if (t < 0.3) return 3;
+  if (t < 0.48) return 5;
+  if (t < 0.68) return 6;
+  if (t < 0.84) return 8;
+  return 9;
+}
+
+function cosmicColorForRadius(
+  rNorm: number,
+  armIndex: number,
+  jitter: number,
+  palette: typeof LIGHT_PALETTE
+): RGB {
+  const t = Math.max(0, Math.min(1, (rNorm - 0.36) / 0.56 + jitter * 0.14));
+  if (armIndex % 2 === 0) {
+    if (t < 0.28) return lerpColor(palette.gold, palette.amberRose, t / 0.28);
+    if (t < 0.62) return lerpColor(palette.amberRose, palette.violet, (t - 0.28) / 0.34);
+    return lerpColor(palette.violet, palette.sapphire, (t - 0.62) / 0.38);
+  }
+  if (t < 0.24) return lerpColor(palette.gold, palette.magenta, t / 0.24);
+  if (t < 0.58) return lerpColor(palette.magenta, palette.indigo, (t - 0.24) / 0.34);
+  return lerpColor(palette.indigo, palette.cyan, (t - 0.58) / 0.42);
+}
+
 function hashSeed(str: string): number {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -152,33 +228,235 @@ function gaussianRand(rng: () => number): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-function cosmicColorForRadius(
-  rNorm: number,
-  armIndex: number,
-  jitter: number,
-  palette: typeof LIGHT_PALETTE
-): RGB {
-  const t = Math.max(0, Math.min(1, (rNorm - 0.36) / 0.56 + jitter * 0.14));
-  if (armIndex % 2 === 0) {
-    // Primary grand-design arm: warm golden core -> rose-magenta -> cosmic violet -> ice sapphire
-    if (t < 0.28) return lerpColor(palette.gold, palette.amberRose, t / 0.28);
-    if (t < 0.62) return lerpColor(palette.amberRose, palette.violet, (t - 0.28) / 0.34);
-    return lerpColor(palette.violet, palette.sapphire, (t - 0.62) / 0.38);
+function isLowPowerDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  const coarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+  const narrowViewport = window.innerWidth < 768;
+  const cores = navigator.hardwareConcurrency ?? 8;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  return coarsePointer || narrowViewport || cores <= 4 || memory <= 4 || saveData;
+}
+
+function createOffscreenSurface(size: number): {
+  canvas: SpriteSurface;
+  ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
+} {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    const canvas = new OffscreenCanvas(size, size);
+    return { canvas, ctx: canvas.getContext('2d') };
   }
-  // Secondary braided arm: champagne-gold -> luminous violet -> indigo -> cyan starlight
-  if (t < 0.24) return lerpColor(palette.gold, palette.magenta, t / 0.24);
-  if (t < 0.58) return lerpColor(palette.magenta, palette.indigo, (t - 0.24) / 0.34);
-  return lerpColor(palette.indigo, palette.cyan, (t - 0.58) / 0.42);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  return { canvas, ctx: canvas.getContext('2d') };
+}
+
+function buildThemeSpriteAtlas(isDark: boolean): ThemeSpriteAtlas {
+  const buckets = isDark ? DARK_BUCKETS : LIGHT_BUCKETS;
+  const ivory = isDark ? DARK_PALETTE.ivory : LIGHT_PALETTE.ivory;
+  const dotIvoryMix = isDark ? 0.35 : 0.12;
+  const jewelIvoryMix = isDark ? 0.46 : 0.22;
+  const flareIvoryMix = isDark ? 0.58 : 0.3;
+
+  // 1. Pre-rendered soft pinpoint dot sprites (24x24) for dust & pin stars
+  const dots = buckets.map((baseCol) => {
+    const col = lerpColor(baseCol, ivory, dotIvoryMix);
+    const size = 24;
+    const half = size * 0.5;
+    const { canvas, ctx } = createOffscreenSurface(size);
+    if (ctx) {
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, 1)`);
+      grad.addColorStop(0.55, `rgba(${col.r}, ${col.g}, ${col.b}, 0.85)`);
+      grad.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(half, half, half, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return canvas;
+  });
+
+  // 2. Pre-rendered jewel star sprites (64x64): radial halo + bright white core
+  const jewels = buckets.map((baseCol) => {
+    const col = lerpColor(baseCol, ivory, jewelIvoryMix);
+    const size = 64;
+    const half = size * 0.5;
+    const { canvas, ctx } = createOffscreenSurface(size);
+    if (ctx) {
+      const halo = ctx.createRadialGradient(half, half, 0, half, half, half);
+      halo.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, ${isDark ? 0.72 : 0.55})`);
+      halo.addColorStop(0.45, `rgba(${col.r}, ${col.g}, ${col.b}, ${isDark ? 0.24 : 0.16})`);
+      halo.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(half, half, half, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 254, 250, 1)';
+      ctx.beginPath();
+      ctx.arc(half, half, size * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return canvas;
+  });
+
+  // 3. Pre-rendered 4-point JWST diffraction flare sprites (96x96)
+  const flares = buckets.map((baseCol) => {
+    const col = lerpColor(baseCol, ivory, flareIvoryMix);
+    const size = 96;
+    const half = size * 0.5;
+    const spikeR = half / (isDark ? 2.4 : 1.9);
+    const { canvas, ctx } = createOffscreenSurface(size);
+    if (ctx) {
+      ctx.save();
+      ctx.translate(half, half);
+
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, half);
+      halo.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, ${isDark ? 0.55 : 0.42})`);
+      halo.addColorStop(0.4, `rgba(${col.r}, ${col.g}, ${col.b}, ${isDark ? 0.16 : 0.1})`);
+      halo.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, half, 0, Math.PI * 2);
+      ctx.fill();
+
+      const thin = Math.max(1.2, spikeR * 0.11);
+      ctx.fillStyle = `rgba(${col.r}, ${col.g}, ${col.b}, 0.92)`;
+      ctx.beginPath();
+      ctx.moveTo(0, -spikeR);
+      ctx.quadraticCurveTo(thin, -thin, spikeR, 0);
+      ctx.quadraticCurveTo(thin, thin, 0, spikeR);
+      ctx.quadraticCurveTo(-thin, thin, -spikeR, 0);
+      ctx.quadraticCurveTo(-thin, -thin, 0, -spikeR);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 254, 252, 1)';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1.8, spikeR * 0.2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    return canvas;
+  });
+
+  // 4. Pre-rendered soft volumetric nebula dust cloud sprites (128x128)
+  const clouds = buckets.map((col) => {
+    const size = 128;
+    const half = size * 0.5;
+    const { canvas, ctx } = createOffscreenSurface(size);
+    if (ctx) {
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, 1)`);
+      grad.addColorStop(0.45, `rgba(${col.r}, ${col.g}, ${col.b}, 0.46)`);
+      grad.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(half, half, half, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return canvas;
+  });
+
+  // 5. Pre-rendered galactic bulge mist (256x256)
+  const outerMistSurf = createOffscreenSurface(256);
+  if (outerMistSurf.ctx) {
+    const half = 128;
+    const grad = outerMistSurf.ctx.createRadialGradient(half, half, half * 0.09, half, half, half);
+    if (isDark) {
+      grad.addColorStop(0, 'rgba(255, 214, 146, 0.28)');
+      grad.addColorStop(0.22, 'rgba(222, 114, 198, 0.16)');
+      grad.addColorStop(0.48, 'rgba(116, 86, 232, 0.11)');
+      grad.addColorStop(0.76, 'rgba(58, 128, 224, 0.036)');
+      grad.addColorStop(1, 'rgba(58, 128, 224, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(236, 168, 76, 0.2)');
+      grad.addColorStop(0.24, 'rgba(204, 82, 162, 0.12)');
+      grad.addColorStop(0.5, 'rgba(118, 74, 224, 0.085)');
+      grad.addColorStop(0.78, 'rgba(42, 134, 224, 0.026)');
+      grad.addColorStop(1, 'rgba(42, 134, 224, 0)');
+    }
+    outerMistSurf.ctx.fillStyle = grad;
+    outerMistSurf.ctx.beginPath();
+    outerMistSurf.ctx.arc(half, half, half, 0, Math.PI * 2);
+    outerMistSurf.ctx.fill();
+  }
+
+  // 6. Pre-rendered foreground equatorial veil (256x256)
+  const frontVeilSurf = createOffscreenSurface(256);
+  if (frontVeilSurf.ctx) {
+    const half = 128;
+    const grad = frontVeilSurf.ctx.createRadialGradient(half, half, 0, half, half, half);
+    if (isDark) {
+      grad.addColorStop(0, 'rgba(255, 210, 158, 0.23)');
+      grad.addColorStop(0.36, 'rgba(182, 118, 255, 0.16)');
+      grad.addColorStop(0.72, 'rgba(88, 178, 255, 0.07)');
+      grad.addColorStop(1, 'rgba(88, 178, 255, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(255, 248, 238, 0.28)');
+      grad.addColorStop(0.42, 'rgba(162, 116, 236, 0.14)');
+      grad.addColorStop(0.76, 'rgba(66, 148, 232, 0.055)');
+      grad.addColorStop(1, 'rgba(66, 148, 232, 0)');
+    }
+    frontVeilSurf.ctx.fillStyle = grad;
+    frontVeilSurf.ctx.beginPath();
+    frontVeilSurf.ctx.arc(half, half, half, 0, Math.PI * 2);
+    frontVeilSurf.ctx.fill();
+  }
+
+  // 7. Pre-rendered front spotlight glow (128x128)
+  const spotGlowSurf = createOffscreenSurface(128);
+  if (spotGlowSurf.ctx) {
+    const half = 64;
+    const grad = spotGlowSurf.ctx.createRadialGradient(half, half, 4, half, half, half);
+    if (isDark) {
+      grad.addColorStop(0, 'rgba(255, 224, 156, 0.44)');
+      grad.addColorStop(0.45, 'rgba(176, 126, 255, 0.24)');
+      grad.addColorStop(1, 'rgba(88, 184, 255, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(238, 168, 76, 0.34)');
+      grad.addColorStop(0.48, 'rgba(142, 92, 232, 0.16)');
+      grad.addColorStop(1, 'rgba(42, 138, 228, 0)');
+    }
+    spotGlowSurf.ctx.fillStyle = grad;
+    spotGlowSurf.ctx.beginPath();
+    spotGlowSurf.ctx.arc(half, half, half, 0, Math.PI * 2);
+    spotGlowSurf.ctx.fill();
+  }
+
+  return {
+    dots,
+    jewels,
+    flares,
+    clouds,
+    outerMist: outerMistSurf.canvas,
+    frontVeil: frontVeilSurf.canvas,
+    spotGlow: spotGlowSurf.canvas,
+  };
+}
+
+// Module-level cached OffscreenCanvas sprite atlases (built lazily once per theme)
+let cachedLightAtlas: ThemeSpriteAtlas | null = null;
+let cachedDarkAtlas: ThemeSpriteAtlas | null = null;
+
+function getSpriteAtlas(isDark: boolean): ThemeSpriteAtlas {
+  if (isDark) {
+    if (!cachedDarkAtlas) cachedDarkAtlas = buildThemeSpriteAtlas(true);
+    return cachedDarkAtlas;
+  }
+  if (!cachedLightAtlas) cachedLightAtlas = buildThemeSpriteAtlas(false);
+  return cachedLightAtlas;
 }
 
 /**
  * Grand-Design Dual-Layer 3D Spiral Galaxy Stage:
- * - Organic 4-arm logarithmic spiral galaxy (2 primary arms + 2 gossamer counter-arms)
- *   rendered with soft volumetric star-forming dust clouds, silky tapered plasma ribbons,
- *   1,050+ multi-scale pinpoint & diffraction-spike stars, and 3 delicate shooting-star comets.
- * - Zero rigid wireframe ovals and zero visible canvas boundary clipping.
- * - Splits every element cleanly by true 3D depth (sin(angle) < 0 -> BACK canvas z-[1],
- *   sin(angle) >= 0 -> FRONT canvas z-[20]) so the 3D spinning icon sits inside the luminous heart.
+ * - Pre-renders all star, diffraction-flare, nebula-cloud, and glow sprites onto OffscreenCanvas
+ *   so zero createRadialGradient allocations run inside the per-frame rAF loop.
+ * - Adapts star and geometry density automatically (~400 stars on mobile / low-power GPUs).
+ * - Pauses rAF completely when document.hidden or when the inspector panel is expanded fullscreen.
  */
 export function GalaxyOrbitStage({
   pointerRef,
@@ -186,18 +464,23 @@ export function GalaxyOrbitStage({
   orbitProducts = [],
   activeIndex = null,
   selectedIndex = null,
+  paused = false,
   onSelectOrbitIndex,
   onHoverOrbitIndex,
+  className,
   children,
 }: GalaxyOrbitStageProps) {
   const backCanvasRef = useRef<HTMLCanvasElement>(null);
   const frontCanvasRef = useRef<HTMLCanvasElement>(null);
   const orbitItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const orbitPausedRef = useRef(false);
+  const hoveredSlotRef = useRef<number | null>(null);
   const orbitCountRef = useRef(0);
   const lockedSlotRef = useRef<number | null>(null);
   const burstSignalRef = useRef(0);
   const prevSelectedProductRef = useRef<number | null>(null);
+  const pausedRef = useRef(paused);
+  const loopSyncRef = useRef<(() => void) | null>(null);
   const [hoveredOrbitIdx, setHoveredOrbitIdx] = useState<number | null>(null);
 
   // Build 5 orbiting slots; if user picks an app beyond index 4 from Dock/Swipe, bring it into slot 4
@@ -237,6 +520,12 @@ export function GalaxyOrbitStage({
   const isDarkRef = useRef(theme === 'dark');
   isDarkRef.current = theme === 'dark';
 
+  // Pause/resume rAF immediately without tearing down canvases or regenerating stars
+  useEffect(() => {
+    pausedRef.current = paused;
+    loopSyncRef.current?.();
+  }, [paused]);
+
   useEffect(() => {
     const backCanvas = backCanvasRef.current;
     const frontCanvas = frontCanvasRef.current;
@@ -246,7 +535,11 @@ export function GalaxyOrbitStage({
     const frontCtx = frontCanvas.getContext('2d');
     if (!backCtx || !frontCtx) return;
 
+    const lowPower = isLowPowerDevice();
     const rng = createRng(hashSeed(seedKey) ^ 0x9e3779b9);
+
+    // Warm up the active theme sprite atlas before frame 1
+    getSpriteAtlas(isDarkRef.current);
 
     // 2 primary grand-design spiral arms + 2 delicate braided secondary arms
     const ARM_COUNT = 4;
@@ -258,7 +551,7 @@ export function GalaxyOrbitStage({
     for (let arm = 0; arm < ARM_COUNT; arm++) {
       const isPrimary = arm % 2 === 0;
       const armOffset = (arm * Math.PI * 2) / ARM_COUNT + (isPrimary ? 0 : 0.22);
-      const count = isPrimary ? 30 : 20;
+      const count = lowPower ? (isPrimary ? 16 : 10) : isPrimary ? 30 : 20;
       for (let i = 0; i < count; i++) {
         const frac = i / (count - 1);
         const rNorm = lerp(0.25, isPrimary ? 0.86 : 0.79, Math.pow(frac, 0.92));
@@ -274,20 +567,22 @@ export function GalaxyOrbitStage({
           sizeNorm: lerp(0.11, 0.22, frac) * (0.85 + rng() * 0.3),
           stretch: 1.75 + rng() * 0.65,
           alpha: (isPrimary ? 0.066 : 0.044) * (0.42 + envelope * 0.92) * (0.85 + rng() * 0.3),
-          colorLight: cosmicColorForRadius(rNorm, arm, jitter, LIGHT_PALETTE),
-          colorDark: cosmicColorForRadius(rNorm, arm, jitter, DARK_PALETTE),
+          colorIdx: bucketIndexForRadius(rNorm, arm, jitter),
           zNorm: gaussianRand(rng) * 0.018,
           speedMul: 0.92 + rng() * 0.16,
         });
       }
     }
 
-    // 2. 1,100 multi-scale astronomical stars (including foreground dust passing across the recessed icon)
+    // 2. Adaptive starfield: ~400 stars on mobile / low-power GPU, 1,100 on desktop GPU
     const stars: GalaxyStar[] = [];
-    const TOTAL_STARS = 1100;
+    const TOTAL_STARS = lowPower ? 400 : 1100;
+    const armStarLimit = Math.round(TOTAL_STARS * 0.727);
+    const coreClusterLimit = Math.round(TOTAL_STARS * 0.855);
+
     for (let i = 0; i < TOTAL_STARS; i++) {
-      const isArmStar = i < 800;
-      const isCoreCluster = !isArmStar && i < 940;
+      const isArmStar = i < armStarLimit;
+      const isCoreCluster = !isArmStar && i < coreClusterLimit;
       const arm = i % ARM_COUNT;
       const isPrimary = arm % 2 === 0;
       const armOffset = (arm * Math.PI * 2) / ARM_COUNT + (isPrimary ? 0 : 0.22);
@@ -303,12 +598,10 @@ export function GalaxyOrbitStage({
         angle = armOffset + SPIRAL_TWIST * Math.log(rNorm / SPIRAL_R0) + armScatter;
         zNorm = gaussianRand(rng) * lerp(0.014, 0.038, u);
       } else if (isCoreCluster) {
-        // Luminous inner star-cluster & foreground stardust enveloping the recessed icon
         rNorm = lerp(0.18, 0.54, Math.pow(rng(), 0.74));
         angle = rng() * Math.PI * 2;
         zNorm = gaussianRand(rng) * 0.046;
       } else {
-        // Outer halo field stars tapering smoothly into deep space
         rNorm = lerp(0.44, 0.96, Math.pow(rng(), 0.65));
         angle = rng() * Math.PI * 2;
         zNorm = gaussianRand(rng) * 0.068;
@@ -326,11 +619,6 @@ export function GalaxyOrbitStage({
 
       const speed = (0.14 + rng() * 0.045) / Math.pow(rNorm + 0.18, 0.8);
       const jitter = rng() - 0.5;
-      const baseLight = cosmicColorForRadius(rNorm, arm, jitter, LIGHT_PALETTE);
-      const baseDark = cosmicColorForRadius(rNorm, arm, jitter, DARK_PALETTE);
-
-      const ivoryMixLight = kind === 'flare' ? 0.3 : kind === 'jewel' ? 0.22 : 0.12;
-      const ivoryMixDark = kind === 'flare' ? 0.58 : kind === 'jewel' ? 0.46 : 0.35;
 
       stars.push({
         rNorm,
@@ -355,13 +643,12 @@ export function GalaxyOrbitStage({
                 : 0.18 + rng() * 0.34,
         twinkleFreq: 1.1 + rng() * 2.9,
         twinklePhase: rng() * Math.PI * 2,
-        colorLight: lerpColor(baseLight, LIGHT_PALETTE.ivory, ivoryMixLight),
-        colorDark: lerpColor(baseDark, DARK_PALETTE.ivory, ivoryMixDark),
+        colorIdx: bucketIndexForRadius(rNorm, arm, jitter),
         kind,
       });
     }
 
-    // 3. Three silky gossamer shooting-star comets (inner comet sweeps clearly across the front of the recessed icon!)
+    // 3. Three silky gossamer shooting-star comets
     const comets: GalacticComet[] = [
       {
         rNorm: 0.32,
@@ -369,6 +656,7 @@ export function GalaxyOrbitStage({
         speed: 0.48,
         tailArc: 1.65,
         zNorm: 0.012,
+        colorHeadIdx: 0,
         colorHeadLight: LIGHT_PALETTE.gold,
         colorMidLight: LIGHT_PALETTE.amberRose,
         colorTailLight: LIGHT_PALETTE.violet,
@@ -383,6 +671,7 @@ export function GalaxyOrbitStage({
         speed: 0.32,
         tailArc: 1.8,
         zNorm: -0.01,
+        colorHeadIdx: 9,
         colorHeadLight: LIGHT_PALETTE.cyan,
         colorMidLight: LIGHT_PALETTE.sapphire,
         colorTailLight: LIGHT_PALETTE.violet,
@@ -397,6 +686,7 @@ export function GalaxyOrbitStage({
         speed: -0.21,
         tailArc: 1.45,
         zNorm: 0.014,
+        colorHeadIdx: 3,
         colorHeadLight: LIGHT_PALETTE.magenta,
         colorMidLight: LIGHT_PALETTE.violet,
         colorTailLight: LIGHT_PALETTE.indigo,
@@ -414,7 +704,7 @@ export function GalaxyOrbitStage({
     const resize = () => {
       width = Math.max(1, backCanvas.clientWidth || backCanvas.offsetWidth);
       height = Math.max(1, backCanvas.clientHeight || backCanvas.offsetHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2);
 
       backCanvas.width = Math.round(width * dpr);
       backCanvas.height = Math.round(height * dpr);
@@ -430,6 +720,7 @@ export function GalaxyOrbitStage({
     ro.observe(backCanvas);
 
     let rafId = 0;
+    let isLoopRunning = false;
     let lastTime = performance.now();
     let elapsed = 0;
     let nebulaRot = 0;
@@ -442,24 +733,13 @@ export function GalaxyOrbitStage({
     let smoothPy = 0;
 
     const spawnArrivalBurst = () => {
-      const paletteL = [
-        LIGHT_PALETTE.gold,
-        LIGHT_PALETTE.amberRose,
-        LIGHT_PALETTE.violet,
-        LIGHT_PALETTE.cyan,
-      ];
-      const paletteD = [
-        DARK_PALETTE.gold,
-        DARK_PALETTE.amberRose,
-        DARK_PALETTE.violet,
-        DARK_PALETTE.cyan,
-      ];
-      const sparks = Array.from({ length: 28 }, (_, idx) => ({
-        angle: (idx / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.25,
+      const sparkIndices = [0, 2, 5, 9];
+      const count = lowPower ? 18 : 28;
+      const sparks = Array.from({ length: count }, (_, idx) => ({
+        angle: (idx / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25,
         speed: 48 + Math.random() * 96,
         size: 1.4 + Math.random() * 2.4,
-        colorLight: paletteL[idx % paletteL.length],
-        colorDark: paletteD[idx % paletteD.length],
+        colorIdx: sparkIndices[idx % sparkIndices.length],
       }));
       arrivalBurst = { age: 0, duration: 0.92, sparks };
     };
@@ -470,78 +750,53 @@ export function GalaxyOrbitStage({
       zNorm: number,
       cx: number,
       cy: number,
-      radiusX: number,
-      inclination: number,
+      rx: number,
+      ry: number,
       cosR: number,
       sinR: number
     ) => {
-      const r = rNorm * radiusX;
-      const lx = Math.cos(angle) * r;
-      const ly = Math.sin(angle) * r;
-      const px = lx;
-      const py = ly * inclination + zNorm * radiusX;
+      const lx = Math.cos(angle) * rNorm * rx;
+      const ly = Math.sin(angle) * rNorm * ry + zNorm * rx;
       return {
-        x: cx + px * cosR - py * sinR,
-        y: cy + px * sinR + py * cosR,
+        x: cx + lx * cosR - ly * sinR,
+        y: cy + lx * sinR + ly * cosR,
         depth: Math.sin(angle),
       };
     };
 
-    // Delicate astronomical 4-point diffraction star-flare (JWST / Hubble style)
-    const drawStarFlare = (
+    const drawSpriteCentered = (
       ctx: CanvasRenderingContext2D,
+      sprite: SpriteSurface,
       x: number,
       y: number,
-      spikeR: number,
-      color: RGB,
-      alpha: number,
-      isDark: boolean
+      radius: number,
+      alpha: number
     ) => {
-      ctx.save();
-      ctx.translate(x, y);
-
-      // Soft airy bloom
-      const bloomR = spikeR * (isDark ? 2.4 : 1.9);
-      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, bloomR);
-      halo.addColorStop(
-        0,
-        `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha * (isDark ? 0.55 : 0.42)})`
-      );
-      halo.addColorStop(
-        0.4,
-        `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha * (isDark ? 0.16 : 0.1)})`
-      );
-      halo.addColorStop(1, `rgba(${color.r}, ${color.g}, ${color.b}, 0)`);
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, bloomR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Razor-fine 4-point needle spikes
-      const thin = Math.max(0.42, spikeR * 0.11);
-      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha * 0.92})`;
-      ctx.beginPath();
-      ctx.moveTo(0, -spikeR);
-      ctx.quadraticCurveTo(thin, -thin, spikeR, 0);
-      ctx.quadraticCurveTo(thin, thin, 0, spikeR);
-      ctx.quadraticCurveTo(-thin, thin, -spikeR, 0);
-      ctx.quadraticCurveTo(-thin, -thin, 0, -spikeR);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pinpoint white core
-      ctx.fillStyle = `rgba(255, 254, 252, ${Math.min(1, alpha * 1.05)})`;
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.max(0.75, spikeR * 0.2), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.globalAlpha = alpha;
+      const d = radius * 2;
+      ctx.drawImage(sprite, x - radius, y - radius, d, d);
     };
 
+    const filamentSteps = lowPower ? 34 : 56;
+    const cometSegments = lowPower ? 22 : 36;
+    const wakeSegments = lowPower ? 12 : 20;
+
     const renderFrame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
-      const FRONT_ANGLE = Math.PI * 0.5;
+      const targetPx = prefersReduced ? 0 : pointerRef.current.x;
+      const targetPy = prefersReduced ? 0 : pointerRef.current.y;
+      smoothPx += (targetPx - smoothPx) * 0.065;
+      smoothPy += (targetPy - smoothPy) * 0.065;
+
+      const inclination = 0.5 + smoothPy * 0.08;
+      const roll = -0.1 + smoothPx * 0.07;
+      const cosR = Math.cos(roll);
+      const sinR = Math.sin(roll);
+      // Dynamically align the locked front satellite directly underneath the center icon (x = cx) and title
+      const FRONT_ANGLE = Math.PI * 0.5 - Math.atan(inclination * Math.tan(roll));
+
       const orbitCountNow = orbitCountRef.current;
       const lockedSlotNow = lockedSlotRef.current;
 
@@ -554,7 +809,6 @@ export function GalaxyOrbitStage({
         elapsed += dt;
 
         if (lockedSlotNow !== null && orbitCountNow > 0) {
-          // Shortest-arc athletic spring-whip to bring the clicked app immediately to the front spotlight
           const baseOffset = (lockedSlotNow * Math.PI * 2) / orbitCountNow;
           let err = (FRONT_ANGLE - (baseOffset + orbitAngle)) % (Math.PI * 2);
           if (err > Math.PI) err -= Math.PI * 2;
@@ -565,7 +819,6 @@ export function GalaxyOrbitStage({
           orbitVelocity += (err * stiffness - orbitVelocity * damping) * dt;
           orbitAngle += orbitVelocity * dt;
 
-          // Fire cosmic shockwave + sparkle burst the instant it whips into the front spotlight
           if (pendingArrivalBurst && Math.abs(err) < 0.28) {
             pendingArrivalBurst = false;
             spawnArrivalBurst();
@@ -577,7 +830,6 @@ export function GalaxyOrbitStage({
           orbitAngle += orbitVelocity * dt;
         }
 
-        // Subtle kinetic galaxy swirl boost during high-speed whip
         nebulaRot += dt * (0.13 + orbitVelocity * 0.09);
 
         if (arrivalBurst) {
@@ -594,131 +846,91 @@ export function GalaxyOrbitStage({
 
       const isDark = isDarkRef.current;
       const activePalette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
+      const atlas = getSpriteAtlas(isDark);
 
-      const targetPx = prefersReduced ? 0 : pointerRef.current.x;
-      const targetPy = prefersReduced ? 0 : pointerRef.current.y;
-      smoothPx += (targetPx - smoothPx) * 0.065;
-      smoothPy += (targetPy - smoothPy) * 0.065;
-
+      backCtx.globalAlpha = 1;
+      frontCtx.globalAlpha = 1;
       backCtx.globalCompositeOperation = 'source-over';
       frontCtx.globalCompositeOperation = 'source-over';
       backCtx.clearRect(0, 0, width, height);
       frontCtx.clearRect(0, 0, width, height);
 
+      // Exact Center Lock: both Back and Front canvases share (cx, cy) = (width / 2, height / 2)
       const cx = width * 0.5;
       const cy = height * 0.5;
-      const radiusX = Math.min(width * 0.44, height * 0.6);
-      const inclination = 0.46 + smoothPy * 0.08;
-      const roll = -0.1 + smoothPx * 0.07;
-      const cosR = Math.cos(roll);
-      const sinR = Math.sin(roll);
+      // Shared ellipse radii (rx, ry) & tilt angle (roll) driving both Canvas spirals and orbiting app icons
+      const rx = Math.min(width * 0.45, (height * 0.45) / inclination);
+      const ry = rx * inclination;
 
       // ================================================================
-      // PASS 1 (BACK ONLY): Smooth Concentric Galactic Bulge & Starlight Mist
-      // Drawn in 'source-over' first so soft alpha never bands or clips
+      // PASS 1 (BACK ONLY): Pre-rendered Galactic Bulge & Starlight Mist
       // ================================================================
+      const outerR = rx * 0.9;
       backCtx.save();
       backCtx.translate(cx, cy);
       backCtx.rotate(roll);
       backCtx.scale(1, inclination * 1.24);
-
-      const outerMist = backCtx.createRadialGradient(0, 0, radiusX * 0.08, 0, 0, radiusX * 0.88);
-      if (isDark) {
-        outerMist.addColorStop(0, 'rgba(255, 214, 146, 0.28)');
-        outerMist.addColorStop(0.22, 'rgba(222, 114, 198, 0.16)');
-        outerMist.addColorStop(0.48, 'rgba(116, 86, 232, 0.11)');
-        outerMist.addColorStop(0.76, 'rgba(58, 128, 224, 0.036)');
-        outerMist.addColorStop(1, 'rgba(58, 128, 224, 0)');
-      } else {
-        outerMist.addColorStop(0, 'rgba(236, 168, 76, 0.2)');
-        outerMist.addColorStop(0.24, 'rgba(204, 82, 162, 0.12)');
-        outerMist.addColorStop(0.5, 'rgba(118, 74, 224, 0.085)');
-        outerMist.addColorStop(0.78, 'rgba(42, 134, 224, 0.026)');
-        outerMist.addColorStop(1, 'rgba(42, 134, 224, 0)');
-      }
-      backCtx.fillStyle = outerMist;
-      backCtx.beginPath();
-      backCtx.arc(0, 0, radiusX * 0.88, 0, Math.PI * 2);
-      backCtx.fill();
+      backCtx.drawImage(atlas.outerMist, -outerR, -outerR, outerR * 2, outerR * 2);
       backCtx.restore();
 
-      // Switch to subtle luminous compositing for organic arms & foreground atmospheric depth
-      const starBlend: GlobalCompositeOperation = isDark ? 'screen' : 'source-over';
-      backCtx.globalCompositeOperation = starBlend;
-      frontCtx.globalCompositeOperation = starBlend;
+      // Back canvas uses screen in Dark Mode; Front canvas strictly uses soft additive ('lighter')
+      // so foreground spiral dust & starlight softly wrap across the lower/front edge of the center core
+      const backDustBlend: GlobalCompositeOperation = isDark ? 'screen' : 'source-over';
+      backCtx.globalCompositeOperation = backDustBlend;
+      frontCtx.globalCompositeOperation = 'lighter';
 
-      // PASS 1B (FRONT ONLY): Translucent foreground equatorial cosmic haze sweeping
-      // across the front waist of the recessed icon so it sits undeniably deep inside the Galaxy
+      // PASS 1B (FRONT ONLY — strictly concentric with (cx, cy) so foreground glow subtly wraps the core without washing it out)
+      const veilR = rx * 0.48;
       frontCtx.save();
       frontCtx.translate(cx, cy);
       frontCtx.rotate(roll);
-      const veilY = radiusX * inclination * 0.22;
-      frontCtx.translate(0, veilY);
-      frontCtx.scale(1, inclination * 0.64);
-      const frontVeil = frontCtx.createRadialGradient(0, 0, 0, 0, 0, radiusX * 0.52);
-      if (isDark) {
-        frontVeil.addColorStop(0, 'rgba(255, 210, 158, 0.23)');
-        frontVeil.addColorStop(0.36, 'rgba(182, 118, 255, 0.16)');
-        frontVeil.addColorStop(0.72, 'rgba(88, 178, 255, 0.07)');
-        frontVeil.addColorStop(1, 'rgba(88, 178, 255, 0)');
-      } else {
-        frontVeil.addColorStop(0, 'rgba(255, 248, 238, 0.28)');
-        frontVeil.addColorStop(0.42, 'rgba(162, 116, 236, 0.14)');
-        frontVeil.addColorStop(0.76, 'rgba(66, 148, 232, 0.055)');
-        frontVeil.addColorStop(1, 'rgba(66, 148, 232, 0)');
-      }
-      frontCtx.fillStyle = frontVeil;
-      frontCtx.beginPath();
-      frontCtx.arc(0, 0, radiusX * 0.52, 0, Math.PI * 2);
-      frontCtx.fill();
+      frontCtx.scale(1, inclination * 0.6);
+      frontCtx.globalAlpha = isDark ? 0.55 : 0.34;
+      frontCtx.drawImage(atlas.frontVeil, -veilR, -veilR, veilR * 2, veilR * 2);
       frontCtx.restore();
 
       // ================================================================
-      // PASS 2 (BACK + FRONT): Soft Volumetric 4-Arm Nebula Dust Clouds
-      // Foreground clouds visibly embrace the lower-mid front plane of the recessed icon
+      // PASS 2 (BACK depth <= 0, FRONT depth > 0): Soft Volumetric 4-Arm Nebula Dust Clouds
       // ================================================================
-      const cloudBoost = isDark ? 1.15 : 1.04;
+      const cloudBoost = isDark ? 1.12 : 0.96;
       for (let i = 0; i < nebulaClouds.length; i++) {
         const cloud = nebulaClouds[i];
         const a = cloud.baseAngle + nebulaRot * cloud.speedMul;
-        const p = project(a, cloud.rNorm, cloud.zNorm, cx, cy, radiusX, inclination, cosR, sinR);
-        const isFront = p.depth >= 0;
+        const p = project(a, cloud.rNorm, cloud.zNorm, cx, cy, rx, ry, cosR, sinR);
+        const isFront = p.depth > 0;
         const targetCtx = isFront ? frontCtx : backCtx;
-        const col = isDark ? cloud.colorDark : cloud.colorLight;
 
         const depthScale = 0.86 + (p.depth + 1) * 0.15;
-        const frontClarity = isFront && cloud.rNorm < 0.48 ? 0.86 : 0.96;
-        const depthAlpha =
-          cloud.alpha * cloudBoost * (0.76 + (p.depth + 1) * 0.22) * frontClarity;
-        const puffR = cloud.sizeNorm * radiusX * depthScale;
-        const tangentAngle = a + Math.PI * 0.5 + roll;
+        // Soften additive foreground dust across the core so it subtly wraps the lower/front rim without washing out the icon
+        const frontClarity = isFront
+          ? (cloud.rNorm < 0.48 ? 0.68 : 0.82) * (isDark ? 1 : 0.56)
+          : 0.96;
+        const depthAlpha = Math.min(
+          1,
+          cloud.alpha * cloudBoost * (0.76 + (p.depth + 1) * 0.22) * frontClarity
+        );
+        const puffR = cloud.sizeNorm * rx * depthScale;
+        const tangentAngle = Math.atan2(Math.cos(a) * inclination, -Math.sin(a)) + roll;
 
         targetCtx.save();
         targetCtx.translate(p.x, p.y);
         targetCtx.rotate(tangentAngle);
         targetCtx.scale(cloud.stretch, 0.48);
-
-        const grad = targetCtx.createRadialGradient(0, 0, 0, 0, 0, puffR);
-        grad.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, ${depthAlpha})`);
-        grad.addColorStop(0.45, `rgba(${col.r}, ${col.g}, ${col.b}, ${depthAlpha * 0.46})`);
-        grad.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
-
-        targetCtx.fillStyle = grad;
-        targetCtx.beginPath();
-        targetCtx.arc(0, 0, puffR, 0, Math.PI * 2);
-        targetCtx.fill();
+        targetCtx.globalAlpha = depthAlpha;
+        targetCtx.drawImage(atlas.clouds[cloud.colorIdx], -puffR, -puffR, puffR * 2, puffR * 2);
         targetCtx.restore();
       }
 
-      // Additive starlight glow for filaments, comets, and stars in Dark Mode
-      const lightBlend: GlobalCompositeOperation = isDark ? 'lighter' : 'source-over';
-      backCtx.globalCompositeOperation = lightBlend;
-      frontCtx.globalCompositeOperation = lightBlend;
+      // Additive starlight glow on Back (Dark Mode) and strictly additive ('lighter') on Front
+      const backLightBlend: GlobalCompositeOperation = isDark ? 'lighter' : 'source-over';
+      backCtx.globalAlpha = 1;
+      frontCtx.globalAlpha = 1;
+      backCtx.globalCompositeOperation = backLightBlend;
+      frontCtx.globalCompositeOperation = 'lighter';
 
       // ================================================================
-      // PASS 3 (BACK + FRONT): Silky Tapered Spiral Plasma Ribbons (wrapping behind & in front)
+      // PASS 3 (BACK depth <= 0, FRONT depth > 0): Silky Tapered Spiral Plasma Ribbons
       // ================================================================
-      const filamentSteps = 56;
       for (let arm = 0; arm < ARM_COUNT; arm++) {
         const isPrimary = arm % 2 === 0;
         const armOffset = (arm * Math.PI * 2) / ARM_COUNT + (isPrimary ? 0 : 0.22);
@@ -727,37 +939,37 @@ export function GalaxyOrbitStage({
         for (let s = 0; s < filamentSteps - 1; s++) {
           const t0 = s / (filamentSteps - 1);
           const t1 = (s + 1) / (filamentSteps - 1);
-          const r0 = lerp(0.25, rEnd, t0);
-          const r1 = lerp(0.25, rEnd, t1);
+          const r0 = lerp(0.18, rEnd, t0);
+          const r1 = lerp(0.18, rEnd, t1);
           const a0 = armOffset + SPIRAL_TWIST * Math.log(r0 / SPIRAL_R0) + nebulaRot;
           const a1 = armOffset + SPIRAL_TWIST * Math.log(r1 / SPIRAL_R0) + nebulaRot;
 
-          const p0 = project(a0, r0, 0, cx, cy, radiusX, inclination, cosR, sinR);
-          const p1 = project(a1, r1, 0, cx, cy, radiusX, inclination, cosR, sinR);
+          const p0 = project(a0, r0, 0, cx, cy, rx, ry, cosR, sinR);
+          const p1 = project(a1, r1, 0, cx, cy, rx, ry, cosR, sinR);
 
-          const isFront = (p0.depth + p1.depth) * 0.5 >= 0;
+          const midDepth = (p0.depth + p1.depth) * 0.5;
+          const isFront = midDepth > 0;
           const targetCtx = isFront ? frontCtx : backCtx;
 
           const envelope = Math.pow(Math.sin(t0 * Math.PI), 1.15);
           const pulse = 0.72 + 0.28 * Math.sin(t0 * 7.5 - elapsed * 1.9 + arm * 1.7);
           const armGain = isPrimary ? 1 : 0.58;
-          const depthBoost = isFront ? 1.0 + p0.depth * 0.26 : 0.56 + (p0.depth + 1) * 0.16;
+          const depthBoost = isFront ? 0.94 + midDepth * 0.24 : 0.56 + (midDepth + 1) * 0.16;
+          const frontLightScale = isFront && !isDark ? 0.64 : 1;
           const col = cosmicColorForRadius((r0 + r1) * 0.5, arm, 0, activePalette);
 
-          // Wide dreamy plasma veil
           targetCtx.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${
-            envelope * pulse * armGain * depthBoost * (isDark ? 0.15 : 0.12)
+            envelope * pulse * armGain * depthBoost * frontLightScale * (isDark ? 0.14 : 0.11)
           })`;
           targetCtx.lineWidth = lerp(isPrimary ? 10.5 : 6.8, 2.0, t0);
-          targetCtx.lineCap = 'round';
+          targetCtx.lineCap = 'butt';
           targetCtx.beginPath();
           targetCtx.moveTo(p0.x, p0.y);
           targetCtx.lineTo(p1.x, p1.y);
           targetCtx.stroke();
 
-          // Gossamer silk highlight spine
           targetCtx.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${
-            envelope * pulse * armGain * depthBoost * (isDark ? 0.42 : 0.32)
+            envelope * pulse * armGain * depthBoost * frontLightScale * (isDark ? 0.4 : 0.3)
           })`;
           targetCtx.lineWidth = lerp(isPrimary ? 1.8 : 1.2, 0.45, t0);
           targetCtx.beginPath();
@@ -768,28 +980,28 @@ export function GalaxyOrbitStage({
       }
 
       // ================================================================
-      // PASS 4 (BACK + FRONT): Three Silky Shooting-Star Comets
+      // PASS 4 (BACK depth <= 0, FRONT depth > 0): Three Silky Shooting-Star Comets
       // ================================================================
       for (let c = 0; c < comets.length; c++) {
         const comet = comets[c];
         const headAngle = comet.angle + elapsed * comet.speed;
         const dir = comet.speed >= 0 ? -1 : 1;
-        const segments = 36;
         const cHead = isDark ? comet.colorHeadDark : comet.colorHeadLight;
         const cMid = isDark ? comet.colorMidDark : comet.colorMidLight;
         const cTail = isDark ? comet.colorTailDark : comet.colorTailLight;
 
-        for (let s = 0; s < segments; s++) {
-          const f0 = s / segments;
-          const f1 = (s + 1) / segments;
+        for (let s = 0; s < cometSegments; s++) {
+          const f0 = s / cometSegments;
+          const f1 = (s + 1) / cometSegments;
           const a0 = headAngle + dir * f0 * comet.tailArc;
           const a1 = headAngle + dir * f1 * comet.tailArc;
 
-          const p0 = project(a0, comet.rNorm, comet.zNorm, cx, cy, radiusX, inclination, cosR, sinR);
-          const p1 = project(a1, comet.rNorm, comet.zNorm, cx, cy, radiusX, inclination, cosR, sinR);
+          const p0 = project(a0, comet.rNorm, comet.zNorm, cx, cy, rx, ry, cosR, sinR);
+          const p1 = project(a1, comet.rNorm, comet.zNorm, cx, cy, rx, ry, cosR, sinR);
 
-          const isFront = (p0.depth + p1.depth) * 0.5 >= 0;
+          const isFront = (p0.depth + p1.depth) * 0.5 > 0;
           const targetCtx = isFront ? frontCtx : backCtx;
+          const frontLightScale = isFront && !isDark ? 0.68 : 1;
 
           const fade = Math.pow(1 - f0, 2.2);
           const depthAtten = isFront ? 1.0 : 0.56 + (p0.depth + 1) * 0.2;
@@ -798,9 +1010,8 @@ export function GalaxyOrbitStage({
               ? lerpColor(cHead, cMid, f0 / 0.45)
               : lerpColor(cMid, cTail, (f0 - 0.45) / 0.55);
 
-          // Soft atmospheric coma trail
           targetCtx.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${
-            fade * depthAtten * (isDark ? 0.24 : 0.2)
+            fade * depthAtten * frontLightScale * (isDark ? 0.24 : 0.2)
           })`;
           targetCtx.lineWidth = comet.width * (2.6 * (1 - f0 * 0.65));
           targetCtx.lineCap = 'round';
@@ -809,9 +1020,8 @@ export function GalaxyOrbitStage({
           targetCtx.lineTo(p1.x, p1.y);
           targetCtx.stroke();
 
-          // Crisp luminous filament core
           targetCtx.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${
-            fade * depthAtten * (isDark ? 0.85 : 0.72)
+            fade * depthAtten * frontLightScale * (isDark ? 0.85 : 0.72)
           })`;
           targetCtx.lineWidth = Math.max(0.5, comet.width * (1 - f0 * 0.72));
           targetCtx.beginPath();
@@ -826,106 +1036,82 @@ export function GalaxyOrbitStage({
           comet.zNorm,
           cx,
           cy,
-          radiusX,
-          inclination,
+          rx,
+          ry,
           cosR,
           sinR
         );
-        const headIsFront = headPos.depth >= 0;
+        const headIsFront = headPos.depth > 0;
         const headCtx = headIsFront ? frontCtx : backCtx;
         const headScale = 0.82 + (headPos.depth + 1) * 0.18;
-        drawStarFlare(
+        const headBloomR = (4.6 + comet.width * 1.4) * headScale * (isDark ? 2.4 : 1.9);
+        drawSpriteCentered(
           headCtx,
+          atlas.flares[comet.colorHeadIdx],
           headPos.x,
           headPos.y,
-          (4.6 + comet.width * 1.4) * headScale,
-          cHead,
-          headIsFront ? (isDark ? 0.96 : 0.86) : 0.68,
-          isDark
+          headBloomR,
+          headIsFront ? (isDark ? 0.94 : 0.66) : 0.68
         );
+        headCtx.globalAlpha = 1;
       }
 
       // ================================================================
-      // PASS 5 (BACK + FRONT): 1,050 Multi-Scale Twinkling Galaxy Stars
+      // PASS 5 (BACK depth <= 0, FRONT depth > 0): Multi-Scale Twinkling Galaxy Stars
+      // Zero createRadialGradient calls per frame!
       // ================================================================
       const starDarkBoost = isDark ? 1.12 : 0.92;
+      const flareBloomMul = isDark ? 2.4 : 1.9;
+      const jewelBloomMul = isDark ? 3.2 : 2.3;
+
       for (let i = 0; i < stars.length; i++) {
         const st = stars[i];
         const a = st.angle + elapsed * st.speed;
-        const p = project(a, st.rNorm, st.zNorm, cx, cy, radiusX, inclination, cosR, sinR);
-        const isFront = p.depth >= 0;
+        const p = project(a, st.rNorm, st.zNorm, cx, cy, rx, ry, cosR, sinR);
+        const isFront = p.depth > 0;
         const targetCtx = isFront ? frontCtx : backCtx;
-        const col = isDark ? st.colorDark : st.colorLight;
 
-        const twinkle =
-          0.6 + 0.4 * Math.sin(elapsed * st.twinkleFreq + st.twinklePhase);
+        const twinkle = 0.6 + 0.4 * Math.sin(elapsed * st.twinkleFreq + st.twinklePhase);
         const depthScale = 0.78 + (p.depth + 1) * 0.2;
-        const depthAlpha = isFront ? 0.92 + p.depth * 0.14 : 0.56 + (p.depth + 1) * 0.22;
+        const depthAlpha = isFront
+          ? (0.9 + p.depth * 0.14) * (isDark ? 1 : 0.66)
+          : 0.56 + (p.depth + 1) * 0.22;
         const alpha = Math.min(1, st.baseAlpha * twinkle * depthAlpha * starDarkBoost);
 
         if (st.kind === 'flare') {
-          drawStarFlare(
-            targetCtx,
-            p.x,
-            p.y,
-            st.size * depthScale * 2.15,
-            col,
-            alpha,
-            isDark
-          );
+          const bloomR = st.size * depthScale * 2.15 * flareBloomMul;
+          drawSpriteCentered(targetCtx, atlas.flares[st.colorIdx], p.x, p.y, bloomR, alpha);
         } else if (st.kind === 'jewel') {
-          const r = st.size * depthScale;
-          const halo = targetCtx.createRadialGradient(
-            p.x,
-            p.y,
-            0,
-            p.x,
-            p.y,
-            r * (isDark ? 3.2 : 2.3)
-          );
-          halo.addColorStop(
-            0,
-            `rgba(${col.r}, ${col.g}, ${col.b}, ${alpha * (isDark ? 0.72 : 0.55)})`
-          );
-          halo.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
-          targetCtx.fillStyle = halo;
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, r * (isDark ? 3.2 : 2.3), 0, Math.PI * 2);
-          targetCtx.fill();
-
-          targetCtx.fillStyle = `rgba(255, 254, 250, ${Math.min(1, alpha * 1.05)})`;
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, Math.max(0.55, r * 0.52), 0, Math.PI * 2);
-          targetCtx.fill();
+          const haloR = st.size * depthScale * jewelBloomMul;
+          drawSpriteCentered(targetCtx, atlas.jewels[st.colorIdx], p.x, p.y, haloR, alpha);
         } else {
-          targetCtx.fillStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${alpha})`;
-          targetCtx.beginPath();
-          targetCtx.arc(p.x, p.y, st.size * depthScale, 0, Math.PI * 2);
-          targetCtx.fill();
+          const dotR = st.size * depthScale * 1.45;
+          drawSpriteCentered(targetCtx, atlas.dots[st.colorIdx], p.x, p.y, dotR, alpha);
         }
       }
 
+      backCtx.globalAlpha = 1;
+      frontCtx.globalAlpha = 1;
+
       // ================================================================
-      // PASS 6 (BACK + FRONT): 5 Orbiting App Satellites + Warp Wakes + Arrival Shockwave
-      // Driven in exact lockstep with the Galaxy 3D plane (inclination, roll, pointer tilt)
+      // PASS 6 (BACK + FRONT): 5 Orbiting App Satellites Driven by Shared (rx, ry, roll)
       // ================================================================
       const orbitCount = orbitCountRef.current;
       if (orbitCount > 0) {
-        const viewportMaxR = Math.max(122, window.innerWidth * 0.37);
-        const orbitRadiusPx = Math.min(radiusX * 0.71, viewportMaxR);
-        const orbitRNorm = radiusX > 0 ? orbitRadiusPx / radiusX : 0.71;
+        const orbitRNorm = 0.78;
+        const orbitRx = rx * orbitRNorm;
 
         const speedMag = Math.abs(orbitVelocity);
         const warpBoost = Math.min(1, Math.max(0, (speedMag - 0.3) / 3.0));
         const wakeDir = orbitVelocity >= 0 ? -1 : 1;
 
-        // Whisper-delicate starlight guide shimmer along the 5-app orbital ring (brightens during warp whip!)
+        // Far half of orbital ring (depth <= 0) on Back Canvas
         backCtx.save();
         backCtx.translate(cx, cy);
         backCtx.rotate(roll);
         backCtx.scale(1, inclination);
         backCtx.beginPath();
-        backCtx.arc(0, 0, orbitRadiusPx, Math.PI, Math.PI * 2);
+        backCtx.arc(0, 0, orbitRx, Math.PI, Math.PI * 2);
         backCtx.strokeStyle = isDark
           ? `rgba(182, 152, 255, ${0.16 + warpBoost * 0.24})`
           : `rgba(128, 96, 212, ${0.14 + warpBoost * 0.2})`;
@@ -933,32 +1119,31 @@ export function GalaxyOrbitStage({
         backCtx.stroke();
         backCtx.restore();
 
+        // Near half of orbital ring (depth > 0) on Front Canvas with additive glow
         frontCtx.save();
         frontCtx.translate(cx, cy);
         frontCtx.rotate(roll);
         frontCtx.scale(1, inclination);
         frontCtx.beginPath();
-        frontCtx.arc(0, 0, orbitRadiusPx, 0, Math.PI);
+        frontCtx.arc(0, 0, orbitRx, 0, Math.PI);
         frontCtx.strokeStyle = isDark
           ? `rgba(255, 212, 152, ${0.26 + warpBoost * 0.34})`
-          : `rgba(220, 148, 72, ${0.22 + warpBoost * 0.26})`;
+          : `rgba(220, 148, 72, ${0.16 + warpBoost * 0.2})`;
         frontCtx.lineWidth = 1.25 + warpBoost * 1.1;
         frontCtx.stroke();
         frontCtx.restore();
 
-        const wakeSegments = 20;
         const wakeArc = 0.42 + warpBoost * 1.35;
 
         for (let i = 0; i < orbitCount; i++) {
           const baseOffset = (i * Math.PI * 2) / orbitCount;
           const a = baseOffset + orbitAngle;
-          const pos = project(a, orbitRNorm, 0, cx, cy, radiusX, inclination, cosR, sinR);
+          const pos = project(a, orbitRNorm, 0, cx, cy, rx, ry, cosR, sinR);
           const dx = pos.x - cx;
           const dy = pos.y - cy;
-          const depth = pos.depth; // -1 (far back behind center V) .. +1 (near front)
+          const depth = pos.depth; // Math.sin(a): -1 (back) .. +1 (front)
           const isLockedThis = lockedSlotNow === i;
 
-          // Dynamic luminous warp slipstream trailing behind each orbiting app
           const wakeCol = isLockedThis
             ? activePalette.gold
             : i % 3 === 0
@@ -972,20 +1157,17 @@ export function GalaxyOrbitStage({
             const f1 = (s + 1) / wakeSegments;
             const wa0 = a + wakeDir * f0 * wakeArc;
             const wa1 = a + wakeDir * f1 * wakeArc;
-            const wp0 = project(wa0, orbitRNorm, 0, cx, cy, radiusX, inclination, cosR, sinR);
-            const wp1 = project(wa1, orbitRNorm, 0, cx, cy, radiusX, inclination, cosR, sinR);
-            const isFrontSeg = (wp0.depth + wp1.depth) * 0.5 >= 0;
+            const wp0 = project(wa0, orbitRNorm, 0, cx, cy, rx, ry, cosR, sinR);
+            const wp1 = project(wa1, orbitRNorm, 0, cx, cy, rx, ry, cosR, sinR);
+            const isFrontSeg = (wp0.depth + wp1.depth) * 0.5 > 0;
             const segCtx = isFrontSeg ? frontCtx : backCtx;
             const fade = Math.pow(1 - f0, 2.0);
-            const atten = isFrontSeg ? 0.88 : 0.48;
+            const atten = isFrontSeg ? (isDark ? 0.88 : 0.6) : 0.48;
             segCtx.strokeStyle = `rgba(${wakeCol.r}, ${wakeCol.g}, ${wakeCol.b}, ${Math.min(
               0.95,
               fade * atten * (isDark ? 0.52 : 0.4) * wakeAlphaGain
             )})`;
-            segCtx.lineWidth = Math.max(
-              0.6,
-              (2.2 + warpBoost * 2.1) * (1 - f0 * 0.72)
-            );
+            segCtx.lineWidth = Math.max(0.6, (2.2 + warpBoost * 2.1) * (1 - f0 * 0.72));
             segCtx.lineCap = 'round';
             segCtx.beginPath();
             segCtx.moveTo(wp0.x, wp0.y);
@@ -993,58 +1175,35 @@ export function GalaxyOrbitStage({
             segCtx.stroke();
           }
 
-          // Hero spotlight aura glowing behind the front-focused app
           if (isLockedThis && depth > 0.35) {
             const pulse = 0.88 + 0.12 * Math.sin(elapsed * 3.2);
             const spotR = 64 * pulse;
-            const spotGrad = frontCtx.createRadialGradient(
-              pos.x,
-              pos.y,
-              4,
-              pos.x,
-              pos.y,
-              spotR
-            );
-            if (isDark) {
-              spotGrad.addColorStop(0, 'rgba(255, 224, 156, 0.44)');
-              spotGrad.addColorStop(0.45, 'rgba(176, 126, 255, 0.24)');
-              spotGrad.addColorStop(1, 'rgba(88, 184, 255, 0)');
-            } else {
-              spotGrad.addColorStop(0, 'rgba(238, 168, 76, 0.34)');
-              spotGrad.addColorStop(0.48, 'rgba(142, 92, 232, 0.16)');
-              spotGrad.addColorStop(1, 'rgba(42, 138, 228, 0)');
-            }
-            frontCtx.fillStyle = spotGrad;
-            frontCtx.beginPath();
-            frontCtx.arc(pos.x, pos.y, spotR, 0, Math.PI * 2);
-            frontCtx.fill();
+            frontCtx.globalAlpha = isDark ? 1 : 0.65;
+            frontCtx.drawImage(atlas.spotGlow, pos.x - spotR, pos.y - spotR, spotR * 2, spotR * 2);
+            frontCtx.globalAlpha = 1;
           }
 
-          // Position the interactive 3D orbiting app DOM node directly in GPU transform space
           const el = orbitItemRefs.current[i];
           if (el) {
-            const hasLockedOther = lockedSlotNow !== null && !isLockedThis;
-            const baseScale = 0.72 + (depth + 1) * 0.21; // 0.72 back -> 0.93 sides -> 1.14 front
-            const scale = isLockedThis
-              ? baseScale + Math.max(0, depth) * 0.22 // Hero 1.36x spotlight pop at front!
-              : hasLockedOther
-                ? baseScale * 0.92
-                : baseScale;
-            const baseOpacity = 0.72 + (depth + 1) * 0.14;
-            const opacity = isLockedThis
-              ? 1
-              : hasLockedOther
-                ? baseOpacity * 0.78
-                : baseOpacity;
-            const zLayer = isLockedThis && depth >= 0 ? 26 : depth < 0 ? 5 : 24;
+            // True 3D Orbital Depth interpolation driven by depth = Math.sin(angle) (-1 back .. +1 front)
+            const depthT = (depth + 1) * 0.5;
+            const scale = lerp(0.72, 1.1, depthT);
+            const isHoveredThis = hoveredSlotRef.current === i;
+            const baseOpacity = lerp(0.6, 1.0, depthT);
+            const opacity = isLockedThis || isHoveredThis ? 1 : baseOpacity;
+            // Switch cleanly behind center hub (z-[10]) when depth < 0 and in front of hub & front canvas (z-[20]) when depth > 0
+            const zLayer = depth < 0 ? (isHoveredThis ? 8 : 5) : isLockedThis ? 26 : isHoveredThis ? 25 : 24;
+            // Counter-scale tooltip pill so back-orbit labels stay >= 0.94 visual scale (crisp and legible)
+            const targetPillScale = Math.max(0.94, Math.min(1.0, scale));
+            const invScale = targetPillScale / scale;
 
-            el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+            el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+            el.style.setProperty('--inv-scale', invScale.toFixed(4));
             el.style.opacity = opacity.toFixed(3);
             el.style.zIndex = String(zLayer);
           }
         }
 
-        // Render prismatic cosmic shockwave + 28 micro-sparks on arrival at the front spotlight
         if (arrivalBurst) {
           const pFront = project(
             FRONT_ANGLE,
@@ -1052,8 +1211,8 @@ export function GalaxyOrbitStage({
             0,
             cx,
             cy,
-            radiusX,
-            inclination,
+            rx,
+            ry,
             cosR,
             sinR
           );
@@ -1061,17 +1220,15 @@ export function GalaxyOrbitStage({
           const easeOut = 1 - Math.pow(1 - progress, 3);
           const fadeOut = Math.pow(1 - progress, 1.6);
 
-          // Expanding outer prismatic ring
           const ringR1 = 22 + easeOut * 88;
           frontCtx.strokeStyle = isDark
             ? `rgba(255, 218, 146, ${fadeOut * 0.72})`
-            : `rgba(232, 158, 68, ${fadeOut * 0.62})`;
+            : `rgba(232, 158, 68, ${fadeOut * 0.45})`;
           frontCtx.lineWidth = Math.max(0.8, 2.4 * (1 - progress));
           frontCtx.beginPath();
           frontCtx.arc(pFront.x, pFront.y, ringR1, 0, Math.PI * 2);
           frontCtx.stroke();
 
-          // Secondary delayed violet-cyan echo ring
           if (progress > 0.08) {
             const p2 = Math.min(1, (progress - 0.08) / 0.92);
             const e2 = 1 - Math.pow(1 - p2, 3);
@@ -1079,49 +1236,80 @@ export function GalaxyOrbitStage({
             const ringR2 = 16 + e2 * 64;
             frontCtx.strokeStyle = isDark
               ? `rgba(154, 124, 255, ${f2 * 0.62})`
-              : `rgba(118, 72, 224, ${f2 * 0.5})`;
+              : `rgba(118, 72, 224, ${f2 * 0.38})`;
             frontCtx.lineWidth = Math.max(0.6, 1.7 * (1 - p2));
             frontCtx.beginPath();
             frontCtx.arc(pFront.x, pFront.y, ringR2, 0, Math.PI * 2);
             frontCtx.stroke();
           }
 
-          // 28 starburst sparkle motes scattering outward
           for (let k = 0; k < arrivalBurst.sparks.length; k++) {
             const sp = arrivalBurst.sparks[k];
             const dist = easeOut * sp.speed;
             const sx = pFront.x + Math.cos(sp.angle) * dist;
             const sy = pFront.y + Math.sin(sp.angle) * dist * 0.72;
-            const sCol = isDark ? sp.colorDark : sp.colorLight;
+            const sparkAlpha = fadeOut * (isDark ? 0.95 : 0.65);
             if (k % 4 === 0) {
-              drawStarFlare(
-                frontCtx,
-                sx,
-                sy,
-                sp.size * (1.8 - progress * 0.9),
-                sCol,
-                fadeOut * 0.95,
-                isDark
-              );
+              const r = sp.size * (1.8 - progress * 0.9) * flareBloomMul;
+              drawSpriteCentered(frontCtx, atlas.flares[sp.colorIdx], sx, sy, r, sparkAlpha);
             } else {
-              frontCtx.fillStyle = `rgba(${sCol.r}, ${sCol.g}, ${sCol.b}, ${fadeOut * 0.9})`;
-              frontCtx.beginPath();
-              frontCtx.arc(sx, sy, Math.max(0.6, sp.size * (1 - progress * 0.55)), 0, Math.PI * 2);
-              frontCtx.fill();
+              const r = Math.max(0.9, sp.size * (1 - progress * 0.55) * 1.45);
+              drawSpriteCentered(frontCtx, atlas.dots[sp.colorIdx], sx, sy, r, sparkAlpha * 0.95);
             }
           }
+          frontCtx.globalAlpha = 1;
         }
       }
 
-      if (!prefersReduced) {
+      if (!prefersReduced && !document.hidden && !pausedRef.current) {
         rafId = requestAnimationFrame(renderFrame);
+      } else {
+        rafId = 0;
+        isLoopRunning = false;
       }
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      isLoopRunning = false;
+    };
+
+    const startLoop = () => {
+      if (isLoopRunning || prefersReduced || document.hidden || pausedRef.current) {
+        return;
+      }
+      isLoopRunning = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    const syncLoopState = () => {
+      if (document.hidden || pausedRef.current) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    loopSyncRef.current = syncLoopState;
+    document.addEventListener('visibilitychange', syncLoopState);
+
+    if (prefersReduced) {
+      renderFrame(performance.now());
+    } else if (document.hidden || pausedRef.current) {
+      // Draw initial static frame while paused so layout stays populated
+      renderFrame(performance.now());
+    } else {
+      startLoop();
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      loopSyncRef.current = null;
+      stopLoop();
+      document.removeEventListener('visibilitychange', syncLoopState);
       ro.disconnect();
     };
   }, [prefersReduced, pointerRef, seedKey, prefersReduced ? theme : null]);
@@ -1129,35 +1317,41 @@ export function GalaxyOrbitStage({
   // Ultra-smooth radial edge fade so the galaxy dissolves invisibly into deep space (zero box edge)
   const canvasMaskStyle = {
     WebkitMaskImage:
-      'radial-gradient(ellipse 46% 44% at 50% 50%, black 44%, rgba(0,0,0,0.68) 66%, transparent 90%)',
+      'radial-gradient(ellipse 49% 48% at 50% 50%, black 52%, rgba(0,0,0,0.72) 74%, transparent 98%)',
     maskImage:
-      'radial-gradient(ellipse 46% 44% at 50% 50%, black 44%, rgba(0,0,0,0.68) 66%, transparent 90%)',
+      'radial-gradient(ellipse 49% 48% at 50% 50%, black 52%, rgba(0,0,0,0.72) 74%, transparent 98%)',
   };
 
   return (
-    <div className="relative isolate aspect-square w-full">
-      {/* BACK GALAXY LAYER (Behind the Recessed App Icon — Far Side of Orbit) */}
+    <div
+      className={`relative isolate select-none ${
+        className ?? 'mx-auto h-[clamp(290px,49vh,470px)] w-full max-w-[980px]'
+      }`}
+    >
+      {/* BACK GALAXY LAYER (Exact Full-Stage Canvas: cx = width/2, cy = height/2, depth <= 0) */}
       <div
         aria-hidden="true"
         style={canvasMaskStyle}
-        className="pointer-events-none absolute left-1/2 top-1/2 z-[1] h-[470%] w-[650%] -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute inset-0 z-[1]"
       >
-        <canvas ref={backCanvasRef} className="h-full w-full" />
+        <canvas ref={backCanvasRef} className="block h-full w-full" />
       </div>
 
-      {/* CENTER APP ICON LAYER (Recessed Physically Deeper INSIDE the 3D Galactic Plane) */}
-      <div className="relative z-[10] h-full w-full">{children}</div>
+      {/* CENTER HUB LAYER (Locked to Exact Stage Center: left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2) */}
+      <div className="absolute left-1/2 top-1/2 z-[10] -translate-x-1/2 -translate-y-1/2">
+        {children}
+      </div>
 
-      {/* FRONT GALAXY LAYER (Sweeping Directly Across the Front of the Recessed Icon) */}
+      {/* FRONT GALAXY LAYER (Exact Full-Stage Canvas: cx = width/2, cy = height/2, depth > 0 additive glow) */}
       <div
         aria-hidden="true"
         style={canvasMaskStyle}
-        className="pointer-events-none absolute left-1/2 top-1/2 z-[20] h-[470%] w-[650%] -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute inset-0 z-[20]"
       >
-        <canvas ref={frontCanvasRef} className="h-full w-full" />
+        <canvas ref={frontCanvasRef} className="block h-full w-full" />
       </div>
 
-      {/* 5 ORBITING APPLICATION SATELLITES (True 3D Depth-Sorted Ring Around the Galaxy) */}
+      {/* 5 ORBITING APPLICATION SATELLITES (Shared Ellipse Radii + 3D Depth-Sorted Ring Around Center Hub) */}
       {orbitEntries.map(({ product: item, productIndex }, slotIdx) => {
         const isLockedFront = selectedIndex === productIndex;
         const isHighlighted = activeIndex === productIndex;
@@ -1179,41 +1373,46 @@ export function GalaxyOrbitStage({
             }}
             onPointerEnter={() => {
               orbitPausedRef.current = true;
+              hoveredSlotRef.current = slotIdx;
               setHoveredOrbitIdx(slotIdx);
               onHoverOrbitIndex?.(productIndex);
             }}
             onPointerLeave={() => {
               orbitPausedRef.current = false;
+              hoveredSlotRef.current = null;
               setHoveredOrbitIdx(null);
               onHoverOrbitIndex?.(null);
             }}
             onFocus={() => {
               orbitPausedRef.current = true;
+              hoveredSlotRef.current = slotIdx;
               setHoveredOrbitIdx(slotIdx);
               onHoverOrbitIndex?.(productIndex);
             }}
             onBlur={() => {
               orbitPausedRef.current = false;
+              hoveredSlotRef.current = null;
               setHoveredOrbitIdx(null);
               onHoverOrbitIndex?.(null);
             }}
             style={{
               left: '50%',
               top: '50%',
-              willChange: 'transform, opacity',
+              transformOrigin: 'center center',
+              willChange: paused ? 'auto' : 'transform, opacity',
             }}
-            className="group/orb absolute flex h-[48px] w-[48px] cursor-pointer items-center justify-center rounded-[24%] focus:outline-none sm:h-[58px] sm:w-[58px]"
+            className="group/orb absolute -ml-[26px] -mt-[26px] flex h-[52px] w-[52px] cursor-pointer items-center justify-center rounded-[24%] focus:outline-none sm:-ml-[32px] sm:-mt-[32px] sm:h-[64px] sm:w-[64px]"
           >
-            {/* Soft Orbital Planet Aura */}
+            {/* Soft Restrained Orbital Planet Aura (~40% dialed back for low-glare glass harmony) */}
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute -inset-3 rounded-full blur-md transition-opacity duration-300 ${
-                isLockedFront ? 'opacity-100' : isHovered || isHighlighted ? 'opacity-85' : 'opacity-40'
+                isLockedFront ? 'opacity-55' : isHovered || isHighlighted ? 'opacity-48' : 'opacity-22'
               }`}
               style={{
                 background: isLockedFront
-                  ? 'radial-gradient(circle, rgba(255, 218, 146, 0.82) 0%, rgba(164, 114, 255, 0.42) 52%, transparent 76%)'
-                  : `radial-gradient(circle, ${isUploaded ? 'rgba(164, 124, 255, 0.4)' : palette.glowColor} 0%, rgba(88, 184, 255, 0.14) 58%, transparent 78%)`,
+                  ? 'radial-gradient(circle, rgba(255, 218, 146, 0.56) 0%, rgba(164, 114, 255, 0.28) 52%, transparent 76%)'
+                  : `radial-gradient(circle, ${isUploaded ? 'rgba(164, 124, 255, 0.28)' : palette.glowColor} 0%, rgba(88, 184, 255, 0.1) 58%, transparent 78%)`,
               }}
             />
 
@@ -1221,9 +1420,10 @@ export function GalaxyOrbitStage({
             {isLockedFront && (
               <span
                 aria-hidden="true"
-                className="orbital-spin pointer-events-none absolute -inset-[5px] rounded-[28%] opacity-95"
+                className="orbital-spin pointer-events-none absolute -inset-[5px] rounded-[28%] opacity-75"
                 style={{
                   animationDuration: '3.6s',
+                  animationPlayState: paused ? 'paused' : 'running',
                   padding: '2px',
                   background:
                     'conic-gradient(from 0deg, #FFD88A, #F884BA, #9870FF, #76E4FF, #FFD88A)',
@@ -1269,14 +1469,20 @@ export function GalaxyOrbitStage({
               </span>
             </span>
 
-            {/* Floating Holographic Spotlight Pill on Selection / Hover */}
+            {/* Floating Spotlight Pill on Selection / Hover (counter-scaled via --inv-scale for crisp back-orbit legibility) */}
             <span
-              className={`pointer-events-none absolute left-1/2 top-[calc(100%+9px)] inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-semibold shadow-md backdrop-blur-md transition-all duration-200 ${
+              style={{
+                transformOrigin: 'top center',
+                transform: `translateX(-50%) translateY(${
+                  isLockedFront || isHovered || isHighlighted ? '0px' : '4px'
+                }) scale(var(--inv-scale, 1))`,
+              }}
+              className={`pointer-events-none absolute left-1/2 top-[calc(100%+9px)] inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-tight shadow-md transition-[opacity,transform,border-color] duration-200 ${
                 isLockedFront
-                  ? 'translate-y-0 border-[#E8C996]/60 bg-white/95 text-[#1A1815] opacity-100 shadow-[0_6px_18px_-4px_rgba(232,186,126,0.45)] dark:bg-[#14172C]/95 dark:text-[#FFFDF8]'
+                  ? 'border-[#E8C996]/60 bg-white/95 text-[#1A1815] opacity-100 shadow-[0_6px_18px_-4px_rgba(232,186,126,0.45)] dark:bg-[#14172C]/95 dark:text-[#FFFDF8]'
                   : isHovered || isHighlighted
-                    ? 'translate-y-0 border-[color:var(--line)] bg-white/88 text-[color:var(--tx)] opacity-100 dark:bg-[#111426]/90'
-                    : 'translate-y-1 border-[color:var(--line)] bg-white/88 text-[color:var(--tx)] opacity-0 dark:bg-[#111426]/90'
+                    ? 'border-[color:var(--line)] bg-white/95 text-[color:var(--tx)] opacity-100 dark:bg-[#111426]/95'
+                    : 'border-[color:var(--line)] bg-white/95 text-[color:var(--tx)] opacity-0 dark:bg-[#111426]/95'
               }`}
             >
               <span>{item.name}</span>

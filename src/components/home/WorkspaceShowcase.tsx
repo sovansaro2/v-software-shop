@@ -75,12 +75,17 @@ export function WorkspaceShowcase({
     lastActiveRef.current = 0;
   }
 
-  const shownIndex =
-    hoverIndex !== null
-      ? hoverIndex
-      : activeIndex !== null
+  const lockedSelectedIndex =
+    activeIndex !== null && activeIndex < products.length
       ? activeIndex
-      : previewIndex;
+      : previewIndex !== null && previewIndex < products.length
+        ? previewIndex
+        : null;
+
+  // Keep the center 3D hub and main title locked to the selected product once selected;
+  // hover previews only apply when nothing is explicitly selected.
+  const shownIndex =
+    lockedSelectedIndex !== null ? lockedSelectedIndex : hoverIndex;
 
   const safeShownIndex =
     shownIndex !== null && shownIndex < products.length ? shownIndex : null;
@@ -188,7 +193,7 @@ export function WorkspaceShowcase({
         <div className="caustic-wash caustic-2" />
         <div className="caustic-wash caustic-3" />
       </div>
-      <StarfieldBackground />
+      <StarfieldBackground paused={panelExpanded} />
 
       {/* Optional Platform Segmented Control (Top-Left, clear of Orbital Rings) */}
       {platformFilters && platformFilters.length > 0 && !panelExpanded && (
@@ -229,15 +234,10 @@ export function WorkspaceShowcase({
             : `${selectedPlatform}-${products[safeShownIndex]?.id ?? safeShownIndex}`
         }
         activeIndex={safeShownIndex}
-        selectedIndex={
-          activeIndex !== null && activeIndex < products.length
-            ? activeIndex
-            : previewIndex !== null && previewIndex < products.length
-              ? previewIndex
-              : null
-        }
+        selectedIndex={lockedSelectedIndex}
         totalCount={products.length}
         open={activeIndex !== null}
+        paused={panelExpanded}
         swipeDirection={swipeDirection}
         idleTheme={idleTheme}
         onSwipeNext={handleSwipeNext}
@@ -267,10 +267,16 @@ export function WorkspaceShowcase({
         />
       )}
 
-      {/* Bottom Physics-Driven Application Dock */}
+      {/* Bottom Physics-Driven 3D Perspective Glass Shelf Dock */}
       <MacDock
         products={products}
         activeIndex={safeShownIndex}
+        open={activeIndex !== null}
+        workspaceLabel={
+          idleTheme.id === 'softly-mobile-core'
+            ? t.stage.dockMobileLabel
+            : t.stage.dockDesktopLabel
+        }
         onHoverIndex={(idx) => {
           if (idx !== null) setSwipeDirection(0);
           setHoverIndex(idx);

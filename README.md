@@ -1,63 +1,69 @@
-# KromSoft — Personal Software & Tools Store
+# V Software
 
-A minimal, responsive personal e-commerce storefront for desktop applications, utilities, and computer tools, crafted in a **Minimal Soft 3D Claymorphism** aesthetic with warm eggshell cream surfaces, pastel soft-3D illustrations, and fresh green interactive accents.
+A digital software storefront and distribution platform for Desktop (**Windows, macOS, Linux**) and Mobile (**iOS, Android**) applications, featuring an interactive 3D Galaxy Orbit showcase, a 3D Perspective Crystal Glass Dock, full **Khmer (`km`) & English (`en`)** localization, **Light & Dark** themes, Firebase Authentication & Firestore persistence, and an Admin Application Studio.
 
 ## Tech Stack
 
-- **React 19** + **TypeScript** + **Vite**
-- **Tailwind CSS v4** with reusable Claymorphism shadow and surface utilities (`src/styles/clay.css`)
-- **Motion for React** (`motion/react`) with full `prefers-reduced-motion` support
-- **React Router DOM** with route-based lazy loading
-- **Zustand** with `LocalStorage` persistence for shopping cart state
-- **Lucide React** for functional UI icons
-- **Typography**: `Plus Jakarta Sans` (English) + `Noto Sans Khmer` (Khmer Unicode)
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion (`motion/react`), React Router DOM, Zustand, Lucide React
+- **Backend**: Express (`server.ts`) with Multer file uploads, SHA-256 checksums, Firebase Admin ID token verification, protected `/api/download/:id` delivery, and KHQR / ABA PayWay HMAC signing
+- **Database & Auth**: Firebase Authentication & Cloud Firestore (`firestore.rules`, `firebase-blueprint.json`)
+- **Typography**: `Kantumruy Pro` (Khmer Unicode with `letter-spacing: 0` safety), `Plus Jakarta Sans`, `Syne`, and `JetBrains Mono`
 
 ## Getting Started
 
+1. Install dependencies:
+
 ```bash
 npm install
+```
+
+2. Configure environment variables (optional for ABA PayWay / KHQR):
+
+```bash
+cp .env.example .env
+```
+
+3. Run the development server on `http://localhost:3000`:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
-
-### Production Build & Type Check
+## Scripts
 
 ```bash
-npm run lint
-npm run build
+npm run dev      # Start Express + Vite development server on port 3000
+npm run lint     # Run TypeScript type checking (tsc --noEmit)
+npm run build    # Build production frontend bundle to dist/
+npm run start    # Start production Express server
 ```
 
 ## Project Structure
 
 ```text
-src/
-├── assets/
-│   ├── images/          # Generated soft-3D clay illustrations
-│   └── assets.ts        # Centralized image path registry
-├── components/
-│   ├── ui/              # ClayCard, ClayButton, ClayIconButton, ClayInput, ClayBadge, ClayModal, ClayToast
-│   ├── layout/          # ClayNavigation, MobileDrawer, SearchModal, Footer, StoreLogo
-│   ├── home/            # HeroSection, CategoriesSection, ProductsSection
-│   ├── products/        # ClayProductCard, ClayCategoryCard, ProductAppIcon, AppScreenshotPreview
-│   └── cart/            # CartItemRow
-├── pages/               # Home, Products, ProductDetail, Cart, Checkout, Support, About, Login
-├── layouts/             # MainLayout
-├── data/                # Editable demonstration catalog (products.ts)
-├── store/               # cartStore.ts (Zustand + LocalStorage), toastStore.ts
-├── hooks/               # useReducedMotion.ts
-├── types/               # product.ts
-├── utils/               # format.ts
-└── styles/              # clay.css
+├── server.ts                  # Express API server (uploads, protected downloads, KHQR/ABA PayWay)
+├── firestore.rules            # Firestore security rules
+├── firebase-blueprint.json    # Firestore schema blueprint
+├── .env.example               # Environment variable template
+└── src/
+    ├── components/
+    │   ├── account/           # Personal account overview, avatar cropper, 3D profile hero
+    │   ├── home/              # 3D GalaxyOrbitCanvas, MacPreviewStage, 3D Glass MacDock, Inspector
+    │   ├── layout/            # Navigation, CommandPalette, MobileDrawer, Starfield, Footer
+    │   ├── payments/          # CheckoutModal (KHQR / ABA PayWay)
+    │   ├── products/          # ProductAppIcon, AppScreenshotPreview
+    │   ├── studio/            # Admin Application Studio & 3D Icon Studio
+    │   └── ui/                # Shared UI controls & FirebaseErrorBoundary
+    ├── context/               # AuthContext, CatalogContext
+    ├── data/                  # Built-in software catalog seed data
+    ├── hooks/                 # useAnimatedCounter, useReducedMotion
+    ├── i18n/                  # Khmer & English translations
+    ├── layouts/               # MainLayout
+    ├── lib/                   # Firebase SDK init, validation, motion presets
+    ├── pages/                 # Home, Mobile, Products, Studio, Manage, Account, Support, About, Login, Legal
+    ├── services/              # Account, software, order, and ticket Firestore services
+    ├── store/                 # Theme, language, and toast Zustand stores
+    ├── styles/                # tokens.css & glass.css
+    ├── types/                 # TypeScript domain models
+    └── utils/                 # Formatting helpers
 ```
-
-## Demonstration Data & Backend Integration Notes
-
-The initial catalog (`KH Office Editor`, `RV PDF Downloader`, and `RV PDF View`) is stored in `src/data/products.ts` as editable demonstration data.
-
-The following capabilities require a dedicated backend service before commercial launch (never store payment secrets or signing keys in the frontend):
-
-1. **Authentication & Accounts (`/login`)**: Real sign-in, password hashing, session cookies/tokens, and order history.
-2. **Payment Processing (`/checkout`)**: Server-side integration for **KHQR**, **ABA PayWay**, or card gateways with webhook verification. Checkout is explicitly marked as Demonstration Mode and does not simulate paid confirmations.
-3. **License Management**: Backend generation, storage, and validation of per-user desktop license keys.
-4. **Secure Digital Downloads**: Signed, expiring download URLs and SHA-256 checksums for Windows (`.exe`) and macOS (`.dmg`) installers.

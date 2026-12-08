@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Gamepad2,
   Globe,
+  LayoutGrid,
   Monitor,
   Moon,
   Smartphone,
@@ -48,6 +50,8 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const menuItems = [
     { label: t.nav.desktop, to: '/', icon: Monitor },
     { label: t.nav.mobile, to: '/mobile', icon: Smartphone },
+    { label: t.nav.catalog, to: '/products', icon: LayoutGrid },
+    { label: t.nav.games, to: '/games', icon: Gamepad2 },
     { label: t.nav.support, to: '/support', icon: LifeBuoy },
     { label: t.nav.about, to: '/about', icon: Info },
     ...(isAdmin ? [{ label: t.nav.manage, to: '/manage', icon: Package }] : []),
@@ -80,6 +84,9 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
 
   const isRouteActive = (to: string) => {
     if (to === '/') return location.pathname === '/';
+    if (to === '/products') return location.pathname.startsWith('/products');
+    if (to === '/games') return location.pathname.startsWith('/games');
+    if (to === '/manage') return location.pathname.startsWith('/manage');
     if (to.includes('?')) {
       return `${location.pathname}${location.search}` === to;
     }
@@ -101,7 +108,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReduced ? 0.01 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#1A1815]/28 backdrop-blur-[4px] dark:bg-black/62"
+            className="fixed inset-0 bg-[#1A1815]/36 dark:bg-black/68"
           />
 
           <motion.aside

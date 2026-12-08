@@ -1,6 +1,11 @@
-import type { CSSProperties } from 'react';
-import { Calendar, Check, Cpu, HardDrive, Layers, Monitor } from 'lucide-react';
-import type { Product } from '../../types/product';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Check, Copy, Cpu, Download, Hash, Loader2 } from 'lucide-react';
+import type {
+  Product,
+  ProductChangelogEntry,
+  ProductPlatform,
+} from '../../types/product';
 import {
   getGradient,
   getProductDescription,
@@ -8,12 +13,16 @@ import {
 } from '../../data/products';
 import { ProductAppGlyph } from '../products/ProductAppIcon';
 import { AppScreenshotPreview } from '../products/AppScreenshotPreview';
+import { PlatformVectorIcon } from '../studio/StudioGlass';
 import { useAnimatedCounter } from '../../hooks/useAnimatedCounter';
 import { formatPlatforms } from '../../utils/format';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
 import { useToastStore } from '../../store/toastStore';
+import { useAuth } from '../../context/AuthContext';
 import { isUploadedAssetUrl } from '../../lib/softwareValidation';
+import { downloadProtectedSoftware } from '../../services/softwareService';
+import { CheckoutModal } from '../payments/CheckoutModal';
 
 interface MacInspectorPanelProps {
   product: Product;
@@ -23,10 +32,47 @@ interface MacInspectorPanelProps {
   onClose: () => void;
 }
 
+function detectClientOS(): ProductPlatform | null {
+  if (typeof navigator === 'undefined') return null;
+  const ua = navigator.userAgent || '';
+  const platform =
+    (
+      navigator as Navigator & {
+        userAgentData?: { platform?: string };
+      }
+    ).userAgentData?.platform ||
+    navigator.platform ||
+    '';
+  const combined = `${platform} ${ua}`.toLowerCase();
+
+  if (/iphone|ipad|ipod|ios/.test(combined)) return 'iOS';
+  if (/android/.test(combined)) return 'Android';
+  if (/mac|darwin/.test(combined)) return 'macOS';
+  if (/win/.test(combined)) return 'Windows';
+  if (/linux|x11|cros/.test(combined)) return 'Linux';
+  return null;
+}
+
+function formatShortSha256(hash?: string): string {
+  if (!hash) return '—';
+  const trimmed = hash.trim();
+  if (trimmed.length <= 16) return trimmed;
+  return `${trimmed.slice(0, 8)}…${trimmed.slice(-6)}`;
+}
+
+function resolveReleaseChannel(entry: ProductChangelogEntry): 'stable' | 'beta' {
+  if (entry.channel === 'beta' || entry.channel === 'stable') {
+    return entry.channel;
+  }
+  return /beta|alpha|rc|preview|dev/i.test(entry.version) ? 'beta' : 'stable';
+}
+
 /**
- * Softly v2 Right Workspace Panel & Fullscreen Detail Window:
- * - Authentic macOS Traffic-Light Buttons on top-left (Red ×, Yellow −, Green Fullscreen ⤢)
- * - Fully bilingual (Khmer / English) via useLanguageStore.
+ * V Software Right Workspace Inspector & Fullscreen Datasheet Window:
+ * - Authentic macOS Traffic-Light controls (Close, Minimize/Restore, Fullscreen)
+ * - JetBrains Mono technical datasheet (Version · Size · OS · SHA-256 + Copy)
+ * - Auto-detected OS primary download CTA + quiet secondary links for other OSes
+ * - Vertical Changelog Timeline with Stable / Beta channel labels
  */
 export function MacInspectorPanel({
   product,
@@ -35,44 +81,134 @@ export function MacInspectorPanel({
   onToggleExpand,
   onClose,
 }: MacInspectorPanelProps) {
+  const navigate = useNavigate();
   const lang = useLanguageStore((state) => state.lang);
   const t = getTranslations(lang);
   const showToast = useToastStore((state) => state.showToast);
+  const { user, isAdmin } = useAuth();
   const animatedPrice = useAnimatedCounter(product.price ?? 0);
+  const [copiedHash, setCopiedHash] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const tagline = getProductTagline(product, lang);
   const description = getProductDescription(product, lang);
 
-  const handlePrimaryAction = () => {
-    if (
-      product.isFree &&
-      product.packageUrl &&
-      isUploadedAssetUrl(product.packageUrl)
-    ) {
-      const downloadHref = product.packageFileName
-        ? `${product.packageUrl}?name=${encodeURIComponent(product.packageFileName)}`
-        : product.packageUrl;
-      const anchor = document.createElement('a');
-      anchor.href = downloadHref;
-      anchor.download = product.packageFileName || `${product.slug}`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
+  // Reset copy feedback whenever the selected product changes
+  useEffect(() => {
+    setCopiedHash(false);
+    setCheckoutOpen(false);
+  }, [product.id]);
+
+  const detectedOS = useMemo(() => detectClientOS(), []);
+  const primaryOS: ProductPlatform = useMemo(() => {
+    if (detectedOS && product.platforms.includes(detectedOS)) {
+      return detectedOS;
+    }
+    return product.platforms[0] ?? 'macOS';
+  }, [detectedOS, product.platforms]);
+
+  const otherPlatforms = useMemo(
+    () => product.platforms.filter((p) => p !== primaryOS),
+    [product.platforms, primaryOS]
+  );
+
+  const triggerProtectedDownload = async (targetOS: ProductPlatform) => {
+    if (product.source === 'cloud' && product.hasPackage) {
+      if (downloading) return;
+      setDownloading(true);
+      try {
+        await downloadProtectedSoftware(
+          product.id,
+          product.packageFileName || `${product.slug}`
+        );
+        showToast(
+          lang === 'km'
+            ? `កំពុងទាញយក ${product.name} v${product.version} (${targetOS})`
+            : `Downloading ${product.name} v${product.version} for ${targetOS}`,
+          'success'
+        );
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        if (code === 'AUTH_REQUIRED') {
+          showToast(
+            lang === 'km'
+              ? 'សូមចូលគណនីដើម្បីទាញយកកម្មវិធីនេះ។'
+              : 'Sign in to download this application.',
+            'info'
+          );
+          navigate('/login');
+        } else if (code === 'PURCHASE_REQUIRED') {
+          setCheckoutOpen(true);
+        } else if (code === 'PACKAGE_NOT_FOUND') {
+          showToast(
+            lang === 'km'
+              ? 'មិនទាន់មានឯកសារដំឡើងសម្រាប់កម្មវិធីនេះទេ។'
+              : 'Installer package is not attached yet.',
+            'info'
+          );
+        } else {
+          showToast(
+            lang === 'km'
+              ? 'ទាញយកមិនបានជោគជ័យ។ សូមព្យាយាមម្ដងទៀត។'
+              : 'Download failed. Please try again.',
+            'info'
+          );
+        }
+      } finally {
+        setDownloading(false);
+      }
+      return;
     }
 
-    const msg = product.isFree
-      ? lang === 'km'
-        ? `កំពុងទាញយក ${product.name} v${product.version}`
-        : `Downloading ${product.name} v${product.version}`
-      : lang === 'km'
-        ? `បានជ្រើសរើស ${product.name} ($${product.price}) · ត្រៀមសម្រាប់ភ្ជាប់ប្រព័ន្ធទូទាត់`
-        : `Selected ${product.name} ($${product.price}) · Ready for payment checkout`;
+    const msg =
+      lang === 'km'
+        ? `កំពុងទាញយក ${product.name} v${product.version} (${targetOS})`
+        : `Downloading ${product.name} v${product.version} for ${targetOS}`;
     showToast(msg, 'success');
+  };
+
+  const handleDownloadForOS = async (targetOS: ProductPlatform) => {
+    // Free downloads, paid checkout, and protected cloud downloads require sign-in
+    if (!user) {
+      showToast(
+        lang === 'km'
+          ? 'សូមចូលគណនីដើម្បីបន្ត។'
+          : 'Sign in to continue.',
+        'info'
+      );
+      navigate('/login');
+      return;
+    }
+
+    // Paid apps open KHQR / ABA PayWay checkout (or active License Key dialog) unless Admin
+    if (!product.isFree && !isAdmin) {
+      setCheckoutOpen(true);
+      return;
+    }
+
+    await triggerProtectedDownload(targetOS);
+  };
+
+  const handleCopySha256 = async () => {
+    if (!product.sha256) return;
+    try {
+      await navigator.clipboard.writeText(product.sha256);
+      setCopiedHash(true);
+      showToast(`${t.panel.sha256} · ${t.panel.copied}`, 'info');
+      window.setTimeout(() => setCopiedHash(false), 1800);
+    } catch {
+      // Clipboard unavailable in restricted context
+    }
   };
 
   const delayStyle = (step: number): CSSProperties => ({
     animationDelay: `${0.12 + step * 0.07}s`,
   });
+
+  const primaryCtaLabel = product.isFree
+    ? `${t.panel.downloadFor} ${primaryOS}`
+    : `${t.panel.buyFor} ${primaryOS} · $${product.price}`;
 
   return (
     <aside
@@ -82,8 +218,8 @@ export function MacInspectorPanel({
         open ? 'open' : ''
       } ${expanded ? 'expanded' : ''}`}
     >
-      {/* Top Bar: Authentic macOS Traffic Light Buttons (Red ×, Yellow −, Green Fullscreen ⤢) */}
-      <div className="flex items-center">
+      {/* Top Bar: Authentic macOS Traffic Light Buttons */}
+      <div className="flex items-center justify-between">
         <div className="group flex items-center gap-2">
           {/* Red Close Button */}
           <button
@@ -91,7 +227,7 @@ export function MacInspectorPanel({
             onClick={onClose}
             aria-label={t.panel.close}
             title={t.panel.close}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#E0443E]/80 bg-[#FF5F56] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95"
+            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#E0443E]/80 bg-[#FF5F56] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
           >
             <svg
               viewBox="0 0 12 12"
@@ -118,7 +254,7 @@ export function MacInspectorPanel({
             }}
             aria-label={expanded ? t.panel.restore : t.panel.minimize}
             title={expanded ? t.panel.restore : t.panel.minimize}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#DEA123]/80 bg-[#FFBD2E] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95"
+            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#DEA123]/80 bg-[#FFBD2E] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
           >
             <svg
               viewBox="0 0 12 12"
@@ -138,7 +274,7 @@ export function MacInspectorPanel({
             type="button"
             onClick={onToggleExpand}
             aria-label={expanded ? t.panel.restore : 'Fullscreen'}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#1AAB29]/80 bg-[#27C93F] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95"
+            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#1AAB29]/80 bg-[#27C93F] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
           >
             <svg
               viewBox="0 0 12 12"
@@ -158,17 +294,21 @@ export function MacInspectorPanel({
             </svg>
           </button>
         </div>
+
+        <span className="font-mono text-[10px] font-medium text-[color:var(--mut)] tabular-nums">
+          v{product.version}
+        </span>
       </div>
 
       {/* Main Content Area: Compact Right Panel vs Expanded Fullscreen View */}
       {!expanded ? (
         /* COMPACT RIGHT PANEL MODE */
-        <div key={product.id} className="flex min-h-0 flex-1 flex-col gap-4">
+        <div key={product.id} className="flex min-h-0 flex-1 flex-col gap-3.5">
           {/* App Header Row */}
           <div className="rise flex items-center gap-3.5" style={delayStyle(0)}>
             {isUploadedAssetUrl(product.icon) ? (
               <div
-                className="relative h-16 w-16 flex-none overflow-hidden rounded-[22%] border border-[color:var(--line)]"
+                className="relative h-14 w-14 flex-none overflow-hidden rounded-[22%] border border-[color:var(--line)]"
                 style={{ boxShadow: 'var(--shadow-sm)' }}
               >
                 <img
@@ -181,7 +321,7 @@ export function MacInspectorPanel({
               </div>
             ) : (
               <div
-                className="relative grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[22%] border border-white/15"
+                className="relative grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-[22%] border border-white/15"
                 style={{
                   background: getGradient(product.colors),
                   boxShadow:
@@ -196,16 +336,18 @@ export function MacInspectorPanel({
               </div>
             )}
             <div className="min-w-0">
-              <div className="truncate text-xl font-bold">{product.name}</div>
-              <div className="truncate text-sm text-[color:var(--mut)]">
+              <div className="truncate text-lg font-bold text-[color:var(--tx)]">
+                {product.name}
+              </div>
+              <div className="truncate text-xs text-[color:var(--mut)]">
                 {tagline}
               </div>
             </div>
           </div>
 
-          {/* Clean Unboxed Feature Metadata (Zero-Pill Editorial Discipline) */}
+          {/* Unboxed Feature Metadata */}
           <div
-            className="rise flex flex-wrap items-center gap-2 border-y border-[color:var(--line)] py-2.5 text-xs font-semibold text-[color:var(--tx)]"
+            className="rise flex flex-wrap items-center gap-2 border-y border-[color:var(--line)] py-2 text-xs font-semibold text-[color:var(--tx)]"
             style={delayStyle(1)}
           >
             {product.features.map((feat, idx) => (
@@ -222,50 +364,116 @@ export function MacInspectorPanel({
 
           {/* Short Description */}
           <p
-            className="rise line-clamp-4 text-[13px] leading-relaxed text-[color:var(--mut)]"
+            className="rise line-clamp-3 text-[13px] leading-relaxed text-[color:var(--mut)]"
             style={delayStyle(2)}
           >
             {description}
           </p>
 
-          {/* Architectural Hairline-Divided Spec Strip (Version / Size / Price) */}
+          {/* Mono Technical Datasheet Block (Version · Size · OS · SHA-256 + Copy) */}
           <div
-            className="rise mt-auto grid grid-cols-3 divide-x divide-[color:var(--line)] rounded-2xl border border-[color:var(--line)] bg-white/65 py-3 dark:bg-white/[0.05]"
+            className="rise mt-auto overflow-hidden rounded-2xl border border-[color:var(--line)] bg-white/65 dark:bg-white/[0.04]"
             style={delayStyle(3)}
           >
-            {(
-              [
-                [t.panel.version, product.version],
-                [t.panel.size, product.fileSize ?? '180 MB'],
+            <div className="grid grid-cols-3 divide-x divide-[color:var(--line)] py-2.5">
+              {(
                 [
-                  t.panel.price,
-                  product.isFree ? t.panel.free : `$${animatedPrice}`,
-                ],
-              ] as [string, string][]
-            ).map(([label, val]) => (
-              <div
-                key={label}
-                className="px-2 text-center text-[11px] text-[color:var(--mut)]"
-              >
-                {label}
-                <b className="mt-0.5 block text-[15px] text-[color:var(--tx)] tabular-nums">
-                  {val}
-                </b>
+                  [t.panel.version, `v${product.version}`],
+                  [t.panel.size, product.fileSize ?? '180 MB'],
+                  [
+                    t.panel.price,
+                    product.isFree ? t.panel.free : `$${animatedPrice}`,
+                  ],
+                ] as [string, string][]
+              ).map(([label, val]) => (
+                <div
+                  key={label}
+                  className="px-2 text-center text-[10px] text-[color:var(--mut)]"
+                >
+                  {label}
+                  <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
+                    {val}
+                  </b>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t border-[color:var(--line)] px-3 py-2 font-mono text-[11px]">
+              <span className="text-[color:var(--mut)]">OS</span>
+              <span className="truncate font-medium text-[color:var(--tx)]">
+                {formatPlatforms(product.platforms)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t border-[color:var(--line)] px-3 py-2 font-mono text-[11px]">
+              <span className="inline-flex shrink-0 items-center gap-1 text-[color:var(--mut)]">
+                <Hash className="h-3 w-3 text-[color:var(--bronze)]" aria-hidden="true" />
+                <span>{t.panel.sha256}</span>
+              </span>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span
+                  title={product.sha256 || undefined}
+                  className="truncate text-[color:var(--tx)]"
+                >
+                  {formatShortSha256(product.sha256)}
+                </span>
+                {product.sha256 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySha256()}
+                    aria-label={t.panel.copyHash}
+                    title={t.panel.copyHash}
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[color:var(--mut)] transition hover:bg-black/[0.06] hover:text-[color:var(--tx)] dark:hover:bg-white/[0.1] cursor-pointer"
+                  >
+                    {copiedHash ? (
+                      <Check
+                        className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                    )}
+                  </button>
+                )}
               </div>
-            ))}
+            </div>
           </div>
 
-          {/* Grounded Primary Action CTA */}
-          <button
-            type="button"
-            onClick={handlePrimaryAction}
-            className="studio-btn-champagne rise rounded-2xl py-3.5 text-base font-bold"
-            style={delayStyle(4)}
-          >
-            {product.isFree
-              ? t.panel.downloadFree
-              : `${t.panel.buy} · $${product.price}`}
-          </button>
+          {/* Primary OS-Auto Download CTA + Secondary Other-OS Links */}
+          <div className="rise space-y-2" style={delayStyle(4)}>
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={() => void handleDownloadForOS(primaryOS)}
+              className="studio-btn-champagne flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold disabled:opacity-60 cursor-pointer"
+            >
+              {downloading ? (
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+              ) : (
+                <PlatformVectorIcon platform={primaryOS} className="h-4 w-4 shrink-0" />
+              )}
+              <span className="truncate">{primaryCtaLabel}</span>
+            </button>
+
+            {otherPlatforms.length > 0 && (
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[color:var(--mut)]">
+                <span>{t.panel.otherPlatforms}</span>
+                {otherPlatforms.map((os, idx) => (
+                  <span key={os} className="inline-flex items-center gap-2">
+                    {idx > 0 && <span aria-hidden="true">·</span>}
+                    <button
+                      type="button"
+                      disabled={downloading}
+                      onClick={() => void handleDownloadForOS(os)}
+                      className="font-mono font-medium text-[color:var(--tx)] underline-offset-4 transition hover:text-[color:var(--bronze)] hover:underline disabled:opacity-60 cursor-pointer"
+                    >
+                      {os}
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         /* EXPANDED FULLSCREEN WORKSPACE DETAILS MODE */
@@ -311,7 +519,7 @@ export function MacInspectorPanel({
                   <h2 className="text-2xl font-extrabold text-[color:var(--tx)] sm:text-3xl">
                     {product.name}
                   </h2>
-                  <span className="text-xs font-semibold text-[color:var(--bronze)] tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-[color:var(--bronze)] tabular-nums">
                     v{product.version}
                   </span>
                 </div>
@@ -333,69 +541,108 @@ export function MacInspectorPanel({
               </div>
             </div>
 
-            {/* Right Purchase Module inside Fullscreen Header */}
-            <div className="flex flex-col items-start gap-2.5 md:items-end">
-              <div className="text-xs text-[color:var(--mut)]">
-                {t.panel.personalLicense} · {formatPlatforms(product.platforms)}
-              </div>
+            {/* Right Auto-OS Download Module */}
+            <div className="flex flex-col items-start gap-2 md:items-end">
               <button
                 type="button"
-                onClick={handlePrimaryAction}
-                className="studio-btn-champagne min-w-[200px] rounded-2xl px-7 py-3.5 text-base font-bold"
+                disabled={downloading}
+                onClick={() => void handleDownloadForOS(primaryOS)}
+                className="studio-btn-champagne inline-flex min-w-[220px] items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold disabled:opacity-60 cursor-pointer"
               >
-                {product.isFree
-                  ? t.panel.downloadFree
-                  : `${t.panel.buyNow} · $${product.price}`}
+                {downloading ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{primaryCtaLabel}</span>
               </button>
+
+              {otherPlatforms.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--mut)]">
+                  <span>{t.panel.otherPlatforms}</span>
+                  {otherPlatforms.map((os, idx) => (
+                    <span key={os} className="inline-flex items-center gap-2">
+                      {idx > 0 && <span aria-hidden="true">·</span>}
+                      <button
+                        type="button"
+                        disabled={downloading}
+                        onClick={() => void handleDownloadForOS(os)}
+                        className="font-mono font-medium text-[color:var(--tx)] underline-offset-4 transition hover:text-[color:var(--bronze)] hover:underline disabled:opacity-60 cursor-pointer"
+                      >
+                        {os}
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* 4-Column Quick Technical Metrics */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl bg-[color:var(--surface-soft)] p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-[color:var(--mut)]">
-                <Monitor className="h-3.5 w-3.5 text-[color:var(--bronze)]" />
-                <span>{t.panel.osLabel}</span>
-              </div>
-              <b className="mt-1 block text-sm text-[color:var(--tx)]">
-                {formatPlatforms(product.platforms)}
+          {/* Precision Mono Technical Datasheet Strip */}
+          <div className="grid grid-cols-2 divide-y divide-[color:var(--line)] overflow-hidden rounded-2xl border border-[color:var(--line)] bg-white/60 sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:bg-white/[0.04]">
+            <div className="px-4 py-3">
+              <span className="block text-[11px] text-[color:var(--mut)]">
+                {t.panel.version}
+              </span>
+              <b className="mt-0.5 block font-mono text-sm font-semibold text-[color:var(--tx)] tabular-nums">
+                v{product.version}
               </b>
             </div>
 
-            <div className="rounded-2xl bg-[color:var(--surface-soft)] p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-[color:var(--mut)]">
-                <HardDrive className="h-3.5 w-3.5 text-[color:var(--bronze)]" />
-                <span>{t.panel.sizeLabel}</span>
-              </div>
-              <b className="mt-1 block text-sm text-[color:var(--tx)] tabular-nums">
+            <div className="px-4 py-3">
+              <span className="block text-[11px] text-[color:var(--mut)]">
+                {t.panel.size}
+              </span>
+              <b className="mt-0.5 block font-mono text-sm font-semibold text-[color:var(--tx)] tabular-nums">
                 {product.fileSize ?? '180 MB'}
               </b>
             </div>
 
-            <div className="rounded-2xl bg-[color:var(--surface-soft)] p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-[color:var(--mut)]">
-                <Layers className="h-3.5 w-3.5 text-[color:var(--bronze)]" />
-                <span>{t.panel.categoryLabel}</span>
-              </div>
-              <b className="mt-1 block text-sm capitalize text-[color:var(--tx)]">
-                {product.category}
+            <div className="px-4 py-3">
+              <span className="block text-[11px] text-[color:var(--mut)]">
+                OS
+              </span>
+              <b className="mt-0.5 block truncate font-mono text-sm font-semibold text-[color:var(--tx)]">
+                {formatPlatforms(product.platforms)}
               </b>
             </div>
 
-            <div className="rounded-2xl bg-[color:var(--surface-soft)] p-3.5">
-              <div className="flex items-center gap-1.5 text-xs text-[color:var(--mut)]">
-                <Calendar className="h-3.5 w-3.5 text-[color:var(--bronze)]" />
-                <span>{t.panel.releaseLabel}</span>
+            <div className="px-4 py-3">
+              <span className="block text-[11px] text-[color:var(--mut)]">
+                {t.panel.sha256}
+              </span>
+              <div className="mt-0.5 flex items-center justify-between gap-1.5">
+                <b
+                  title={product.sha256 || undefined}
+                  className="truncate font-mono text-xs font-semibold text-[color:var(--tx)]"
+                >
+                  {formatShortSha256(product.sha256)}
+                </b>
+                {product.sha256 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySha256()}
+                    aria-label={t.panel.copyHash}
+                    title={t.panel.copyHash}
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[color:var(--mut)] transition hover:bg-black/[0.06] hover:text-[color:var(--tx)] dark:hover:bg-white/[0.1] cursor-pointer"
+                  >
+                    {copiedHash ? (
+                      <Check
+                        className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                )}
               </div>
-              <b className="mt-1 block text-sm text-[color:var(--tx)] tabular-nums">
-                {product.releaseDate ?? 'Nov 2026'}
-              </b>
             </div>
           </div>
 
           {/* Two-Column Full Details Body */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left 7 Columns: Full Description & Application Window Previews */}
+            {/* Left 7 Columns: Overview & Application Window Previews */}
             <div className="space-y-5 lg:col-span-7">
               <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 dark:bg-white/[0.04] sm:p-5">
                 <h3 className="text-sm font-bold text-[color:var(--tx)]">
@@ -424,7 +671,7 @@ export function MacInspectorPanel({
               )}
             </div>
 
-            {/* Right 5 Columns: System Requirements & Release Notes */}
+            {/* Right 5 Columns: System Requirements & Vertical Changelog Timeline */}
             <div className="space-y-5 lg:col-span-5">
               <div className="rounded-2xl border border-[color:var(--line)] bg-white/55 p-4 dark:bg-white/[0.04] sm:p-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[color:var(--tx)]">
@@ -446,29 +693,75 @@ export function MacInspectorPanel({
                   <h3 className="text-sm font-bold text-[color:var(--tx)]">
                     {t.panel.changelog}
                   </h3>
-                  <div className="mt-3 space-y-4">
-                    {product.changelog.map((entry) => (
-                      <div key={entry.version} className="text-xs sm:text-sm">
-                        <div className="flex items-center justify-between font-semibold text-[color:var(--tx)]">
-                          <span className="tabular-nums">v{entry.version}</span>
-                          <span className="text-xs text-[color:var(--mut)]">
-                            {entry.date}
-                          </span>
-                        </div>
-                        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[color:var(--mut)]">
-                          {entry.changes.map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
+
+                  {/* Vertical Release Timeline */}
+                  <ol className="relative mt-4 space-y-5 pl-5 before:absolute before:bottom-1.5 before:left-[5px] before:top-1.5 before:w-px before:bg-[color:var(--line)]">
+                    {product.changelog.map((entry, idx) => {
+                      const channel = resolveReleaseChannel(entry);
+                      const isLatest = idx === 0;
+                      return (
+                        <li key={`${entry.version}-${idx}`} className="relative">
+                          {/* Timeline Node Marker */}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full border ${
+                              isLatest
+                                ? 'border-[color:var(--bronze)] bg-[color:var(--bronze)]'
+                                : 'border-[color:var(--line)] bg-[color:var(--bg)]'
+                            }`}
+                          />
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-bold text-[color:var(--tx)] tabular-nums sm:text-sm">
+                                v{entry.version}
+                              </span>
+                              <span
+                                className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                                  channel === 'beta'
+                                    ? 'text-[color:var(--bronze)]'
+                                    : 'text-emerald-700 dark:text-emerald-400'
+                                }`}
+                              >
+                                {channel === 'beta'
+                                  ? t.panel.beta
+                                  : t.panel.stable}
+                              </span>
+                            </div>
+
+                            <span className="font-mono text-[11px] text-[color:var(--mut)] tabular-nums">
+                              {entry.date}
+                            </span>
+                          </div>
+
+                          <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-[color:var(--mut)] sm:text-[13px]">
+                            {entry.changes.map((line) => (
+                              <li key={line} className="flex items-start gap-2">
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[color:var(--mut)]/60"
+                                />
+                                <span>{line}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               )}
             </div>
           </div>
         </div>
       )}
+
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        product={product}
+        onVerifiedDownload={() => void triggerProtectedDownload(primaryOS)}
+      />
     </aside>
   );
 }

@@ -205,7 +205,7 @@ export function StudioLivePreview({
             <span className="block text-[10px] text-[color:var(--mut)]">
               {t.panel.version}
             </span>
-            <strong className="mt-0.5 block truncate text-xs font-bold text-[color:var(--tx)] tabular-nums">
+            <strong className="mt-0.5 block truncate font-mono text-xs font-bold text-[color:var(--tx)] tabular-nums">
               v{versionText}
             </strong>
           </div>
@@ -213,7 +213,7 @@ export function StudioLivePreview({
             <span className="block text-[10px] text-[color:var(--mut)]">
               {t.panel.size}
             </span>
-            <strong className="mt-0.5 block truncate text-xs font-bold text-[color:var(--tx)] tabular-nums">
+            <strong className="mt-0.5 block truncate font-mono text-xs font-bold text-[color:var(--tx)] tabular-nums">
               {sizeText}
             </strong>
           </div>
@@ -221,11 +221,22 @@ export function StudioLivePreview({
             <span className="block text-[10px] text-[color:var(--mut)]">
               {t.panel.price}
             </span>
-            <strong className="mt-0.5 block truncate text-xs font-bold text-[color:var(--tx)] tabular-nums">
+            <strong className="mt-0.5 block truncate font-mono text-xs font-bold text-[color:var(--tx)] tabular-nums">
               {priceLabel}
             </strong>
           </div>
         </div>
+
+        {form.sha256 && (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[color:var(--line)] bg-white/50 px-2.5 py-1.5 font-mono text-[10px] text-[color:var(--mut)] dark:bg-white/[0.03]">
+            <span className="shrink-0 uppercase tracking-wider">{t.panel.sha256}</span>
+            <span className="truncate text-[color:var(--tx)]">
+              {form.sha256.length > 18
+                ? `${form.sha256.slice(0, 10)}…${form.sha256.slice(-6)}`
+                : form.sha256}
+            </span>
+          </div>
+        )}
 
         {/* Screenshots Strip (Compact) or Full Gallery + Detail Sections (Expanded) */}
         {previewMode === 'compact' ? (

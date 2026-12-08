@@ -1,6 +1,5 @@
 import type { CategoryInfo, Product } from '../types/product';
 import type { AppLanguage } from '../store/languageStore';
-import { ASSETS } from '../assets/assets';
 
 export interface StageIdleTheme {
   id: string;
@@ -30,24 +29,10 @@ export const IDLE_MOBILE_STAGE_THEME: StageIdleTheme = {
 };
 
 export const CATEGORIES: CategoryInfo[] = [
-  {
-    id: 'software',
-    label: 'Software',
-    image: ASSETS.categories.software,
-    alt: 'Desktop software applications',
-  },
-  {
-    id: 'utilities',
-    label: 'Utilities',
-    image: ASSETS.categories.utilities,
-    alt: 'System utilities',
-  },
-  {
-    id: 'tools',
-    label: 'Tools',
-    image: ASSETS.categories.tools,
-    alt: 'Computer tools',
-  },
+  { id: 'software', label: 'Software' },
+  { id: 'utilities', label: 'Utilities' },
+  { id: 'tools', label: 'Tools' },
+  { id: 'games', label: 'Games' },
 ];
 
 /**
@@ -85,14 +70,24 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '320 MB',
+    sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '4.2',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added instant AI masking and smart tone balance.',
+          'Instant masking and smart tone balance.',
           'Faster RAW preview decoding on Apple Silicon and Windows.',
+        ],
+      },
+      {
+        version: '4.2-beta.2',
+        date: 'Oct 2026',
+        channel: 'beta',
+        changes: [
+          'Preview GPU-accelerated film grain engine.',
         ],
       },
     ],
@@ -126,14 +121,24 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '540 MB',
+    sha256: '4f8d2c1b9e7a6053d1c2b4a8f9e0d3c2b1a0987654321fedcba0987654321abc',
     releaseDate: 'Oct 2026',
     changelog: [
       {
         version: '3.8',
         date: 'Oct 2026',
+        channel: 'stable',
         changes: [
-          'Added 60fps 4K timeline scrubbing and magnetic snapping.',
-          'New one-click LUT color grading presets.',
+          '60fps 4K timeline scrubbing and magnetic snapping.',
+          'One-click LUT color grading presets.',
+        ],
+      },
+      {
+        version: '3.8-beta.1',
+        date: 'Sep 2026',
+        channel: 'beta',
+        changes: [
+          'Hardware HEVC export pipeline.',
         ],
       },
     ],
@@ -168,14 +173,24 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '410 MB',
+    sha256: '8c7a5f3e2d1b0a9c8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '7.0',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Unified Docs, Sheets, and Slides in a single fast workspace.',
-          'Improved Khmer word-breaking accuracy and one-click PDF export.',
+          'Unified Docs, Sheets, and Slides in one workspace.',
+          'Improved Khmer word-breaking and instant PDF export.',
+        ],
+      },
+      {
+        version: '7.0-beta.3',
+        date: 'Oct 2026',
+        channel: 'beta',
+        changes: [
+          'Updated OpenType Khmer font shaper.',
         ],
       },
     ],
@@ -209,14 +224,16 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '180 MB',
+    sha256: '2a1b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '12.1',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
           'Zero-latency live file protection engine.',
-          'Added encrypted DNS and outbound connection monitor.',
+          'Encrypted DNS and outbound connection monitor.',
         ],
       },
     ],
@@ -250,14 +267,24 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '260 MB',
+    sha256: '9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '2.5',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Integrated side-by-side PDF documentation viewer and Git diff.',
+          'Side-by-side PDF documentation viewer and Git diff.',
           'Sub-millisecond file tree search across large repositories.',
+        ],
+      },
+      {
+        version: '2.5-beta.1',
+        date: 'Oct 2026',
+        channel: 'beta',
+        changes: [
+          'Added Linux Wayland native rendering.',
         ],
       },
     ],
@@ -291,14 +318,16 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '690 MB',
+    sha256: '7b6a5c4d3e2f1098a7b6c5d4e3f20198a7b6c5d4e3f20198a7b6c5d4e3f20198',
     releaseDate: 'Oct 2026',
     changelog: [
       {
         version: '5.1',
         date: 'Oct 2026',
+        channel: 'stable',
         changes: [
-          'Added low-latency multi-track mixer and synth presets.',
-          'Added batch download and stem export queue.',
+          'Low-latency multi-track mixer and synth presets.',
+          'Batch download and stem export queue.',
         ],
       },
     ],
@@ -332,13 +361,15 @@ export const DESKTOP_PRODUCTS: Product[] = [
     isFeatured: false,
     status: 'available',
     fileSize: '60 MB',
+    sha256: '1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '1.9',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added smart background auto-clean and RAM relief monitor.',
+          'Smart background auto-clean and RAM relief monitor.',
           'Faster deep scan for leftover installer caches.',
         ],
       },
@@ -376,14 +407,16 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '48 MB',
+    sha256: '5e4d3c2b1a098f7e6d5c4b3a29180f7e6d5c4b3a29180f7e6d5c4b3a29180f7e',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '3.4',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added real-time 10-bit HDR viewfinder and portrait lighting.',
-          'New Angkor Golden Hour film preset pack included.',
+          'Real-time 10-bit HDR viewfinder and portrait lighting.',
+          'Angkor Golden Hour film preset pack.',
         ],
       },
     ],
@@ -417,13 +450,15 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '26 MB',
+    sha256: '3a4b5c6d7e8f9012a3b4c5d6e7f89012a3b4c5d6e7f89012a3b4c5d6e7f89012',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '2.9',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added instant Khmer voice-to-note recording and folder pins.',
+          'Instant Khmer voice-to-note recording and folder pins.',
           'Lock screen quick-capture widget for iOS and Android.',
         ],
       },
@@ -458,13 +493,15 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '34 MB',
+    sha256: '6d5c4b3a291807f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '4.1',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added automatic KHR ↔ USD dual-currency monthly summaries.',
+          'Automatic KHR ↔ USD dual-currency monthly summaries.',
           'One-tap Excel and PDF expense report export.',
         ],
       },
@@ -498,13 +535,15 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '52 MB',
+    sha256: '0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0',
     releaseDate: 'Oct 2026',
     changelog: [
       {
         version: '3.2',
         date: 'Oct 2026',
+        channel: 'stable',
         changes: [
-          'New guided 15-minute home workout intervals.',
+          'Guided 15-minute home workout intervals.',
           'Improved battery efficiency for all-day step counting.',
         ],
       },
@@ -538,13 +577,15 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '64 MB',
+    sha256: 'b1c2d3e4f5a60718293a4b5c6d7e8f90b1c2d3e4f5a60718293a4b5c6d7e8f90',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '2.4',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added daily 5-minute pronunciation drills and streak reminders.',
+          'Daily 5-minute pronunciation drills and streak reminders.',
           'Download complete course packs for offline study.',
         ],
       },
@@ -579,14 +620,16 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: false,
     status: 'available',
     fileSize: '31 MB',
+    sha256: 'c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3',
     releaseDate: 'Oct 2026',
     changelog: [
       {
         version: '1.8',
         date: 'Oct 2026',
+        channel: 'stable',
         changes: [
-          'Added live rain arrival notifications 15 minutes ahead.',
-          'New translucent iOS Lock Screen temperature widgets.',
+          'Live rain arrival notifications 15 minutes ahead.',
+          'Translucent iOS Lock Screen temperature widgets.',
         ],
       },
     ],
@@ -619,14 +662,24 @@ export const MOBILE_PRODUCTS: Product[] = [
     isFeatured: true,
     status: 'available',
     fileSize: '29 MB',
+    sha256: 'd9e8f7a6b5c43210fedcba9876543210d9e8f7a6b5c43210fedcba9876543210',
     releaseDate: 'Nov 2026',
     changelog: [
       {
         version: '5.0',
         date: 'Nov 2026',
+        channel: 'stable',
         changes: [
-          'Added system-wide AutoFill support on Android and iOS.',
+          'System-wide AutoFill support on Android and iOS.',
           'Built-in 2FA authenticator code generator.',
+        ],
+      },
+      {
+        version: '5.0-beta.2',
+        date: 'Oct 2026',
+        channel: 'beta',
+        changes: [
+          'Hardware passkey sync preview.',
         ],
       },
     ],

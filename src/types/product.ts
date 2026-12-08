@@ -1,11 +1,18 @@
-export type ProductCategory = 'software' | 'utilities' | 'tools';
-export type ProductPlatform = 'Windows' | 'macOS' | 'Linux' | 'iOS' | 'Android';
+export type ProductCategory = 'software' | 'utilities' | 'tools' | 'games';
+export type ProductPlatform =
+  | 'Windows'
+  | 'macOS'
+  | 'Linux'
+  | 'iOS'
+  | 'Android'
+  | 'Web';
 export type ProductDeviceType = 'desktop' | 'mobile';
 export type ProductStatus = 'available' | 'coming-soon' | 'draft';
 
 export interface ProductChangelogEntry {
   version: string;
   date: string;
+  channel?: 'stable' | 'beta';
   changes: string[];
 }
 
@@ -37,8 +44,10 @@ export interface Product {
   status: ProductStatus;
   fileSize?: string;
   fileSizeBytes?: number;
-  packageUrl?: string;
+  hasPackage?: boolean;
   packageFileName?: string;
+  sha256?: string;
+  downloadCount?: number;
   releaseDate?: string;
   changelog?: ProductChangelogEntry[];
   source?: 'cloud' | 'starter';
@@ -47,6 +56,4 @@ export interface Product {
 export interface CategoryInfo {
   id: ProductCategory;
   label: string;
-  image: string;
-  alt: string;
 }

@@ -318,7 +318,7 @@ export function StudioMediaGallery({
                       type="button"
                       onClick={() => setLightboxIdx(idx)}
                       aria-label={t.studio.gallery.previewFullscreen}
-                      className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-xl border border-white/25 bg-black/55 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100 focus:opacity-100 hover:bg-black/75 cursor-pointer"
+                      className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-xl border border-white/25 bg-black/70 text-white opacity-0 transition group-hover:opacity-100 focus:opacity-100 hover:bg-black/85 cursor-pointer"
                     >
                       <Expand className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -396,7 +396,7 @@ export function StudioMediaGallery({
             aria-modal="true"
             aria-label={t.studio.gallery.lightboxTitle}
             onClick={() => setLightboxIdx(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-8"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 sm:p-8"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}

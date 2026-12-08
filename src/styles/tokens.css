@@ -37,14 +37,15 @@
   --tx: #171512;
   --tx-secondary: #3e3932;
   --mut: #5c554c;
-  --bronze: #856f50;
-  --accent-soft: rgba(133, 111, 80, 0.12);
+  --bronze: #745d3f;
+  --accent-soft: rgba(116, 93, 63, 0.12);
   --focus-ring: rgba(23, 21, 18, 0.72);
   --focus-glow: rgba(133, 111, 80, 0.18);
 
   /* Typography Families & Scale */
-  --font-sans: "Rajdhani", "Battambang", "Khmer OS Battambang", system-ui, -apple-system, sans-serif;
-  --font-display: "Rajdhani", "Koulen", "Khmer OS Koulen", "Battambang", system-ui, sans-serif;
+  --font-sans: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+  --font-display: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --leading-body: 1.6;
   --leading-khmer: 1.72;
 
@@ -141,7 +142,7 @@
   /* High-Legibility Starlight Text & Champagne Accent */
   --tx: #f6f4ef;
   --tx-secondary: #cfcedb;
-  --mut: #a4a3b5;
+  --mut: #abaabf;
   --bronze: #dabf94;
   --accent-soft: rgba(218, 191, 148, 0.14);
   --focus-ring: rgba(218, 191, 148, 0.86);

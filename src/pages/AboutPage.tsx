@@ -70,7 +70,7 @@ export default function AboutPage() {
       {/* Edge-to-Edge Reading Progress Hairline Directly Under Top Menu Bar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-10 z-20 h-[2px]"
+        className="pointer-events-none fixed inset-x-0 top-12 z-20 h-[2px]"
       >
         <motion.div
           style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
@@ -185,7 +185,7 @@ export default function AboutPage() {
           </motion.div>
         </motion.header>
 
-        {/* Seamless Editorial Chapters — Hairline-Divided Directly on Open Canvas */}
+        {/* Seamless Editorial Chapters — Title + 3 Concise Points */}
         <div className="divide-y divide-[#1A1815]/[0.09] dark:divide-white/[0.1]">
           {t.about.chapters.map((chapter) => (
             <motion.section
@@ -197,11 +197,11 @@ export default function AboutPage() {
                 duration: 0.45,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="grid grid-cols-1 gap-6 py-16 sm:py-20 md:grid-cols-12 md:gap-8"
+              className="grid grid-cols-1 gap-5 py-12 sm:py-16 md:grid-cols-12 md:gap-8"
             >
               {/* Left Index & Minimal Rule */}
-              <div className="flex items-center gap-3 md:col-span-3 md:flex-col md:items-start md:gap-2.5">
-                <span className="text-sm font-bold tracking-widest text-[color:var(--bronze)] tabular-nums">
+              <div className="flex items-center gap-3 md:col-span-3 md:flex-col md:items-start md:gap-2">
+                <span className="font-mono text-sm font-bold text-[color:var(--bronze)] tabular-nums">
                   {chapter.number}
                 </span>
                 <span
@@ -211,22 +211,23 @@ export default function AboutPage() {
                 <span className="text-xs text-[color:var(--mut)]">{chapter.kicker}</span>
               </div>
 
-              {/* Right Pure Typographic Prose */}
+              {/* Right Title + 3 Concise Points */}
               <div className="md:col-span-9">
-                <h2 className="text-balance text-2xl font-bold leading-[1.5] text-[color:var(--tx)] sm:text-[30px]">
+                <h2 className="text-balance text-2xl font-bold leading-[1.45] text-[color:var(--tx)] sm:text-[28px]">
                   {chapter.title}
                 </h2>
 
-                <div className="mt-5 space-y-5 text-[15px] leading-[2] text-[color:var(--tx-secondary)] sm:text-base">
-                  {chapter.paragraphs.map((text) => (
-                    <p key={text}>{text}</p>
+                <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {chapter.points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-center gap-2.5 text-sm font-medium text-[color:var(--tx-secondary)]"
+                    >
+                      <ArchitecturalMark className="h-1.5 w-1.5" />
+                      <span>{point}</span>
+                    </li>
                   ))}
-                </div>
-
-                <p className="mt-7 flex items-center gap-2 text-xs font-medium text-[color:var(--mut)]">
-                  <ArchitecturalMark className="h-1 w-1" />
-                  <span>{chapter.footnote}</span>
-                </p>
+                </ul>
               </div>
             </motion.section>
           ))}

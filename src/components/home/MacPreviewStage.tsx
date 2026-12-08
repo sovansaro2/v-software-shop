@@ -28,6 +28,8 @@ interface MacPreviewStageProps {
   selectedIndex?: number | null;
   totalCount?: number;
   open: boolean;
+  /** Pause background galaxy rAF & 3D spin animations when obscured by fullscreen panel */
+  paused?: boolean;
   swipeDirection: number;
   idleTheme?: StageIdleTheme;
   onSwipeNext: () => void;
@@ -37,18 +39,17 @@ interface MacPreviewStageProps {
   onActivateStage?: () => void;
 }
 
-const ICON_HALF_DEPTH = 14;
-const ICON_GLYPH_DEPTH = 18;
+const ICON_HALF_DEPTH = 11;
+const ICON_GLYPH_DEPTH = 15;
 
-// 29 ultra-fine 0.92px Z slices (-12.88px .. +12.88px) for a seamless, non-striped solid brushed titanium-obsidian block
-const ICON_DEPTH_SLICES = Array.from({ length: 29 }, (_, idx) => {
-  const t = idx / 28; // 0 .. 1 from back to front
-  const z = -12.88 + t * 25.76;
+// 9 optimized Z slices (-9.6px .. +9.6px) for a solid brushed titanium-obsidian sidewall while keeping front & back faces intact
+const ICON_DEPTH_SLICES = Array.from({ length: 9 }, (_, idx) => {
+  const t = idx / 8; // 0 .. 1 from back to front
+  const z = Number((-9.6 + t * 19.2).toFixed(2));
   const edgeProximity = Math.abs(t - 0.5) * 2; // 0 at center, 1 at outer front/back rim
-  const isChamferLip = edgeProximity > 0.91;
+  const isChamferLip = edgeProximity > 0.85;
 
-  // Smooth continuous metallic luminance curve (no harsh Oreo stripes)
-  const centerSheen = Math.cos((t - 0.5) * Math.PI); // smooth gentle arch across the machined sidewall
+  const centerSheen = Math.cos((t - 0.5) * Math.PI);
   const rTop = Math.round(52 + centerSheen * 26);
   const gTop = Math.round(48 + centerSheen * 22);
   const bTop = Math.round(62 + centerSheen * 28);
@@ -65,7 +66,7 @@ const ICON_DEPTH_SLICES = Array.from({ length: 29 }, (_, idx) => {
     ? 'linear-gradient(155deg, rgba(246, 236, 218, 0.85) 0%, rgba(164, 134, 218, 0.45) 48%, rgba(214, 178, 132, 0.65) 100%)'
     : `linear-gradient(155deg, rgb(${rTop}, ${gTop}, ${bTop}) 0%, rgb(${rMid}, ${gMid}, ${bMid}) 52%, rgb(${rBot}, ${gBot}, ${bBot}) 100%)`;
 
-  return { z, background };
+  return { z, background, isChamferLip };
 });
 
 const captionSlideVariants = {
@@ -103,6 +104,7 @@ export function MacPreviewStage({
   selectedIndex = null,
   totalCount = 0,
   open,
+  paused = false,
   swipeDirection,
   idleTheme = IDLE_STAGE_THEME,
   onSwipeNext,
@@ -153,7 +155,7 @@ export function MacPreviewStage({
     pointerTiltRef.current.y = y;
 
     if (tiltRef.current) {
-      tiltRef.current.style.transform = `translateZ(-115px) rotateY(${x * 20}deg) rotateX(${-y * 20}deg) scale3d(1.03, 1.03, 1.03)`;
+      tiltRef.current.style.transform = `rotateY(${x * 20}deg) rotateX(${-y * 20}deg) scale3d(1.03, 1.03, 1.03)`;
     }
     if (glareRef.current) {
       const gx = 50 - x * 75;
@@ -171,7 +173,7 @@ export function MacPreviewStage({
     pointerTiltRef.current.y = 0;
 
     if (tiltRef.current) {
-      tiltRef.current.style.transform = 'translateZ(-115px)';
+      tiltRef.current.style.transform = '';
     }
     if (glareRef.current) {
       glareRef.current.style.opacity = '0';
@@ -261,8 +263,7 @@ export function MacPreviewStage({
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      style={{ perspective: '1250px' }}
-      className={`absolute inset-x-0 bottom-[106px] top-[56px] z-[2] grid place-items-center transition-[padding] duration-[800ms] ease-[cubic-bezier(.2,.9,.3,1)] ${
+      className={`absolute inset-x-0 bottom-[116px] top-[52px] z-[2] flex flex-col items-center justify-center px-3 transition-[padding] duration-[800ms] ease-[cubic-bezier(.2,.9,.3,1)] ${
         open ? 'md:pr-[396px] max-md:pb-[290px]' : ''
       }`}
     >
@@ -291,222 +292,242 @@ export function MacPreviewStage({
         </>
       )}
 
-      <div className="relative pt-8 text-center select-none">
-        {/* Persistent 3D Spiral Galaxy + 5 Orbiting Apps Ring + Recessed Spinning 3D Center Core */}
-        <div className="float relative mx-auto mb-[min(134px,18.5vw)] w-[min(134px,22vw)]">
-          <GalaxyOrbitStage
-            pointerRef={pointerTiltRef}
-            seedKey={idleTheme.id}
-            orbitProducts={products}
-            activeIndex={activeIndex}
-            selectedIndex={selectedIndex}
-            onSelectOrbitIndex={onSelectIndex}
-            onHoverOrbitIndex={onHoverIndex}
-          >
-              {/* Expanding Cosmic Harmonic Pulse Wave triggered on every app change */}
-              {!prefersReduced && (
-                <div
-                  key={`pulse-${shownKey}`}
-                  className="stage-pulse-ring"
-                  style={{ inset: '-28%' }}
-                />
-              )}
+      {/* ISOLATED GALAXY STAGE CONTAINER (Dedicated relative container separate from title/subtitle below) */}
+      <GalaxyOrbitStage
+        pointerRef={pointerTiltRef}
+        seedKey={idleTheme.id}
+        orbitProducts={products}
+        activeIndex={activeIndex}
+        selectedIndex={selectedIndex}
+        paused={paused}
+        onSelectOrbitIndex={onSelectIndex}
+        onHoverOrbitIndex={onHoverIndex}
+        className="mx-auto mt-1 h-[clamp(264px,45vh,444px)] w-full max-w-[980px] shrink-0"
+      >
+        {/* Center Core Hub — Exclusively levitates via float while Galaxy stays anchored at exact (width / 2, height / 2) */}
+        <div
+          className="float relative aspect-square w-[min(148px,22vw,19.5vh)]"
+          style={{ animationPlayState: paused ? 'paused' : 'running' }}
+        >
+          {/* Expanding Cosmic Harmonic Pulse Wave triggered on every app change */}
+          {!prefersReduced && !paused && (
+            <div
+              key={`pulse-${shownKey}`}
+              className="stage-pulse-ring"
+              style={{ inset: '-28%' }}
+            />
+          )}
 
-              {/* Subtle Rotating Cosmic Accretion Rim embracing the obsidian icon bezel */}
+          {/* Ambient Purple-Gold Core Embedding Halo */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-6 rounded-full opacity-75 blur-2xl"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255, 214, 138, 0.34) 0%, rgba(166, 108, 255, 0.32) 46%, rgba(116, 72, 232, 0.14) 72%, transparent 88%)',
+            }}
+          />
+
+          {/* Subtle Rotating Purple-Gold Accretion Rim embracing the obsidian icon bezel */}
+          <div
+            aria-hidden="true"
+            className="orbital-spin pointer-events-none absolute -inset-3.5 rounded-full opacity-60 blur-xl"
+            style={{
+              animationDuration: '16s',
+              animationPlayState: paused ? 'paused' : 'running',
+              background:
+                'conic-gradient(from 0deg, rgba(255, 212, 134, 0.52), rgba(176, 110, 255, 0.46), rgba(244, 174, 110, 0.42), rgba(134, 84, 246, 0.48), rgba(255, 212, 134, 0.52))',
+            }}
+          />
+
+          {/* Clickable 3D Perspective Turntable App Squircle (recessed deep inside the Galaxy core) */}
+          <div className="h-full w-full" style={{ perspective: '820px' }}>
+            <div
+              ref={tiltRef}
+              role="button"
+              tabIndex={0}
+              aria-label={product ? `Inspect ${product.name}` : `Explore ${cur.name}`}
+              onClick={() => onActivateStage?.()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onActivateStage?.();
+                }
+              }}
+              className="group relative h-full w-full cursor-pointer transition-transform duration-200 ease-out active:scale-[0.97]"
+              style={{
+                transformStyle: 'preserve-3d',
+              }}
+            >
               <div
-                aria-hidden="true"
-                className="orbital-spin pointer-events-none absolute -inset-3 rounded-full opacity-45 blur-xl"
+                className={`relative h-full w-full ${
+                  prefersReduced ? '' : 'icon-turntable-spin'
+                }`}
                 style={{
-                  animationDuration: '16s',
-                  background:
-                    'conic-gradient(from 0deg, rgba(234, 154, 56, 0.4), rgba(206, 72, 158, 0.32), rgba(124, 68, 235, 0.36), rgba(38, 138, 236, 0.32), rgba(234, 154, 56, 0.4))',
+                  transformStyle: 'preserve-3d',
+                  animationPlayState: paused ? 'paused' : 'running',
                 }}
-              />
+              >
+                {/* 9-slice Machined 3D Rim Depth Stack (preserving solid sidewall + front/back faces) */}
+                {ICON_DEPTH_SLICES.map((slice) => (
+                  <div
+                    key={slice.z}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[25%]"
+                    style={{
+                      transform: `translateZ(${slice.z}px)`,
+                      background: slice.background,
+                      boxShadow: slice.isChamferLip
+                        ? undefined
+                        : '0 0 0 1px rgba(28, 26, 38, 0.72)',
+                    }}
+                  />
+                ))}
 
-              {/* Clickable 3D Perspective Turntable App Squircle (recessed -115px deep inside the Galaxy core) */}
-              <div className="h-full w-full" style={{ perspective: '820px' }}>
+                {/* Front Face — Diamond-Cut Chamfer with Purple-Gold Core Rim Glow */}
                 <div
-                  ref={tiltRef}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={product ? `Inspect ${product.name}` : `Explore ${cur.name}`}
-                  onClick={() => onActivateStage?.()}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onActivateStage?.();
-                    }
-                  }}
-                  className="group relative h-full w-full cursor-pointer transition-transform duration-200 ease-out active:scale-[0.97]"
+                  className="absolute inset-0 rounded-[25%] p-[2px]"
                   style={{
-                    transformStyle: 'preserve-3d',
-                    transform: 'translateZ(-115px)',
+                    transform: `translateZ(${ICON_HALF_DEPTH}px)`,
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    background:
+                      'linear-gradient(145deg, rgba(255, 224, 156, 0.96) 0%, rgba(168, 116, 255, 0.68) 48%, rgba(244, 194, 118, 0.88) 100%)',
+                    boxShadow:
+                      '0 0 0 1px rgba(255, 222, 152, 0.34), 0 0 26px -2px rgba(162, 108, 255, 0.56), 0 0 48px -4px rgba(255, 200, 114, 0.34), 0 10px 28px -8px rgba(114, 66, 232, 0.45)',
                   }}
                 >
                   <div
-                    className={`relative h-full w-full ${
-                      prefersReduced ? '' : 'icon-turntable-spin'
-                    }`}
-                    style={{ transformStyle: 'preserve-3d' }}
+                    className="relative h-full w-full overflow-hidden rounded-[23.5%] border border-[#FFDFA6]/25"
+                    style={{
+                      background: getGradient(cur.colors),
+                      boxShadow:
+                        'inset 0 1.5px 2px rgba(255, 228, 170, 0.46), inset 0 -2px 10px rgba(138, 86, 246, 0.36), inset 0 0 16px rgba(164, 112, 255, 0.16)',
+                    }}
                   >
-                    {/* Solid 28px Machined 3D Rim Depth Slices (gap-free at 90° / 270°) */}
-                    {ICON_DEPTH_SLICES.map((slice) => (
-                      <div
-                        key={slice.z}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[25%]"
-                        style={{
-                          transform: `translateZ(${slice.z}px)`,
-                          background: slice.background,
-                        }}
+                    {/* Custom Uploaded Icon Artwork */}
+                    {cur.icon.startsWith('/api/uploads/') ||
+                    cur.icon.startsWith('https://') ? (
+                      <img
+                        src={cur.icon}
+                        alt=""
+                        draggable={false}
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
                       />
-                    ))}
+                    ) : null}
 
-                    {/* Front Face — Hairline Diamond-Cut Titanium Chamfer & Polished Sapphire Glass */}
+                    {/* Polished curved crystal diagonal glass sweep with subtle purple-gold rim bounce */}
+                    <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(138deg,rgba(255,238,204,0.24)_0%,rgba(255,255,255,0.05)_34%,transparent_54%,rgba(166,114,255,0.16)_100%)]" />
+
+                    {/* Dynamic cursor-tracking specular studio glare */}
                     <div
-                      className="absolute inset-0 rounded-[25%] p-[1.75px]"
-                      style={{
-                        transform: `translateZ(${ICON_HALF_DEPTH}px)`,
-                        backfaceVisibility: 'hidden',
-                        WebkitBackfaceVisibility: 'hidden',
-                        background:
-                          'linear-gradient(148deg, rgba(255, 250, 240, 0.9) 0%, rgba(168, 136, 236, 0.42) 45%, rgba(232, 186, 126, 0.65) 100%)',
-                        boxShadow:
-                          '0 0 42px -6px rgba(138, 92, 246, 0.34), 0 0 22px -4px rgba(255, 210, 136, 0.22)',
-                      }}
-                    >
-                      <div
-                        className="relative h-full w-full overflow-hidden rounded-[23.5%] border border-white/15"
-                        style={{
-                          background: getGradient(cur.colors),
-                          boxShadow:
-                            'inset 0 1.5px 1px rgba(255, 252, 245, 0.38), inset 0 -2px 8px rgba(0, 0, 0, 0.45)',
-                        }}
-                      >
-                        {/* Custom Uploaded Icon Artwork */}
-                        {cur.icon.startsWith('/api/uploads/') ||
-                        cur.icon.startsWith('https://') ? (
-                          <img
-                            src={cur.icon}
-                            alt=""
-                            draggable={false}
-                            referrerPolicy="no-referrer"
-                            className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
-                          />
-                        ) : null}
-
-                        {/* Polished curved crystal diagonal glass sweep */}
-                        <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(138deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0.05)_34%,transparent_54%,rgba(164,124,255,0.08)_100%)]" />
-
-                        {/* Dynamic cursor-tracking specular studio glare */}
-                        <div
-                          ref={glareRef}
-                          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Elevated Front 3D Floating Sculpted Ivory Glyph (for vector icons) */}
-                    {!(
-                      cur.icon.startsWith('/api/uploads/') ||
-                      cur.icon.startsWith('https://')
-                    ) && (
-                      <div
-                        ref={glyphRef}
-                        style={{
-                          transform: `translate3d(0px, 0px, ${ICON_GLYPH_DEPTH}px)`,
-                          backfaceVisibility: 'hidden',
-                          WebkitBackfaceVisibility: 'hidden',
-                        }}
-                        className="pointer-events-none absolute inset-0 grid place-items-center transition-transform duration-200 ease-out"
-                      >
-                        <ProductAppGlyph
-                          iconId={cur.icon}
-                          className="h-[54%] w-[54%]"
-                        />
-                      </div>
-                    )}
-
-                    {/* Back Face (matching upright diamond-cut obsidian sapphire finish) */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-[25%] p-[1.75px]"
-                      style={{
-                        transform: `rotateY(180deg) translateZ(${ICON_HALF_DEPTH}px)`,
-                        backfaceVisibility: 'hidden',
-                        WebkitBackfaceVisibility: 'hidden',
-                        background:
-                          'linear-gradient(148deg, rgba(232, 186, 126, 0.65) 0%, rgba(168, 136, 236, 0.42) 50%, rgba(255, 250, 240, 0.9) 100%)',
-                        boxShadow:
-                          '0 0 42px -6px rgba(138, 92, 246, 0.34), 0 0 22px -4px rgba(255, 210, 136, 0.22)',
-                      }}
-                    >
-                      <div
-                        className="relative h-full w-full overflow-hidden rounded-[23.5%] border border-white/15"
-                        style={{
-                          background: getGradient(cur.colors),
-                          boxShadow:
-                            'inset 0 1.5px 1px rgba(255, 252, 245, 0.34), inset 0 -2px 8px rgba(0, 0, 0, 0.45)',
-                        }}
-                      >
-                        {cur.icon.startsWith('/api/uploads/') ||
-                        cur.icon.startsWith('https://') ? (
-                          <img
-                            src={cur.icon}
-                            alt=""
-                            draggable={false}
-                            referrerPolicy="no-referrer"
-                            className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
-                          />
-                        ) : null}
-                        <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(138deg,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0.04)_34%,transparent_54%,rgba(232,186,126,0.08)_100%)]" />
-                      </div>
-                    </div>
-
-                    {/* Elevated Back 3D Floating Sculpted Ivory Glyph */}
-                    {!(
-                      cur.icon.startsWith('/api/uploads/') ||
-                      cur.icon.startsWith('https://')
-                    ) && (
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          transform: `rotateY(180deg) translateZ(${ICON_GLYPH_DEPTH}px)`,
-                          backfaceVisibility: 'hidden',
-                          WebkitBackfaceVisibility: 'hidden',
-                        }}
-                        className="pointer-events-none absolute inset-0 grid place-items-center"
-                      >
-                        <ProductAppGlyph
-                          iconId={cur.icon}
-                          className="h-[54%] w-[54%]"
-                        />
-                      </div>
-                    )}
+                      ref={glareRef}
+                      className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300"
+                    />
                   </div>
                 </div>
+
+                {/* Elevated Front 3D Floating Sculpted Ivory Glyph (for vector icons) */}
+                {!(
+                  cur.icon.startsWith('/api/uploads/') ||
+                  cur.icon.startsWith('https://')
+                ) && (
+                  <div
+                    ref={glyphRef}
+                    style={{
+                      transform: `translate3d(0px, 0px, ${ICON_GLYPH_DEPTH}px)`,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="pointer-events-none absolute inset-0 grid place-items-center transition-transform duration-200 ease-out"
+                  >
+                    <ProductAppGlyph
+                      iconId={cur.icon}
+                      className="h-[54%] w-[54%]"
+                    />
+                  </div>
+                )}
+
+                {/* Back Face (matching purple-gold rim glow) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[25%] p-[2px]"
+                  style={{
+                    transform: `rotateY(180deg) translateZ(${ICON_HALF_DEPTH}px)`,
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    background:
+                      'linear-gradient(145deg, rgba(244, 194, 118, 0.88) 0%, rgba(168, 116, 255, 0.68) 52%, rgba(255, 224, 156, 0.96) 100%)',
+                    boxShadow:
+                      '0 0 0 1px rgba(255, 222, 152, 0.34), 0 0 26px -2px rgba(162, 108, 255, 0.56), 0 0 48px -4px rgba(255, 200, 114, 0.34), 0 10px 28px -8px rgba(114, 66, 232, 0.45)',
+                  }}
+                >
+                  <div
+                    className="relative h-full w-full overflow-hidden rounded-[23.5%] border border-[#FFDFA6]/25"
+                    style={{
+                      background: getGradient(cur.colors),
+                      boxShadow:
+                        'inset 0 1.5px 2px rgba(255, 228, 170, 0.42), inset 0 -2px 10px rgba(138, 86, 246, 0.36), inset 0 0 16px rgba(164, 112, 255, 0.16)',
+                    }}
+                  >
+                    {cur.icon.startsWith('/api/uploads/') ||
+                    cur.icon.startsWith('https://') ? (
+                      <img
+                        src={cur.icon}
+                        alt=""
+                        draggable={false}
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
+                      />
+                    ) : null}
+                    <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(138deg,rgba(255,238,204,0.22)_0%,rgba(255,255,255,0.04)_34%,transparent_54%,rgba(166,114,255,0.16)_100%)]" />
+                  </div>
+                </div>
+
+                {/* Elevated Back 3D Floating Sculpted Ivory Glyph */}
+                {!(
+                  cur.icon.startsWith('/api/uploads/') ||
+                  cur.icon.startsWith('https://')
+                ) && (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      transform: `rotateY(180deg) translateZ(${ICON_GLYPH_DEPTH}px)`,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="pointer-events-none absolute inset-0 grid place-items-center"
+                  >
+                    <ProductAppGlyph
+                      iconId={cur.icon}
+                      className="h-[54%] w-[54%]"
+                    />
+                  </div>
+                )}
               </div>
-            </GalaxyOrbitStage>
-
-            {/* Ground Elevation Shadow (outside square galaxy anchor so galaxy stays 100% concentric) */}
-            <div className="mx-auto mt-5 h-3 w-3/4 rounded-full bg-[#241E16]/16 blur-lg dark:bg-[#7C44EB]/28" />
+            </div>
           </div>
+        </div>
+      </GalaxyOrbitStage>
 
-          {/* Monochromatic Shimmering Brand Wordmark or Active App Title */}
-          <div className="min-h-[112px]">
-            <AnimatePresence mode="wait" custom={swipeDirection}>
-              <motion.div
-                key={shownKey}
-                custom={swipeDirection}
-                variants={prefersReduced ? undefined : captionSlideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{
-                  duration: 0.28,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-              >
+      {/* SEPARATE TITLE / SUBTITLE / SEQUENCE BLOCK BELOW THE GALAXY STAGE */}
+      <div className="relative z-[3] mt-7 w-full max-w-xl text-center select-none">
+        {/* Monochromatic Shimmering Brand Wordmark or Active App Title */}
+        <div className="min-h-[104px] pt-1">
+          <AnimatePresence mode="wait" custom={swipeDirection}>
+            <motion.div
+              key={shownKey}
+              custom={swipeDirection}
+              variants={prefersReduced ? undefined : captionSlideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                duration: 0.28,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
                 <h1 className="leading-tight">
                   {!product ? (
                     <span className="inline-flex flex-col items-center">

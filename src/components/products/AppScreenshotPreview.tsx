@@ -26,7 +26,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'mobile-camera-studio') {
     return (
-      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2">
           <span className="text-[11px] font-semibold tabular-nums text-white/75">9:41</span>
           <span className="h-3.5 w-16 rounded-full bg-black/80" />
@@ -55,7 +55,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'mobile-khmer-notes') {
     return (
-      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2">
           <span className="text-[11px] font-semibold tabular-nums text-white/75">9:41</span>
           <span className="h-3.5 w-16 rounded-full bg-black/80" />
@@ -79,7 +79,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'mobile-finance-dashboard') {
     return (
-      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2">
           <span className="text-[11px] font-semibold tabular-nums text-white/75">9:41</span>
           <span className="h-3.5 w-16 rounded-full bg-black/80" />
@@ -107,7 +107,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'mobile-health-pulse') {
     return (
-      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[22px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2">
           <span className="text-[11px] font-semibold tabular-nums text-white/75">9:41</span>
           <span className="h-3.5 w-16 rounded-full bg-black/80" />
@@ -129,7 +129,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'kh-office-main') {
     return (
-      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         {/* macOS Window Bar */}
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
@@ -180,7 +180,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'kh-office-export') {
     return (
-      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -220,7 +220,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'rv-downloader-queue') {
     return (
-      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -268,7 +268,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'rv-downloader-rules') {
     return (
-      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -298,7 +298,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
 
   if (screenshotId === 'rv-view-reader') {
     return (
-      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+      <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -341,7 +341,7 @@ export function AppScreenshotPreview({ screenshotId }: AppScreenshotPreviewProps
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/92 backdrop-blur-xl shadow-lg">
+    <div className="w-full overflow-hidden rounded-[18px] border border-black/15 bg-[#151B2E]/96 shadow-lg">
       <div className="flex items-center justify-between border-b border-white/10 bg-white/8 px-4 py-2.5">
         <div className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />

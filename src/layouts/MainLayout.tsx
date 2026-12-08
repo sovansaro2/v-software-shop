@@ -19,6 +19,13 @@ export function MainLayout({ children }: MainLayoutProps) {
   const isManageListRoute = location.pathname === '/manage';
   const isAccountRoute = location.pathname === '/account';
 
+  const hideStarfield =
+    isStudioRoute ||
+    isManageListRoute ||
+    isAccountRoute ||
+    location.pathname.startsWith('/manage') ||
+    location.pathname.startsWith('/account');
+
   return (
     <div className="relative min-h-screen text-[color:var(--tx)]">
       <ClayNavigation />
@@ -26,14 +33,14 @@ export function MainLayout({ children }: MainLayoutProps) {
       {isFullScreenWorkspace ? (
         children
       ) : (
-        <div className="relative flex min-h-screen flex-col pt-10">
+        <div className="relative flex min-h-screen flex-col pt-12">
           {/* Pure Luminous Daylight Washes & Interactive Celestial Starfield */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden">
             <div className="caustic-wash caustic-1" />
             <div className="caustic-wash caustic-2" />
             <div className="caustic-wash caustic-3" />
           </div>
-          <StarfieldBackground />
+          {!hideStarfield && <StarfieldBackground />}
 
           <main
             className={`relative z-10 mx-auto w-full flex-1 px-4 pb-6 pt-5 sm:px-6 sm:pt-7 ${

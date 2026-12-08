@@ -1,15 +1,13 @@
 import type { User } from 'firebase/auth';
 import {
   collection,
-  deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
   limit,
   query,
   serverTimestamp,
-  setDoc,
-  updateDoc,
   where,
   writeBatch,
   type Timestamp,
@@ -48,8 +46,12 @@ export interface SoftwareDocument {
   version: string;
   fileSize: string;
   fileSizeBytes: number;
-  packageUrl: string;
+  hasPackage?: boolean;
+  /** Hydrated only in admin Studio from software/{id}/private/package */
+  packageUrl?: string;
   packageFileName: string;
+  sha256?: string;
+  downloadCount?: number;
   icon: string;
   screenshots: string[];
   requirements: string[];
@@ -64,12 +66,23 @@ export interface SoftwareDocument {
   updatedAt: Timestamp | null;
 }
 
+export interface SoftwarePrivatePackageDocument {
+  softwareId: string;
+  packageUrl: string;
+  packageFileName: string;
+  fileSizeBytes: number;
+  sha256: string;
+  updatedBy: string;
+  updatedAt: Timestamp | null;
+}
+
 export interface UploadedPackageResult {
   url: string;
   fileName: string;
   originalName: string;
   sizeBytes: number;
   sizeFormatted: string;
+  sha256?: string;
 }
 
 export interface UploadedImageResult {
@@ -107,8 +120,10 @@ export function softwareDocToProduct(docData: SoftwareDocument): Product {
     status: docData.status,
     fileSize: docData.fileSize,
     fileSizeBytes: docData.fileSizeBytes,
-    packageUrl: docData.packageUrl || undefined,
+    hasPackage: Boolean(docData.hasPackage || docData.packageUrl),
     packageFileName: docData.packageFileName || undefined,
+    sha256: docData.sha256 || undefined,
+    downloadCount: docData.downloadCount ?? 0,
     releaseDate: docData.releaseDate,
     changelog: hasChangelog
       ? [
@@ -157,6 +172,19 @@ export async function fetchAllManagedSoftware(): Promise<SoftwareDocument[]> {
   }
 }
 
+export async function fetchSoftwarePrivatePackage(
+  softwareId: string
+): Promise<SoftwarePrivatePackageDocument | null> {
+  const path = `software/${softwareId}/private/package`;
+  try {
+    const snap = await getDoc(doc(db, 'software', softwareId, 'private', 'package'));
+    if (!snap.exists()) return null;
+    return snap.data() as SoftwarePrivatePackageDocument;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
 export async function fetchSoftwareById(
   id: string
 ): Promise<SoftwareDocument | null> {
@@ -164,7 +192,23 @@ export async function fetchSoftwareById(
   try {
     const snap = await getDoc(doc(db, 'software', id));
     if (!snap.exists()) return null;
-    return snap.data() as SoftwareDocument;
+    const base = snap.data() as SoftwareDocument;
+    try {
+      const privatePkg = await fetchSoftwarePrivatePackage(id);
+      if (privatePkg) {
+        return {
+          ...base,
+          hasPackage: Boolean(privatePkg.packageUrl),
+          packageUrl: privatePkg.packageUrl,
+          packageFileName: privatePkg.packageFileName || base.packageFileName,
+          fileSizeBytes: privatePkg.fileSizeBytes ?? base.fileSizeBytes,
+          sha256: privatePkg.sha256 || base.sha256,
+        };
+      }
+    } catch {
+      // Non-admin or unmigrated doc; return base catalog record safely
+    }
+    return base;
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
@@ -178,8 +222,9 @@ export async function createSoftwareItem(
   const id = buildSafeSoftwareId(clean.name);
   const slug = buildSafeSlug(clean.name);
   const now = serverTimestamp();
+  const hasPackage = Boolean(clean.packageUrl);
 
-  const payload = {
+  const publicPayload = {
     id,
     slug,
     name: clean.name,
@@ -195,8 +240,10 @@ export async function createSoftwareItem(
     version: clean.version,
     fileSize: clean.fileSize,
     fileSizeBytes: clean.fileSizeBytes,
-    packageUrl: clean.packageUrl,
+    hasPackage,
     packageFileName: clean.packageFileName,
+    sha256: clean.sha256,
+    downloadCount: 0,
     icon: clean.icon,
     screenshots: clean.screenshots,
     requirements: clean.requirements,
@@ -211,14 +258,29 @@ export async function createSoftwareItem(
     updatedAt: now,
   };
 
+  const privatePackagePayload = {
+    softwareId: id,
+    packageUrl: clean.packageUrl,
+    packageFileName: clean.packageFileName,
+    fileSizeBytes: clean.fileSizeBytes,
+    sha256: clean.sha256,
+    updatedBy: user.uid,
+    updatedAt: now,
+  };
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'software', id), publicPayload);
+  batch.set(doc(db, 'software', id, 'private', 'package'), privatePackagePayload);
+
   try {
-    await setDoc(doc(db, 'software', id), payload);
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `software/${id}`);
   }
 
   return {
-    ...payload,
+    ...publicPayload,
+    packageUrl: clean.packageUrl,
     createdAt: null,
     updatedAt: null,
   };
@@ -228,10 +290,12 @@ export async function updateSoftwareItem(
   existing: SoftwareDocument,
   rawInput: SoftwareFormInput
 ): Promise<SoftwareDocument> {
+  const currentUid = auth.currentUser?.uid || existing.createdBy;
   const clean = sanitizeSoftwareInput(rawInput);
   const nextSlug =
     clean.name !== existing.name ? buildSafeSlug(clean.name) : existing.slug;
   const now = serverTimestamp();
+  const hasPackage = Boolean(clean.packageUrl);
 
   const updatePayload = {
     slug: nextSlug,
@@ -248,8 +312,10 @@ export async function updateSoftwareItem(
     version: clean.version,
     fileSize: clean.fileSize,
     fileSizeBytes: clean.fileSizeBytes,
-    packageUrl: clean.packageUrl,
+    hasPackage,
+    packageUrl: deleteField(),
     packageFileName: clean.packageFileName,
+    sha256: clean.sha256,
     icon: clean.icon,
     screenshots: clean.screenshots,
     requirements: clean.requirements,
@@ -262,8 +328,25 @@ export async function updateSoftwareItem(
     updatedAt: now,
   };
 
+  const privatePackagePayload = {
+    softwareId: existing.id,
+    packageUrl: clean.packageUrl,
+    packageFileName: clean.packageFileName,
+    fileSizeBytes: clean.fileSizeBytes,
+    sha256: clean.sha256,
+    updatedBy: currentUid,
+    updatedAt: now,
+  };
+
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'software', existing.id), updatePayload);
+  batch.set(
+    doc(db, 'software', existing.id, 'private', 'package'),
+    privatePackagePayload
+  );
+
   try {
-    await updateDoc(doc(db, 'software', existing.id), updatePayload);
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(
       error,
@@ -274,21 +357,61 @@ export async function updateSoftwareItem(
 
   return {
     ...existing,
-    ...updatePayload,
+    slug: nextSlug,
+    name: clean.name,
+    tagline: clean.tagline,
+    taglineEn: clean.taglineEn,
+    description: clean.description,
+    descriptionEn: clean.descriptionEn,
+    category: clean.category,
+    deviceType: clean.deviceType,
+    platforms: clean.platforms,
+    price: clean.price,
+    isFree: clean.price === 0,
+    version: clean.version,
+    fileSize: clean.fileSize,
+    fileSizeBytes: clean.fileSizeBytes,
+    hasPackage,
+    packageUrl: clean.packageUrl,
+    packageFileName: clean.packageFileName,
+    sha256: clean.sha256,
+    icon: clean.icon,
+    screenshots: clean.screenshots,
+    requirements: clean.requirements,
+    features: clean.features,
+    changelogVersion: clean.changelogVersion,
+    changelogDate: clean.changelogDate,
+    changelogNotes: clean.changelogNotes,
+    releaseDate: clean.releaseDate,
+    status: clean.status,
     updatedAt: existing.updatedAt,
   };
 }
 
 export async function deleteSoftwareItem(item: SoftwareDocument): Promise<void> {
+  let privatePackageUrl = item.packageUrl || '';
   try {
-    await deleteDoc(doc(db, 'software', item.id));
+    const privatePkg = await fetchSoftwarePrivatePackage(item.id);
+    if (privatePkg?.packageUrl) {
+      privatePackageUrl = privatePkg.packageUrl;
+    }
+  } catch {
+    // Proceed with delete even if private doc was absent
+  }
+
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'software', item.id, 'private', 'package'));
+  batch.delete(doc(db, 'software', item.id));
+
+  try {
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `software/${item.id}`);
   }
 
   // Best-effort cleanup of local uploaded assets associated with this listing
   const assetUrls = [
-    item.packageUrl,
+    privatePackageUrl,
     item.icon,
     ...item.screenshots,
   ].filter((url) => url && url.startsWith('/api/uploads/'));
@@ -320,6 +443,7 @@ export async function importStarterCatalogToFirestore(
       fileSizeBytes: 0,
       packageUrl: '',
       packageFileName: '',
+      sha256: product.sha256 ?? '',
       icon: product.icon,
       screenshots: product.screenshots,
       requirements: product.requirements,
@@ -334,11 +458,16 @@ export async function importStarterCatalogToFirestore(
       status: product.status,
     });
 
+    const { packageUrl: _omitPrivateUrl, ...publicClean } = clean;
+    void _omitPrivateUrl;
+
     const id = product.id;
     batch.set(doc(db, 'software', id), {
       id,
       slug: product.slug,
-      ...clean,
+      ...publicClean,
+      hasPackage: false,
+      downloadCount: 0,
       isFree: clean.price === 0,
       createdBy: user.uid,
       createdAt: now,
@@ -355,12 +484,117 @@ export async function importStarterCatalogToFirestore(
   return itemsToImport.length;
 }
 
-async function getAdminAuthToken(): Promise<string> {
+async function getFirebaseIdToken(): Promise<string> {
   const currentUser = auth.currentUser;
   if (!currentUser) {
-    throw new Error('Authentication required.');
+    throw new Error('AUTH_REQUIRED');
   }
   return currentUser.getIdToken();
+}
+
+function parseContentDispositionFilename(
+  header: string | null,
+  fallback: string
+): string {
+  if (!header) return fallback;
+  const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1]);
+    } catch {
+      // Fallback below
+    }
+  }
+  const plainMatch = /filename="?([^";]+)"?/i.exec(header);
+  return plainMatch?.[1] || fallback;
+}
+
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+/**
+ * Downloads a protected software installer via /api/download/:id using the
+ * caller's verified Firebase ID token.
+ */
+export async function downloadProtectedSoftware(
+  softwareId: string,
+  fallbackFileName?: string
+): Promise<void> {
+  const token = await getFirebaseIdToken();
+  const response = await fetch(
+    `/api/download/${encodeURIComponent(softwareId)}`,
+    {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        'X-Firebase-Auth': token,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('AUTH_REQUIRED');
+    if (response.status === 403) throw new Error('PURCHASE_REQUIRED');
+    if (response.status === 404) throw new Error('PACKAGE_NOT_FOUND');
+    throw new Error('DOWNLOAD_FAILED');
+  }
+
+  const blob = await response.blob();
+  const fileName = parseContentDispositionFilename(
+    response.headers.get('content-disposition'),
+    fallbackFileName || `${softwareId}`
+  );
+  triggerBlobDownload(blob, fileName);
+}
+
+/**
+ * Admin-only download helper for verifying an uploaded installer inside Studio.
+ */
+export async function downloadAdminDraftPackage(
+  packageUrl: string,
+  preferredName?: string
+): Promise<void> {
+  const match = /^\/api\/uploads\/packages\/([a-zA-Z0-9._\-]+)$/.exec(
+    packageUrl.trim()
+  );
+  if (!match) {
+    throw new Error('PACKAGE_NOT_FOUND');
+  }
+  const token = await getFirebaseIdToken();
+  const storedName = match[1];
+  const querySuffix = preferredName
+    ? `?name=${encodeURIComponent(preferredName)}`
+    : '';
+
+  const response = await fetch(
+    `/api/admin/upload/package/${encodeURIComponent(storedName)}${querySuffix}`,
+    {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        'X-Firebase-Auth': token,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('DOWNLOAD_FAILED');
+  }
+
+  const blob = await response.blob();
+  const fileName = parseContentDispositionFilename(
+    response.headers.get('content-disposition'),
+    preferredName || storedName
+  );
+  triggerBlobDownload(blob, fileName);
 }
 
 export function uploadSoftwarePackage(
@@ -368,7 +602,7 @@ export function uploadSoftwarePackage(
   onProgress?: (percent: number) => void
 ): Promise<UploadedPackageResult> {
   return new Promise((resolve, reject) => {
-    void getAdminAuthToken()
+    void getFirebaseIdToken()
       .then((token) => {
         const xhr = new XMLHttpRequest();
         const formData = new FormData();
@@ -412,7 +646,7 @@ export function uploadSoftwareImage(
   onProgress?: (percent: number) => void
 ): Promise<UploadedImageResult> {
   return new Promise((resolve, reject) => {
-    void getAdminAuthToken()
+    void getFirebaseIdToken()
       .then((token) => {
         const xhr = new XMLHttpRequest();
         const formData = new FormData();
@@ -459,7 +693,7 @@ export function uploadSoftwareImage(
 export async function deleteUploadedAsset(url: string): Promise<void> {
   if (!url.startsWith('/api/uploads/')) return;
   try {
-    const token = await getAdminAuthToken();
+    const token = await getFirebaseIdToken();
     await fetch('/api/admin/upload', {
       method: 'DELETE',
       credentials: 'include',

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  Download,
   FileArchive,
   Images,
   Loader2,
@@ -55,7 +56,11 @@ export default function ManageSoftwarePage() {
       (i) => i.status === 'available'
     ).length;
     const draft = managedItems.length - published;
-    return { total: managedItems.length, published, draft };
+    const downloads = managedItems.reduce(
+      (sum, item) => sum + (item.downloadCount ?? 0),
+      0
+    );
+    return { total: managedItems.length, published, draft, downloads };
   }, [managedItems]);
 
   const filteredItems = useMemo(() => {
@@ -214,6 +219,18 @@ export default function ManageSoftwarePage() {
                 {t.manage.draftLabel}{' '}
                 <strong className="font-bold text-[color:var(--tx)]">
                   {stats.draft}
+                </strong>
+              </span>
+              <span aria-hidden="true" className="text-[color:var(--bronze)]">
+                ·
+              </span>
+              <span
+                className="inline-flex items-center gap-1"
+                title={lang === 'km' ? 'ចំនួនទាញយកសរុប' : 'Total downloads'}
+              >
+                <Download className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                <strong className="font-mono font-bold text-[color:var(--tx)]">
+                  {stats.downloads.toLocaleString('en-US')}
                 </strong>
               </span>
             </div>
@@ -400,7 +417,7 @@ export default function ManageSoftwarePage() {
                       <span className="inline-flex items-center gap-1">
                         <FileArchive className="h-3.5 w-3.5 opacity-70" />
                         <span>
-                          {item.packageUrl
+                          {item.hasPackage || item.packageUrl
                             ? item.fileSize || t.manage.fileAttached
                             : t.manage.noFileAttached}
                         </span>
@@ -413,6 +430,18 @@ export default function ManageSoftwarePage() {
                         <span>
                           {item.screenshots.length}{' '}
                           {t.manage.screenshotsCountSuffix}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="opacity-45">
+                        ·
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1"
+                        title={lang === 'km' ? 'ចំនួនទាញយក' : 'Downloads'}
+                      >
+                        <Download className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                        <span className="font-mono">
+                          {(item.downloadCount ?? 0).toLocaleString('en-US')}
                         </span>
                       </span>
                     </div>

@@ -165,7 +165,7 @@ export function IconStudio3D({
 
                 {/* Hover or Uploading Overlay */}
                 <span
-                  className={`absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/48 text-white backdrop-blur-[2px] transition-opacity duration-150 ${
+                  className={`absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/58 text-white transition-opacity duration-150 ${
                     isUploading
                       ? 'opacity-100'
                       : 'opacity-0 group-hover:opacity-100'
@@ -218,7 +218,7 @@ export function IconStudio3D({
 
                 {/* Hover or Uploading Overlay */}
                 <span
-                  className={`absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/48 text-white backdrop-blur-[2px] transition-opacity duration-150 ${
+                  className={`absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/58 text-white transition-opacity duration-150 ${
                     isUploading
                       ? 'opacity-100'
                       : 'opacity-0 group-hover:opacity-100'

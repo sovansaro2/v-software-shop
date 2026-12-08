@@ -54,8 +54,54 @@ interface ShockRing {
   delay: number;
 }
 
+interface StarfieldBackgroundProps {
+  /** Pause the rAF animation loop when obscured (e.g. expanded fullscreen panel) */
+  paused?: boolean;
+}
+
+type HaloSurface = OffscreenCanvas | HTMLCanvasElement;
+
+function createHaloSprite(colorStops: [string, string]): HaloSurface {
+  const size = 48;
+  const half = size * 0.5;
+  const canvas: HaloSurface =
+    typeof OffscreenCanvas !== 'undefined'
+      ? new OffscreenCanvas(size, size)
+      : Object.assign(document.createElement('canvas'), { width: size, height: size });
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, colorStops[0]);
+    grad.addColorStop(1, colorStops[1]);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(half, half, half, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return canvas;
+}
+
+let cachedHalos: {
+  darkBronze: HaloSurface;
+  darkSilver: HaloSurface;
+  lightBronze: HaloSurface;
+  lightSilver: HaloSurface;
+} | null = null;
+
+function getHaloSprites() {
+  if (!cachedHalos) {
+    cachedHalos = {
+      darkBronze: createHaloSprite(['rgba(255, 218, 152, 0.42)', 'rgba(255, 218, 152, 0)']),
+      darkSilver: createHaloSprite(['rgba(164, 188, 255, 0.36)', 'rgba(164, 188, 255, 0)']),
+      lightBronze: createHaloSprite(['rgba(176, 158, 132, 0.3)', 'rgba(176, 158, 132, 0)']),
+      lightSilver: createHaloSprite(['rgba(130, 122, 112, 0.24)', 'rgba(130, 122, 112, 0)']),
+    };
+  }
+  return cachedHalos;
+}
+
 /**
- * Draw a whisper-soft, delicate 4-point star (✦) with a subtle luminous mist halo.
+ * Draw a whisper-soft, delicate 4-point star (✦) with a pre-rendered OffscreenCanvas halo.
  */
 function drawFourPointStar(
   ctx: CanvasRenderingContext2D,
@@ -64,16 +110,15 @@ function drawFourPointStar(
   outerRadius: number,
   rotation: number,
   fillStyle: string,
-  haloStyle?: string
+  haloSprite?: HaloSurface,
+  haloAlpha = 0
 ) {
-  if (haloStyle && outerRadius >= 2.2) {
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, outerRadius * 2.1);
-    glow.addColorStop(0, haloStyle);
-    glow.addColorStop(1, 'rgba(176, 160, 136, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(x, y, outerRadius * 2.1, 0, Math.PI * 2);
-    ctx.fill();
+  if (haloSprite && haloAlpha > 0.01 && outerRadius >= 2.2) {
+    const r = outerRadius * 2.1;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, haloAlpha);
+    ctx.drawImage(haloSprite, x - r, y - r, r * 2, r * 2);
+    ctx.restore();
   }
 
   const inner = outerRadius * 0.22;
@@ -95,16 +140,22 @@ function drawFourPointStar(
 /**
  * High-FPS Ethereal Monochrome Starfield:
  * - Whisper-soft, low-contrast drifting & crisscrossing celestial stardust so the center stage stays dominant
- * - Delicate silk-bronze & mist-silver shooting stars gliding smoothly in both directions
- * - Subtle hover constellation shimmer + fine trailing sparkles
- * - Airy dual-ring celestial starburst on click
+ * - Pauses rAF completely when document.hidden or paused (e.g. expanded fullscreen panel)
+ * - Uses pre-rendered OffscreenCanvas halo sprites to avoid per-star radial gradient allocations
  */
-export function StarfieldBackground() {
+export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReduced = useReducedMotion();
   const theme = useThemeStore((state) => state.theme);
   const isDarkRef = useRef(theme === 'dark');
   isDarkRef.current = theme === 'dark';
+  const pausedRef = useRef(paused);
+  const loopSyncRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    loopSyncRef.current?.();
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -334,13 +385,20 @@ export function StarfieldBackground() {
       };
     }
 
+    const halos = getHaloSprites();
     let rafId = 0;
+    let isLoopRunning = false;
     let frame = 0;
     let nextMeteorFrame = 55;
 
     spawnShootingStar(false);
 
     const tick = () => {
+      if (document.hidden || pausedRef.current) {
+        rafId = 0;
+        isLoopRunning = false;
+        return;
+      }
       frame++;
       const dark = isDarkRef.current;
       ctx.clearRect(0, 0, width, height);
@@ -443,16 +501,16 @@ export function StarfieldBackground() {
             ? `rgba(156, 138, 112, ${alpha.toFixed(3)})`
             : `rgba(108, 100, 90, ${(alpha * 0.85).toFixed(3)})`;
 
-        const haloColor = dark
+        const haloSprite = dark
           ? s.isBronze
-            ? `rgba(255, 218, 152, ${(alpha * 0.4).toFixed(3)})`
-            : `rgba(164, 188, 255, ${(alpha * 0.34).toFixed(3)})`
+            ? halos.darkBronze
+            : halos.darkSilver
           : s.isBronze
-            ? `rgba(176, 158, 132, ${(alpha * 0.28).toFixed(3)})`
-            : `rgba(130, 122, 112, ${(alpha * 0.22).toFixed(3)})`;
+            ? halos.lightBronze
+            : halos.lightSilver;
 
         if (s.isCrossStar) {
-          drawFourPointStar(ctx, s.x, s.y, radius, s.rotation, fillColor, haloColor);
+          drawFourPointStar(ctx, s.x, s.y, radius, s.rotation, fillColor, haloSprite, alpha);
         } else {
           ctx.beginPath();
           ctx.arc(s.x, s.y, Math.max(0.9, radius * 0.32), 0, Math.PI * 2);
@@ -537,9 +595,7 @@ export function StarfieldBackground() {
           : m.isBronze
             ? `rgba(150, 130, 102, ${(0.44 * fade).toFixed(3)})`
             : `rgba(104, 96, 86, ${(0.4 * fade).toFixed(3)})`;
-        const headHalo = dark
-          ? `rgba(182, 168, 255, ${(0.34 * fade).toFixed(3)})`
-          : `rgba(176, 158, 132, ${(0.18 * fade).toFixed(3)})`;
+        const headHaloSprite = dark ? halos.darkSilver : halos.lightBronze;
 
         drawFourPointStar(
           ctx,
@@ -548,7 +604,8 @@ export function StarfieldBackground() {
           m.size * (0.78 + 0.32 * fade),
           m.life * 0.08,
           headColor,
-          headHalo
+          headHaloSprite,
+          fade * (dark ? 0.85 : 0.65)
         );
 
         if (
@@ -584,9 +641,7 @@ export function StarfieldBackground() {
             ? `rgba(156, 138, 112, ${alpha.toFixed(3)})`
             : `rgba(108, 100, 90, ${(alpha * 0.88).toFixed(3)})`;
 
-        const burstHalo = dark
-          ? `rgba(172, 148, 255, ${(alpha * 0.36).toFixed(3)})`
-          : `rgba(176, 158, 132, ${(alpha * 0.25).toFixed(3)})`;
+        const burstHaloSprite = dark ? halos.darkSilver : halos.lightBronze;
 
         if (p.isCross) {
           drawFourPointStar(
@@ -596,7 +651,8 @@ export function StarfieldBackground() {
             curSize,
             p.rotation,
             color,
-            burstHalo
+            burstHaloSprite,
+            alpha
           );
         } else {
           ctx.beginPath();
@@ -636,13 +692,44 @@ export function StarfieldBackground() {
         }
       }
 
+      if (!document.hidden && !pausedRef.current) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+        isLoopRunning = false;
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      isLoopRunning = false;
+    };
+
+    const startLoop = () => {
+      if (isLoopRunning || document.hidden || pausedRef.current) return;
+      isLoopRunning = true;
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const syncLoopState = () => {
+      if (document.hidden || pausedRef.current) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    loopSyncRef.current = syncLoopState;
+    document.addEventListener('visibilitychange', syncLoopState);
+    syncLoopState();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      loopSyncRef.current = null;
+      stopLoop();
+      document.removeEventListener('visibilitychange', syncLoopState);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);

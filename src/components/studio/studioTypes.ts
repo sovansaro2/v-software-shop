@@ -78,6 +78,7 @@ export function createEmptyForm(): SoftwareFormInput {
     fileSizeBytes: 0,
     packageUrl: '',
     packageFileName: '',
+    sha256: '',
     icon: 'photopro',
     screenshots: [],
     requirements: [
@@ -107,8 +108,9 @@ export function docToFormInput(doc: SoftwareDocument): SoftwareFormInput {
     version: doc.version,
     fileSize: doc.fileSize,
     fileSizeBytes: doc.fileSizeBytes,
-    packageUrl: doc.packageUrl,
+    packageUrl: doc.packageUrl || '',
     packageFileName: doc.packageFileName,
+    sha256: doc.sha256 || '',
     icon: doc.icon,
     screenshots: [...doc.screenshots],
     requirements: doc.requirements.length > 0 ? [...doc.requirements] : [''],
@@ -141,6 +143,7 @@ export function serializeFormSnapshot(
     fileSizeBytes: form.fileSizeBytes,
     packageUrl: form.packageUrl,
     packageFileName: form.packageFileName,
+    sha256: form.sha256,
     icon: form.icon,
     screenshots: form.screenshots,
     requirements: form.requirements,
@@ -207,6 +210,13 @@ export function computeStudioReadiness(
       section: 'gallery',
       field: 'screenshots',
       message: validationErrors.screenshots,
+    });
+  }
+  if (validationErrors.sha256) {
+    missingRequired.push({
+      section: 'installer',
+      field: 'sha256',
+      message: validationErrors.sha256,
     });
   }
 
@@ -281,8 +291,8 @@ export function computeStudioReadiness(
     },
     installer: {
       id: 'installer',
-      completed: installerComplete,
-      hasError: false,
+      completed: installerComplete && !validationErrors.sha256,
+      hasError: Boolean(validationErrors.sha256),
       summary: form.fileSize || '—',
     },
     gallery: {

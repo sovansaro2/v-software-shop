@@ -34,6 +34,7 @@ import type {
 import {
   DESKTOP_PLATFORMS,
   MOBILE_PLATFORMS,
+  WEB_PLATFORMS,
   SOFTWARE_CONSTRAINTS,
   formatBytes,
   isUploadedAssetUrl,
@@ -42,7 +43,9 @@ import {
 import {
   createSoftwareItem,
   deleteUploadedAsset,
+  downloadAdminDraftPackage,
   fetchSoftwareById,
+  fetchSoftwarePrivatePackage,
   updateSoftwareItem,
   uploadSoftwareImage,
   uploadSoftwarePackage,
@@ -142,11 +145,19 @@ export default function ApplicationStudioPage() {
   );
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
 
-  // Hydrate edit record on mount / route param change
+  const managedItemsRef = useRef(managedItems);
+  managedItemsRef.current = managedItems;
+  const hydratedRouteKeyRef = useRef<string | null>(null);
+
+  // Hydrate form strictly when route `id` changes (never reset on background `managedItems` updates)
   useEffect(() => {
     if (!authReady || !isAdmin) return;
 
+    const targetRouteKey = id ?? '__new__';
+    if (hydratedRouteKeyRef.current === targetRouteKey) return;
+
     if (!id) {
+      hydratedRouteKeyRef.current = targetRouteKey;
       const fresh = createEmptyForm();
       setEditingDoc(null);
       setForm(fresh);
@@ -162,8 +173,9 @@ export default function ApplicationStudioPage() {
       return;
     }
 
-    const fromCache = managedItems.find((item) => item.id === id);
+    const fromCache = managedItemsRef.current.find((item) => item.id === id);
     if (fromCache) {
+      hydratedRouteKeyRef.current = targetRouteKey;
       const filled = docToFormInput(fromCache);
       const nextPrice = String(filled.price);
       setEditingDoc(fromCache);
@@ -187,7 +199,46 @@ export default function ApplicationStudioPage() {
             }
           : INITIAL_UPLOAD_STATE
       );
-      return;
+
+      // Hydrate private packageUrl from software/{id}/private/package
+      let cancelledPkg = false;
+      void fetchSoftwarePrivatePackage(id)
+        .then((privatePkg) => {
+          if (cancelledPkg || !privatePkg) return;
+          const mergedDoc: SoftwareDocument = {
+            ...fromCache,
+            hasPackage: Boolean(privatePkg.packageUrl),
+            packageUrl: privatePkg.packageUrl,
+            packageFileName: privatePkg.packageFileName || fromCache.packageFileName,
+            fileSizeBytes: privatePkg.fileSizeBytes ?? fromCache.fileSizeBytes,
+            sha256: privatePkg.sha256 || fromCache.sha256,
+          };
+          const hydratedForm = docToFormInput(mergedDoc);
+          setEditingDoc(mergedDoc);
+          setForm((prev) => ({
+            ...prev,
+            packageUrl: hydratedForm.packageUrl,
+            packageFileName: hydratedForm.packageFileName,
+            fileSizeBytes: hydratedForm.fileSizeBytes,
+            sha256: hydratedForm.sha256,
+          }));
+          setBaselineSnapshot(serializeFormSnapshot(hydratedForm, nextPrice));
+          if (hydratedForm.packageUrl) {
+            setPackageUpload({
+              status: 'confirmed',
+              progress: 100,
+              error: null,
+              fileName: hydratedForm.packageFileName,
+            });
+          }
+        })
+        .catch(() => {
+          // Keep base form if private package doc does not exist yet
+        });
+
+      return () => {
+        cancelledPkg = true;
+      };
     }
 
     let cancelled = false;
@@ -195,6 +246,7 @@ export default function ApplicationStudioPage() {
     void fetchSoftwareById(id)
       .then((docData) => {
         if (cancelled) return;
+        hydratedRouteKeyRef.current = targetRouteKey;
         if (!docData) {
           setNotFoundError(true);
           setLoadingDoc(false);
@@ -234,7 +286,7 @@ export default function ApplicationStudioPage() {
     return () => {
       cancelled = true;
     };
-  }, [authReady, isAdmin, id, managedItems]);
+  }, [authReady, isAdmin, id]);
 
   const currentSnapshot = useMemo(
     () => serializeFormSnapshot(form, priceText),
@@ -374,6 +426,7 @@ export default function ApplicationStudioPage() {
         packageFileName: result.originalName,
         fileSizeBytes: result.sizeBytes,
         fileSize: result.sizeFormatted,
+        sha256: result.sha256 || '',
       }));
       setPackageUpload({
         status: 'confirmed',
@@ -409,6 +462,7 @@ export default function ApplicationStudioPage() {
       packageFileName: '',
       fileSize: '',
       fileSizeBytes: 0,
+      sha256: '',
     }));
     setPackageUpload(INITIAL_UPLOAD_STATE);
     if (
@@ -572,14 +626,14 @@ export default function ApplicationStudioPage() {
       const nextPlatforms = exists
         ? prev.platforms.filter((p) => p !== platform)
         : [...prev.platforms, platform];
-      const hasDesktop = nextPlatforms.some(
-        (p) => p === 'Windows' || p === 'macOS' || p === 'Linux'
+      const hasDesktopOrWeb = nextPlatforms.some(
+        (p) => p === 'Windows' || p === 'macOS' || p === 'Linux' || p === 'Web'
       );
       return {
         ...prev,
         platforms: nextPlatforms,
         deviceType:
-          hasDesktop || nextPlatforms.length === 0 ? 'desktop' : 'mobile',
+          hasDesktopOrWeb || nextPlatforms.length === 0 ? 'desktop' : 'mobile',
       };
     });
   };
@@ -659,6 +713,7 @@ export default function ApplicationStudioPage() {
       if (redirectAfter) {
         navigate(redirectAfter);
       } else if (!isEditRoute) {
+        hydratedRouteKeyRef.current = savedDoc.id;
         navigate(`/manage/edit/${savedDoc.id}`, { replace: true });
       }
     } catch {
@@ -1007,12 +1062,13 @@ export default function ApplicationStudioPage() {
                       <span className="block text-xs font-semibold text-[color:var(--tx)]">
                         {t.manage.categoryLabel}
                       </span>
-                      <div className="grid grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                         {(
                           [
                             ['software', t.manage.catSoftware],
                             ['utilities', t.manage.catUtilities],
                             ['tools', t.manage.catTools],
+                            ['games', t.manage.catGames],
                           ] as [ProductCategory, string][]
                         ).map(([catId, label]) => {
                           const active = form.category === catId;
@@ -1128,6 +1184,52 @@ export default function ApplicationStudioPage() {
                         </span>
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           {MOBILE_PLATFORMS.map((platform) => {
+                            const active = form.platforms.includes(platform);
+                            return (
+                              <button
+                                key={platform}
+                                type="button"
+                                onClick={() => togglePlatform(platform)}
+                                aria-pressed={active}
+                                className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition active:scale-[0.99] cursor-pointer ${
+                                  active
+                                    ? 'border-[#8C785B]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                    : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:border-black/15 hover:text-[color:var(--tx)] dark:hover:border-white/20'
+                                }`}
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <span
+                                    className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+                                      active
+                                        ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#E9DFC8] dark:text-[#11121A]'
+                                        : 'bg-white/70 text-[color:var(--mut)] dark:bg-white/[0.07]'
+                                    }`}
+                                  >
+                                    <PlatformVectorIcon
+                                      platform={platform}
+                                      className="h-4 w-4"
+                                    />
+                                  </span>
+                                  <span className="text-sm font-bold">
+                                    {platform}
+                                  </span>
+                                </span>
+                                {active && (
+                                  <Check className="h-4 w-4 text-[color:var(--bronze)]" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Web Platform */}
+                      <div className="space-y-2">
+                        <span className="text-[11px] font-semibold text-[color:var(--mut)]">
+                          {t.studio.pricing.webGroup}
+                        </span>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          {WEB_PLATFORMS.map((platform) => {
                             const active = form.platforms.includes(platform);
                             return (
                               <button
@@ -1323,9 +1425,23 @@ export default function ApplicationStudioPage() {
                       packageUrl={form.packageUrl}
                       packageFileName={form.packageFileName}
                       fileSize={form.fileSize}
+                      sha256={form.sha256}
+                      sha256Error={fieldErrors.sha256}
                       uploadState={packageUpload}
                       onSelectFile={(file) => void handlePackageUpload(file)}
                       onRemovePackage={handleRemovePackage}
+                      onSha256Change={(value) =>
+                        setForm((prev) => ({ ...prev, sha256: value }))
+                      }
+                      onTestDownload={() => {
+                        if (!form.packageUrl) return;
+                        void downloadAdminDraftPackage(
+                          form.packageUrl,
+                          form.packageFileName
+                        ).catch(() => {
+                          showToast(t.manage.saveError, 'info');
+                        });
+                      }}
                       onRetryUpload={() => {
                         if (packageUpload.lastFile) {
                           void handlePackageUpload(packageUpload.lastFile);

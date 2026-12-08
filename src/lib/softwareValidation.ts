@@ -27,6 +27,8 @@ export const SOFTWARE_CONSTRAINTS = {
   FILE_SIZE_BYTES_MAX: 1073741824,
   PACKAGE_URL_MAX: 500,
   PACKAGE_FILENAME_MAX: 200,
+  SHA256_MAX: 64,
+  SHA256_PATTERN: /^([a-f0-9]{64})?$/,
   ICON_MAX: 500,
   SCREENSHOTS_MAX: 5,
   SCREENSHOT_URL_MAX: 500,
@@ -36,6 +38,8 @@ export const SOFTWARE_CONSTRAINTS = {
   FEATURE_LEN_MAX: 40,
   CHANGELOG_NOTES_MAX: 15,
   CHANGELOG_NOTE_LEN_MAX: 300,
+  PLATFORMS_MAX: 6,
+  ALLOWED_CATEGORIES: ['software', 'utilities', 'tools', 'games'] as readonly ProductCategory[],
   RELEASE_DATE_MAX: 40,
 } as const;
 
@@ -45,6 +49,7 @@ export const ALLOWED_PLATFORMS: readonly ProductPlatform[] = [
   'Linux',
   'iOS',
   'Android',
+  'Web',
 ];
 
 export const DESKTOP_PLATFORMS: readonly ProductPlatform[] = [
@@ -54,6 +59,8 @@ export const DESKTOP_PLATFORMS: readonly ProductPlatform[] = [
 ];
 
 export const MOBILE_PLATFORMS: readonly ProductPlatform[] = ['iOS', 'Android'];
+
+export const WEB_PLATFORMS: readonly ProductPlatform[] = ['Web'];
 
 export const PRESET_ICON_IDS = [
   'photopro',
@@ -87,6 +94,7 @@ export interface SoftwareFormInput {
   fileSizeBytes: number;
   packageUrl: string;
   packageFileName: string;
+  sha256: string;
   icon: string;
   screenshots: string[];
   requirements: string[];
@@ -104,6 +112,7 @@ export interface SoftwareValidationErrors {
   price?: string;
   version?: string;
   packageUrl?: string;
+  sha256?: string;
   icon?: string;
   screenshots?: string;
   requirements?: string;
@@ -173,14 +182,17 @@ export function sanitizeSoftwareInput(
 ): SoftwareFormInput {
   const cleanPlatforms = Array.from(
     new Set(input.platforms.filter((p) => ALLOWED_PLATFORMS.includes(p)))
-  ).slice(0, 5);
+  ).slice(0, SOFTWARE_CONSTRAINTS.PLATFORMS_MAX);
 
   const hasOnlyMobile =
     cleanPlatforms.length > 0 &&
     cleanPlatforms.every((p) => p === 'iOS' || p === 'Android');
   const inferredDeviceType: ProductDeviceType = hasOnlyMobile
     ? 'mobile'
-    : input.deviceType === 'mobile' && !cleanPlatforms.some((p) => p === 'Windows' || p === 'macOS' || p === 'Linux')
+    : input.deviceType === 'mobile' &&
+        !cleanPlatforms.some(
+          (p) => p === 'Windows' || p === 'macOS' || p === 'Linux' || p === 'Web'
+        )
       ? 'mobile'
       : 'desktop';
 
@@ -256,7 +268,7 @@ export function sanitizeSoftwareInput(
     taglineEn: cleanTaglineEn,
     description: cleanDesc,
     descriptionEn: cleanDescEn,
-    category: ['software', 'utilities', 'tools'].includes(input.category)
+    category: SOFTWARE_CONSTRAINTS.ALLOWED_CATEGORIES.includes(input.category)
       ? input.category
       : 'software',
     deviceType: inferredDeviceType,
@@ -272,6 +284,12 @@ export function sanitizeSoftwareInput(
     packageFileName: input.packageFileName
       .trim()
       .slice(0, SOFTWARE_CONSTRAINTS.PACKAGE_FILENAME_MAX),
+    sha256: (() => {
+      const normalized = (input.sha256 || '').trim().toLowerCase();
+      return SOFTWARE_CONSTRAINTS.SHA256_PATTERN.test(normalized)
+        ? normalized
+        : '';
+    })(),
     icon: cleanIcon,
     screenshots: cleanScreenshots,
     requirements: cleanRequirements,
@@ -335,6 +353,13 @@ export function validateSoftwareInput(
     errors.screenshots = isKm
       ? 'រូបភាពបង្ហាញកម្មវិធីអាចដាក់បានច្រើនបំផុត ៥ សន្លឹក។'
       : 'You can upload up to 5 screenshots.';
+  }
+
+  const trimmedSha = (input.sha256 || '').trim().toLowerCase();
+  if (trimmedSha && !SOFTWARE_CONSTRAINTS.SHA256_PATTERN.test(trimmedSha)) {
+    errors.sha256 = isKm
+      ? 'SHA-256 ត្រូវមាន ៦៤ តួអក្សរ hex (0-9, a-f)។'
+      : 'SHA-256 must be 64 lowercase hex characters.';
   }
 
   return errors;

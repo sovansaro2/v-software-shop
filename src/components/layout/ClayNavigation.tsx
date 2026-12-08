@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Globe, Moon, Search, Sun } from 'lucide-react';
 import { MobileDrawer, MobileMenuTrigger } from './MobileDrawer';
-import { SearchModal } from './SearchModal';
+import { CommandPalette } from './CommandPalette';
 import { StoreLogo } from './StoreLogo';
 import { useLanguageStore } from '../../store/languageStore';
 import { useThemeStore } from '../../store/themeStore';
@@ -21,7 +21,7 @@ function Clock() {
   }, []);
 
   return (
-    <span className="hidden text-[13px] text-[color:var(--mut)] tabular-nums sm:block">
+    <span className="font-mono hidden text-[12.5px] text-[color:var(--mut)] tabular-nums sm:block">
       {time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
     </span>
   );
@@ -38,11 +38,25 @@ export function ClayNavigation() {
   const prefersReduced = useReducedMotion();
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Global ⌘K / Ctrl+K Command Palette shortcut
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const menuItems = [
     { label: t.nav.desktop, to: '/' },
     { label: t.nav.mobile, to: '/mobile' },
+    { label: t.nav.catalog, to: '/products' },
+    { label: t.nav.games, to: '/games' },
     { label: t.nav.support, to: '/support' },
     { label: t.nav.about, to: '/about' },
     ...(isAdmin ? [{ label: t.nav.manage, to: '/manage' }] : []),
@@ -62,12 +76,12 @@ export function ClayNavigation() {
 
   return (
     <>
-      <header className="glass fixed left-0 right-0 top-[env(safe-area-inset-top,0px)] z-20 flex h-10 items-center gap-1 border-x-0 border-t-0 px-3.5 select-none">
+      <header className="glass-menubar fixed left-0 right-0 top-[env(safe-area-inset-top,0px)] z-20 flex h-12 items-center gap-1.5 border-x-0 border-t-0 px-4 select-none">
         {/* Brand Lockup — Sculpted V Software Architectural Emblem */}
         <Link
           to="/"
           aria-label="V Software Home"
-          className="mr-3.5 flex shrink-0 items-center transition-opacity hover:opacity-95"
+          className="mr-4 flex shrink-0 items-center transition-opacity hover:opacity-95"
         >
           <StoreLogo size="xs" />
         </Link>
@@ -76,16 +90,19 @@ export function ClayNavigation() {
         {menuItems.map((item) => {
           const active =
             item.to === '/'
-              ? location.pathname === '/' ||
-                location.pathname.startsWith('/products')
-              : item.to === '/manage'
-                ? location.pathname.startsWith('/manage')
-                : location.pathname === item.to;
+              ? location.pathname === '/'
+              : item.to === '/products'
+                ? location.pathname.startsWith('/products')
+                : item.to === '/games'
+                  ? location.pathname.startsWith('/games')
+                  : item.to === '/manage'
+                    ? location.pathname.startsWith('/manage')
+                    : location.pathname === item.to;
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`relative hidden shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-[13px] transition sm:block ${
+              className={`relative hidden shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13.5px] transition sm:block ${
                 active
                   ? 'font-semibold text-[color:var(--tx)]'
                   : 'text-[color:var(--mut)] hover:text-[color:var(--tx)]'
@@ -105,15 +122,18 @@ export function ClayNavigation() {
 
         <span className="flex-1" />
 
-        {/* Spotlight Search Button */}
+        {/* Command Palette Trigger (⌘K / Ctrl+K) */}
         <button
           type="button"
-          onClick={() => setSearchOpen(true)}
+          onClick={() => setPaletteOpen(true)}
           aria-label={t.nav.searchLabel}
-          title={t.nav.searchTooltip}
-          className="rounded-lg p-1.5 text-[color:var(--mut)] transition hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]"
+          title={`${t.nav.searchTooltip} (⌘K)`}
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[color:var(--mut)] transition hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)] cursor-pointer"
         >
-          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <Search className="h-4 w-4" aria-hidden="true" />
+          <kbd className="hidden font-mono text-[11px] font-medium opacity-75 md:inline">
+            ⌘K
+          </kbd>
         </button>
 
         {/* Dark / Light Cosmic Theme Toggle */}
@@ -123,12 +143,12 @@ export function ClayNavigation() {
           aria-label={isDark ? t.nav.switchToLight : t.nav.switchToDark}
           title={isDark ? t.nav.switchToLight : t.nav.switchToDark}
           aria-pressed={isDark}
-          className="rounded-lg p-1.5 text-[color:var(--mut)] transition hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]"
+          className="rounded-lg p-2 text-[color:var(--mut)] transition hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]"
         >
           {isDark ? (
-            <Sun className="h-3.5 w-3.5 text-[#E8C98F]" aria-hidden="true" />
+            <Sun className="h-4 w-4 text-[#E8C98F]" aria-hidden="true" />
           ) : (
-            <Moon className="h-3.5 w-3.5 text-[color:var(--bronze)]" aria-hidden="true" />
+            <Moon className="h-4 w-4 text-[color:var(--bronze)]" aria-hidden="true" />
           )}
         </button>
 
@@ -138,9 +158,9 @@ export function ClayNavigation() {
           onClick={toggleLang}
           aria-label={t.nav.switchLanguage}
           title={t.nav.switchLanguage}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-[12px] font-semibold text-[color:var(--mut)] transition hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-[color:var(--mut)] transition hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]"
         >
-          <Globe className="h-3.5 w-3.5 text-[color:var(--bronze)]" aria-hidden="true" />
+          <Globe className="h-4 w-4 text-[color:var(--bronze)]" aria-hidden="true" />
           <span>{lang === 'km' ? 'ខ្មែរ' : 'EN'}</span>
         </button>
 
@@ -150,14 +170,14 @@ export function ClayNavigation() {
         {/* Login / Signed-In Account Chip */}
         <Link
           to={accountRoute}
-          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-[13px] transition ${
+          className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13.5px] transition ${
             isAccountActive
               ? 'bg-[#1A1815]/[0.08] font-semibold text-[color:var(--tx)] dark:bg-white/[0.11]'
               : 'text-[color:var(--mut)] hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]'
           }`}
         >
           {user && (
-            <span className="relative flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--line)] bg-[#1A1815] text-[10px] font-bold text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]">
+            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--line)] bg-[#1A1815] text-[10px] font-bold text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
@@ -179,7 +199,7 @@ export function ClayNavigation() {
       </header>
 
       <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </>
   );
 }

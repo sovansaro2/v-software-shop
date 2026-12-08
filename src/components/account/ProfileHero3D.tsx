@@ -211,7 +211,7 @@ export function ProfileHero3D({
                     <div
                       role="status"
                       aria-live="polite"
-                      className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full bg-black/62 text-white backdrop-blur-[2px]"
+                      className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full bg-black/68 text-white"
                     >
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                       <span className="text-[11px] font-semibold tabular-nums">
@@ -234,7 +234,7 @@ export function ProfileHero3D({
                   }}
                   title={photoURL ? ps.avatar.cropTitle : ps.avatar.changePhoto}
                   aria-label={photoURL ? ps.avatar.cropTitle : ps.avatar.changePhoto}
-                  className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface)] text-[color:var(--tx)] shadow-xs backdrop-blur-md transition hover:scale-[1.03] hover:border-[color:var(--bronze)] hover:text-[color:var(--bronze)] disabled:opacity-50 cursor-pointer"
+                  className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--line)] bg-[color:var(--surface-elevated)] text-[color:var(--tx)] shadow-xs transition hover:scale-[1.03] hover:border-[color:var(--bronze)] hover:text-[color:var(--bronze)] disabled:opacity-50 cursor-pointer"
                 >
                   <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

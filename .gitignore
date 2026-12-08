@@ -2,8 +2,12 @@ node_modules/
 build/
 dist/
 coverage/
+server.js
 .DS_Store
 *.log
+*.local
 .env*
 !.env.example
 uploads/
+.aistudio/
+public/assets/aistudio/

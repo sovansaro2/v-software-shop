@@ -22,6 +22,7 @@ const ManageSoftwarePage = lazy(() => import('./pages/ManageSoftwarePage'));
 const ApplicationStudioPage = lazy(
   () => import('./pages/ApplicationStudioPage')
 );
+const LegalPage = lazy(() => import('./pages/LegalPage'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -72,6 +73,10 @@ export default function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/mobile" element={<MobileAppsPage />} />
                     <Route path="/products" element={<ProductsPage />} />
+                    <Route
+                      path="/games"
+                      element={<ProductsPage lockedCategory="games" />}
+                    />
                     <Route path="/support" element={<SupportPage />} />
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/manage" element={<ManageSoftwarePage />} />
@@ -85,6 +90,8 @@ export default function App() {
                     />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/account" element={<AccountPage />} />
+                    <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+                    <Route path="/terms" element={<LegalPage kind="terms" />} />
                     <Route path="*" element={<NotFoundView />} />
                   </Routes>
                 </Suspense>
