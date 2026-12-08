@@ -1204,16 +1204,16 @@ export function GalaxyOrbitStage({
             }}
             className="group/orb absolute flex h-[48px] w-[48px] cursor-pointer items-center justify-center rounded-[24%] focus:outline-none sm:h-[58px] sm:w-[58px]"
           >
-            {/* Soft Color-Matched Orbital Planet Aura */}
+            {/* Soft Orbital Planet Aura */}
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute -inset-3 rounded-full blur-md transition-opacity duration-300 ${
-                isLockedFront ? 'opacity-100' : isHovered || isHighlighted ? 'opacity-90' : 'opacity-55'
+                isLockedFront ? 'opacity-100' : isHovered || isHighlighted ? 'opacity-85' : 'opacity-40'
               }`}
               style={{
                 background: isLockedFront
-                  ? `radial-gradient(circle, ${isUploaded ? 'rgba(255, 218, 146, 0.78)' : palette.glowColor} 0%, rgba(164, 114, 255, 0.36) 54%, transparent 78%)`
-                  : `radial-gradient(circle, ${isUploaded ? 'rgba(164, 124, 255, 0.4)' : palette.glowColor} 0%, transparent 74%)`,
+                  ? 'radial-gradient(circle, rgba(255, 218, 146, 0.82) 0%, rgba(164, 114, 255, 0.42) 52%, transparent 76%)'
+                  : `radial-gradient(circle, ${isUploaded ? 'rgba(164, 124, 255, 0.4)' : palette.glowColor} 0%, rgba(88, 184, 255, 0.14) 58%, transparent 78%)`,
               }}
             />
 
@@ -1235,32 +1235,32 @@ export function GalaxyOrbitStage({
               />
             )}
 
-            {/* Sculpted Satellite Squircle (Preserves uploaded artwork cleanly; jewel gradient for built-in icons) */}
+            {/* Sculpted Obsidian-Glass Satellite Squircle matching Center Core */}
             <span
               className="relative flex h-full w-full items-center justify-center rounded-[24%] p-[1.5px] transition-transform duration-200 group-hover/orb:scale-110 group-active/orb:scale-95"
               style={{
                 background: isLockedFront
                   ? 'linear-gradient(148deg, #FFFDF8 0%, #FFD68A 38%, #A67EFF 72%, #76E4FF 100%)'
-                  : 'linear-gradient(148deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0.42) 100%)',
+                  : 'linear-gradient(148deg, rgba(255, 250, 240, 0.88) 0%, rgba(164, 124, 255, 0.44) 50%, rgba(232, 186, 126, 0.65) 100%)',
                 boxShadow: isLockedFront
-                  ? `0 14px 32px -6px rgba(10, 8, 22, 0.7), 0 0 24px -2px ${isUploaded ? 'rgba(255, 214, 138, 0.5)' : palette.glowColor}`
-                  : `0 10px 22px -6px rgba(10, 8, 22, 0.52), 0 0 16px -4px ${isUploaded ? 'rgba(142, 102, 255, 0.32)' : palette.glowColor}`,
+                  ? '0 14px 32px -6px rgba(10, 8, 22, 0.72), 0 0 24px -2px rgba(255, 214, 138, 0.5), 0 0 16px -2px rgba(152, 112, 255, 0.45)'
+                  : '0 10px 22px -6px rgba(10, 8, 22, 0.55), 0 0 16px -4px rgba(142, 102, 255, 0.3)',
               }}
             >
               <span
-                className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[22%] border border-white/20"
+                className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[22%] border border-white/15"
                 style={
                   isUploaded
                     ? undefined
                     : {
-                        background: getGradient(item.colors),
+                        background: palette.gradient,
                         boxShadow:
-                          'inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -2px 5px rgba(0, 0, 0, 0.25)',
+                          'inset 0 1px 0 rgba(255, 252, 245, 0.36), inset 0 -2px 5px rgba(0, 0, 0, 0.42)',
                       }
                 }
               >
                 {!isUploaded && (
-                  <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(140deg,rgba(255,255,255,0.28)_0%,transparent_54%)]" />
+                  <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(138deg,rgba(255,250,240,0.2)_0%,transparent_54%,rgba(232,186,126,0.08)_100%)]" />
                 )}
                 <ProductAppGlyph
                   iconId={item.icon}

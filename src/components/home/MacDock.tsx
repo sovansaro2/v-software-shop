@@ -182,21 +182,24 @@ export function MacDock({
                   ? undefined
                   : {
                       background: getGradient(app.colors),
-                      boxShadow: `0 6px 14px -6px ${app.colors[0]}66, inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1.5px 3px rgba(0, 0, 0, 0.22)`,
+                      boxShadow:
+                        '0 8px 18px -6px rgba(10, 8, 18, 0.48), inset 0 1px 0 rgba(255, 250, 240, 0.34), inset 0 -1.5px 4px rgba(0, 0, 0, 0.4)',
                     }
               }
               onPointerEnter={(e) => {
                 if (e.pointerType === 'mouse') onHoverIndex(i);
               }}
               onClick={() => handleIconClick(i)}
-              className={`ico relative overflow-hidden ${isUploaded ? 'ico-uploaded' : 'border border-white/20'} ${
+              className={`ico relative overflow-hidden ${
+                isUploaded ? 'ico-uploaded' : 'border border-[#E8D5B5]/22'
+              } ${
                 activeIndex === i
-                  ? 'ring-2 ring-[#8C785B]/60 ring-offset-2 ring-offset-white/80 dark:ring-[#F3D299]/80 dark:ring-offset-[#121426]'
+                  ? 'ring-2 ring-[#8C785B]/60 ring-offset-2 ring-offset-white/80 dark:ring-[#E5C185]/75 dark:ring-offset-[#121426]'
                   : ''
               }`}
             >
               {!isUploaded && (
-                <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/26 via-transparent to-black/14" />
+                <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(138deg,rgba(255,250,240,0.2)_0%,transparent_52%,rgba(229,193,133,0.08)_100%)]" />
               )}
               <ProductAppGlyph
                 iconId={app.icon}

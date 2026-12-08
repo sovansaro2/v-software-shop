@@ -488,11 +488,8 @@ export function MacPreviewStage({
               </div>
             </GalaxyOrbitStage>
 
-            {/* Ground Elevation Shadow (harmonizes softly with active app color) */}
-            <div
-              className="mx-auto mt-5 h-3 w-3/4 rounded-full bg-[#241E16]/16 blur-lg transition-colors duration-300 dark:bg-[#7C44EB]/28"
-              style={product ? { backgroundColor: `${product.colors[0]}48` } : undefined}
-            />
+            {/* Ground Elevation Shadow (outside square galaxy anchor so galaxy stays 100% concentric) */}
+            <div className="mx-auto mt-5 h-3 w-3/4 rounded-full bg-[#241E16]/16 blur-lg dark:bg-[#7C44EB]/28" />
           </div>
 
           {/* Monochromatic Shimmering Brand Wordmark or Active App Title */}
