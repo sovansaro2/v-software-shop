@@ -93,8 +93,8 @@ function getHaloSprites() {
     cachedHalos = {
       darkBronze: createHaloSprite(['rgba(255, 218, 152, 0.42)', 'rgba(255, 218, 152, 0)']),
       darkSilver: createHaloSprite(['rgba(164, 188, 255, 0.36)', 'rgba(164, 188, 255, 0)']),
-      lightBronze: createHaloSprite(['rgba(176, 158, 132, 0.3)', 'rgba(176, 158, 132, 0)']),
-      lightSilver: createHaloSprite(['rgba(130, 122, 112, 0.24)', 'rgba(130, 122, 112, 0)']),
+      lightBronze: createHaloSprite(['rgba(148, 163, 184, 0.28)', 'rgba(148, 163, 184, 0)']),
+      lightSilver: createHaloSprite(['rgba(100, 116, 139, 0.22)', 'rgba(100, 116, 139, 0)']),
     };
   }
   return cachedHalos;
@@ -366,8 +366,8 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
             ? `rgba(244, 214, 162, ${a})`
             : `rgba(214, 224, 255, ${a * 0.92})`
           : s.isBronze
-            ? `rgba(156, 138, 112, ${a})`
-            : `rgba(108, 100, 90, ${a * 0.85})`;
+            ? `rgba(148, 163, 184, ${a})`
+            : `rgba(100, 116, 139, ${a * 0.85})`;
         if (s.isCrossStar) {
           drawFourPointStar(ctx, s.x, s.y, s.baseSize, s.rotation, color);
         } else {
@@ -422,9 +422,9 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
           halo.addColorStop(0.55, 'rgba(112, 168, 255, 0.03)');
           halo.addColorStop(1, 'rgba(112, 168, 255, 0)');
         } else {
-          halo.addColorStop(0, 'rgba(158, 140, 114, 0.055)');
-          halo.addColorStop(0.55, 'rgba(158, 140, 114, 0.018)');
-          halo.addColorStop(1, 'rgba(158, 140, 114, 0)');
+          halo.addColorStop(0, 'rgba(148, 163, 184, 0.055)');
+          halo.addColorStop(0.55, 'rgba(148, 163, 184, 0.018)');
+          halo.addColorStop(1, 'rgba(148, 163, 184, 0)');
         }
         ctx.fillStyle = halo;
         ctx.beginPath();
@@ -470,7 +470,7 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
             ctx.lineTo(pointer.x, pointer.y);
             ctx.strokeStyle = dark
               ? `rgba(188, 198, 255, ${(proximity * 0.17).toFixed(3)})`
-              : `rgba(156, 138, 112, ${(proximity * 0.11).toFixed(3)})`;
+              : `rgba(148, 163, 184, ${(proximity * 0.12).toFixed(3)})`;
             ctx.lineWidth = 0.7;
             ctx.stroke();
           }
@@ -498,8 +498,8 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
             ? `rgba(245, 214, 162, ${alpha.toFixed(3)})`
             : `rgba(218, 228, 255, ${(alpha * 0.92).toFixed(3)})`
           : s.isBronze
-            ? `rgba(156, 138, 112, ${alpha.toFixed(3)})`
-            : `rgba(108, 100, 90, ${(alpha * 0.85).toFixed(3)})`;
+            ? `rgba(148, 163, 184, ${alpha.toFixed(3)})`
+            : `rgba(100, 116, 139, ${(alpha * 0.85).toFixed(3)})`;
 
         const haloSprite = dark
           ? s.isBronze
@@ -534,7 +534,7 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
               ctx.lineTo(b.star.x, b.star.y);
               ctx.strokeStyle = dark
                 ? `rgba(178, 192, 255, ${linkAlpha.toFixed(3)})`
-                : `rgba(140, 124, 102, ${linkAlpha.toFixed(3)})`;
+                : `rgba(148, 163, 184, ${linkAlpha.toFixed(3)})`;
               ctx.lineWidth = 0.55;
               ctx.stroke();
             }
@@ -571,13 +571,13 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
             grad.addColorStop(1, 'rgba(104, 148, 255, 0)');
           }
         } else if (m.isBronze) {
-          grad.addColorStop(0, `rgba(156, 138, 112, ${(0.38 * fade).toFixed(3)})`);
-          grad.addColorStop(0.4, `rgba(156, 138, 112, ${(0.14 * fade).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(156, 138, 112, 0)');
+          grad.addColorStop(0, `rgba(148, 163, 184, ${(0.38 * fade).toFixed(3)})`);
+          grad.addColorStop(0.4, `rgba(148, 163, 184, ${(0.14 * fade).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
         } else {
-          grad.addColorStop(0, `rgba(108, 100, 90, ${(0.32 * fade).toFixed(3)})`);
-          grad.addColorStop(0.4, `rgba(108, 100, 90, ${(0.11 * fade).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(108, 100, 90, 0)');
+          grad.addColorStop(0, `rgba(100, 116, 139, ${(0.32 * fade).toFixed(3)})`);
+          grad.addColorStop(0.4, `rgba(100, 116, 139, ${(0.11 * fade).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(100, 116, 139, 0)');
         }
 
         ctx.beginPath();
@@ -593,8 +593,8 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
             ? `rgba(255, 234, 188, ${(0.76 * fade).toFixed(3)})`
             : `rgba(226, 240, 255, ${(0.72 * fade).toFixed(3)})`
           : m.isBronze
-            ? `rgba(150, 130, 102, ${(0.44 * fade).toFixed(3)})`
-            : `rgba(104, 96, 86, ${(0.4 * fade).toFixed(3)})`;
+            ? `rgba(148, 163, 184, ${(0.44 * fade).toFixed(3)})`
+            : `rgba(100, 116, 139, ${(0.4 * fade).toFixed(3)})`;
         const headHaloSprite = dark ? halos.darkSilver : halos.lightBronze;
 
         drawFourPointStar(
@@ -638,8 +638,8 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
             ? `rgba(255, 222, 158, ${alpha.toFixed(3)})`
             : `rgba(198, 214, 255, ${(alpha * 0.95).toFixed(3)})`
           : p.isBronze
-            ? `rgba(156, 138, 112, ${alpha.toFixed(3)})`
-            : `rgba(108, 100, 90, ${(alpha * 0.88).toFixed(3)})`;
+            ? `rgba(148, 163, 184, ${alpha.toFixed(3)})`
+            : `rgba(100, 116, 139, ${(alpha * 0.88).toFixed(3)})`;
 
         const burstHaloSprite = dark ? halos.darkSilver : halos.lightBronze;
 
@@ -683,7 +683,7 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
         ctx.strokeStyle = dark
           ? `rgba(186, 176, 255, ${alpha.toFixed(3)})`
-          : `rgba(156, 138, 112, ${alpha.toFixed(3)})`;
+          : `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
         ctx.lineWidth = 0.95;
         ctx.stroke();
 

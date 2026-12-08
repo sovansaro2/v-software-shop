@@ -272,6 +272,7 @@ export function WorkspaceShowcase({
         products={products}
         activeIndex={safeShownIndex}
         open={activeIndex !== null}
+        paused={panelExpanded}
         workspaceLabel={
           idleTheme.id === 'softly-mobile-core'
             ? t.stage.dockMobileLabel

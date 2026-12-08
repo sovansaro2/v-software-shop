@@ -99,24 +99,24 @@
   transform: perspective(680px) rotateX(40deg);
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(248, 244, 238, 0.56) 32%,
-    rgba(234, 228, 218, 0.74) 100%
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(248, 250, 252, 0.72) 38%,
+    rgba(241, 245, 249, 0.82) 100%
   );
   backdrop-filter: blur(20px) saturate(1.36);
   -webkit-backdrop-filter: blur(20px) saturate(1.36);
   border-top: 1px solid transparent;
-  border-left: 1px solid rgba(26, 24, 21, 0.08);
-  border-right: 1px solid rgba(26, 24, 21, 0.08);
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    inset 0 -1px 0 rgba(26, 24, 21, 0.09),
-    0 1px 0 rgba(255, 255, 255, 0.96),
-    0 3px 0 rgba(224, 218, 208, 0.92),
-    0 6px 0 rgba(192, 185, 174, 0.88),
-    0 8.5px 0 rgba(162, 155, 144, 0.78),
-    0 9.5px 1px rgba(255, 255, 255, 0.88),
-    0 22px 38px -8px rgba(26, 24, 21, 0.24);
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.98),
+    0 3px 0 rgba(226, 232, 240, 0.94),
+    0 6px 0 rgba(203, 213, 225, 0.9),
+    0 8.5px 0 rgba(148, 163, 184, 0.72),
+    0 9.5px 1px rgba(255, 255, 255, 0.92),
+    0 22px 38px -8px rgba(15, 23, 42, 0.2);
   pointer-events: none;
 }
 
@@ -191,11 +191,11 @@
     border-top: 1px solid rgba(255, 255, 255, 0.88);
     border-bottom: 1px solid rgba(255, 255, 255, 0.92);
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-      0 1px 0 rgba(255, 255, 255, 0.9),
-      0 3.5px 0 rgba(206, 200, 190, 0.84),
-      0 5px 1px rgba(255, 255, 255, 0.8),
-      0 14px 26px -6px rgba(26, 24, 21, 0.2);
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+      0 1px 0 rgba(255, 255, 255, 0.94),
+      0 3.5px 0 rgba(203, 213, 225, 0.88),
+      0 5px 1px rgba(255, 255, 255, 0.86),
+      0 14px 26px -6px rgba(15, 23, 42, 0.16);
   }
 
   .dock-shelf-plane::before {
@@ -241,7 +241,7 @@
   height: 52vmax;
   right: -14vmax;
   bottom: -16vmax;
-  background: radial-gradient(circle, rgba(235, 229, 216, 0.42) 0%, rgba(235, 229, 216, 0) 72%);
+  background: radial-gradient(circle, rgba(226, 234, 248, 0.32) 0%, rgba(226, 234, 248, 0) 72%);
   animation: drift 28s ease-in-out infinite alternate-reverse;
 }
 
@@ -254,7 +254,7 @@
   height: 22vmax;
   left: 28%;
   top: 22%;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.85), rgba(244, 240, 232, 0.22));
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.9), rgba(226, 234, 248, 0.24));
   transform: rotate(-18deg);
   animation: causticSweep 18s ease-in-out infinite alternate;
 }
@@ -303,6 +303,32 @@
 @keyframes shimmer {
   to {
     background-position: 200% 0;
+  }
+}
+
+@keyframes glassSheenPingPong {
+  0% {
+    transform: translate3d(-62%, 0, 0);
+  }
+  100% {
+    transform: translate3d(62%, 0, 0);
+  }
+}
+
+@keyframes glassSheenFocusPass {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(110%, 0, 0);
+    opacity: 0;
   }
 }
 
@@ -389,15 +415,15 @@
   box-shadow: 0 0 32px rgba(167, 123, 255, 0.28), 0 0 14px rgba(255, 208, 120, 0.2);
 }
 
-/* Refined Obsidian-Bronze (Light) & Starlight-Champagne (Dark) Shimmering Title */
+/* Refined Arctic Ink-Slate (Light) & Starlight-Champagne (Dark) Shimmering Title */
 .name-shimmer {
   background: linear-gradient(
     90deg,
-    #1a1815 0%,
-    #7c694e 25%,
-    #1a1815 50%,
-    #7c694e 75%,
-    #1a1815 100%
+    #0f172a 0%,
+    #475569 25%,
+    #0f172a 50%,
+    #64748b 75%,
+    #0f172a 100%
   );
   background-size: 200% 100%;
   -webkit-background-clip: text;
@@ -425,9 +451,9 @@
 .brand-v-letter {
   background: linear-gradient(
     135deg,
-    #141210 0%,
-    #8c785b 48%,
-    #1a1815 100%
+    #0f172a 0%,
+    #475569 48%,
+    #0f172a 100%
   );
   background-size: 220% 100%;
   -webkit-background-clip: text;
@@ -462,7 +488,7 @@
   background: linear-gradient(
     105deg,
     transparent,
-    rgba(255, 252, 244, 0.42),
+    rgba(255, 255, 255, 0.48),
     transparent
   );
   transform: skewX(-22deg);
@@ -515,7 +541,7 @@
   right: 16px;
   width: calc(100vw - 32px);
   z-index: 25;
-  background: rgba(255, 254, 252, 0.97);
+  background: rgba(255, 255, 255, 0.97);
 }
 
 .dark .softly-panel.open.expanded {
@@ -552,81 +578,85 @@
   place-items: center;
 }
 
-/* Thick 3D Crystal Glass Block Tile (~5px-6px Extrusion, Driven by --icon-rgb per app) */
+/* Unified Monochrome Clear Optical Crystal Glass Tile (~5px-6px 3D Block Extrusion) */
 .ico-clear-glass {
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(var(--icon-rgb, 152, 132, 224), 0.28) 52%,
-    rgba(var(--icon-rgb, 152, 132, 224), 0.22) 100%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(248, 250, 252, 0.62) 48%,
+    rgba(241, 245, 249, 0.55) 100%
   );
-  border: 1px solid rgba(26, 24, 21, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -2px 4px rgba(26, 24, 21, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.56),
-    0 1px 0 rgba(255, 255, 255, 0.92),
-    0 2.5px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.44),
-    0 4.5px 0 rgba(124, 118, 110, 0.84),
-    0 6px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.34),
-    0 7px 1px rgba(26, 24, 21, 0.18),
-    0 10px 14px -3px rgba(26, 24, 21, 0.32),
-    0 15px 22px -5px rgba(26, 24, 21, 0.22);
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -2px 4px rgba(15, 23, 42, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.68),
+    0 0 0 0.75px rgba(15, 23, 42, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.96),
+    0 2.5px 0 rgba(148, 163, 184, 0.36),
+    0 4.5px 0 rgba(100, 116, 139, 0.44),
+    0 6px 0 rgba(148, 163, 184, 0.28),
+    0 7px 1px rgba(15, 23, 42, 0.12),
+    0 10px 14px -3px rgba(15, 23, 42, 0.22),
+    0 15px 22px -5px rgba(15, 23, 42, 0.15);
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease,
     box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Light Mode High-Contrast Deep Obsidian & Category-Matched Jewel Ink for Built-in Dock Glyphs */
+/* Light Mode Monochrome Deep Arctic Ink & Cool Slate for Built-in Dock Glyphs */
 :root:not(.dark) .ico-clear-glass {
-  --glyph-primary: #1a1815;
-  --glyph-secondary: var(--icon-ink, #3f3730);
-  --glyph-accent: var(--icon-ink, #9a6418);
-  --glyph-cutout: #faf7f0;
-  --glyph-cutout-mid: rgba(250, 247, 240, 0.78);
-  --glyph-cutout-soft: rgba(250, 247, 240, 0.6);
-  --glyph-cutout-faint: rgba(250, 247, 240, 0.44);
+  --glyph-primary: #0f172a;
+  --glyph-secondary: #475569;
+  --glyph-accent: #334155;
+  --glyph-cutout: #ffffff;
+  --glyph-cutout-mid: rgba(255, 255, 255, 0.82);
+  --glyph-cutout-soft: rgba(255, 255, 255, 0.64);
+  --glyph-cutout-faint: rgba(255, 255, 255, 0.46);
 }
 
 :root:not(.dark) .ico-clear-glass svg {
-  filter: drop-shadow(0 1.5px 2px rgba(26, 24, 21, 0.22))
-    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.52));
+  filter: drop-shadow(0 1.5px 2px rgba(15, 23, 42, 0.18))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.72));
 }
 
 .dark .ico-clear-glass {
+  --glyph-primary: #f6f4ee;
   background: linear-gradient(
     155deg,
     rgba(255, 255, 255, 0.14) 0%,
-    rgba(var(--icon-rgb, 152, 132, 224), 0.22) 48%,
-    rgba(var(--icon-rgb, 152, 132, 224), 0.1) 100%
+    rgba(210, 218, 240, 0.06) 45%,
+    rgba(14, 16, 28, 0.34) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.42),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     0 1px 0 rgba(255, 255, 255, 0.24),
-    0 2.5px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.34),
-    0 4.5px 0 rgba(12, 14, 28, 0.88),
-    0 6px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.22),
-    0 7px 1px rgba(255, 255, 255, 0.16),
-    0 14px 20px -4px rgba(0, 0, 0, 0.78);
+    0 2.5px 0 rgba(210, 218, 240, 0.2),
+    0 4.5px 0 rgba(12, 14, 26, 0.9),
+    0 6px 0 rgba(186, 196, 224, 0.16),
+    0 7px 1px rgba(255, 255, 255, 0.14),
+    0 14px 20px -4px rgba(0, 0, 0, 0.8);
 }
 
+/* Custom Uploaded Icon Artwork Framed in the Same Clear Optical Crystal 3D Bezel */
 .ico-uploaded {
-  border: 1px solid rgba(26, 24, 21, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
-    inset 0 -2px 4px rgba(26, 24, 21, 0.14),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
-    0 1px 0 rgba(255, 255, 255, 0.9),
-    0 2.5px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.38),
-    0 4.5px 0 rgba(124, 118, 110, 0.82),
-    0 6px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.28),
-    0 7px 1px rgba(26, 24, 21, 0.16),
-    0 10px 14px -3px rgba(26, 24, 21, 0.3),
-    0 15px 22px -5px rgba(26, 24, 21, 0.2);
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -2px 4px rgba(15, 23, 42, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.62),
+    0 0 0 0.75px rgba(15, 23, 42, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.96),
+    0 2.5px 0 rgba(148, 163, 184, 0.36),
+    0 4.5px 0 rgba(100, 116, 139, 0.44),
+    0 6px 0 rgba(148, 163, 184, 0.28),
+    0 7px 1px rgba(15, 23, 42, 0.12),
+    0 10px 14px -3px rgba(15, 23, 42, 0.22),
+    0 15px 22px -5px rgba(15, 23, 42, 0.15);
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease,
@@ -634,83 +664,154 @@
 }
 
 .dark .ico-uploaded {
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.42),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     0 1px 0 rgba(255, 255, 255, 0.24),
-    0 2.5px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.34),
-    0 4.5px 0 rgba(12, 14, 28, 0.88),
-    0 6px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.22),
-    0 7px 1px rgba(255, 255, 255, 0.16),
-    0 14px 20px -4px rgba(0, 0, 0, 0.78);
+    0 2.5px 0 rgba(210, 218, 240, 0.2),
+    0 4.5px 0 rgba(12, 14, 26, 0.9),
+    0 6px 0 rgba(186, 196, 224, 0.16),
+    0 7px 1px rgba(255, 255, 255, 0.14),
+    0 14px 20px -4px rgba(0, 0, 0, 0.8);
 }
 
-/* Tactile Hover Lift + Slightly Deepened Contact Shadow */
+/* Smooth GPU-Only Back-and-Forth Specular Optical Glass Light Sweep */
+.ico-glass-sheen {
+  position: absolute;
+  inset: -32% -68%;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+  background: linear-gradient(
+    112deg,
+    transparent 20%,
+    rgba(148, 163, 184, 0.16) 36%,
+    rgba(255, 255, 255, 0.94) 49%,
+    rgba(248, 250, 252, 0.98) 52%,
+    rgba(148, 163, 184, 0.14) 64%,
+    transparent 80%
+  );
+  animation: glassSheenPingPong 6s ease-in-out infinite alternate;
+}
+
+.dark .ico-glass-sheen {
+  background: linear-gradient(
+    112deg,
+    transparent 22%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 253, 248, 0.58) 50%,
+    rgba(255, 255, 255, 0.08) 62%,
+    transparent 78%
+  );
+}
+
+.ico-uploaded .ico-glass-sheen {
+  opacity: 0.45;
+}
+
+/* Crisp Focused Sheen Pass Triggered on Hover / Active Tile */
+.ico-glass-sheen-focus {
+  position: absolute;
+  inset: -30% -65%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  will-change: transform, opacity;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(226, 232, 240, 0.26) 42%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(148, 163, 184, 0.24) 58%,
+    transparent 76%
+  );
+}
+
+.dark .ico-glass-sheen-focus {
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(236, 206, 152, 0.14) 40%,
+    rgba(255, 253, 246, 0.68) 50%,
+    rgba(236, 206, 152, 0.14) 60%,
+    transparent 76%
+  );
+}
+
+.ico-clear-glass:hover .ico-glass-sheen-focus,
+.ico-uploaded:hover .ico-glass-sheen-focus,
+.ico-clear-glass.is-active .ico-glass-sheen-focus,
+.ico-uploaded.is-active .ico-glass-sheen-focus {
+  animation: glassSheenFocusPass 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Tactile Hover Lift + Crisp Cool-Silver Optical Rim (Light) */
 .ico-clear-glass:hover,
 .ico-uploaded:hover {
   transform: translateY(-6px);
-  border-color: rgba(26, 24, 21, 0.22);
+  border-color: rgba(100, 116, 139, 0.48);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 4px rgba(26, 24, 21, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.62),
-    0 1px 0 rgba(255, 255, 255, 0.94),
-    0 2.5px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.48),
-    0 4.5px 0 rgba(118, 112, 104, 0.88),
-    0 6px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.38),
-    0 7px 1px rgba(26, 24, 21, 0.2),
-    0 14px 20px -3px rgba(26, 24, 21, 0.34),
-    0 19px 26px -5px rgba(26, 24, 21, 0.24);
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -2px 4px rgba(15, 23, 42, 0.11),
+    inset 0 0 0 1px rgba(226, 232, 240, 0.78),
+    0 0 0 0.75px rgba(100, 116, 139, 0.26),
+    0 1px 0 rgba(255, 255, 255, 0.98),
+    0 2.5px 0 rgba(148, 163, 184, 0.4),
+    0 4.5px 0 rgba(100, 116, 139, 0.48),
+    0 6px 0 rgba(148, 163, 184, 0.3),
+    0 7px 1px rgba(15, 23, 42, 0.14),
+    0 14px 20px -3px rgba(15, 23, 42, 0.24),
+    0 19px 26px -5px rgba(15, 23, 42, 0.16);
 }
 
 .dark .ico-clear-glass:hover,
 .dark .ico-uploaded:hover {
-  border-color: rgba(255, 255, 255, 0.42);
+  border-color: rgba(236, 206, 152, 0.55);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.64),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.44),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 1px 0 rgba(255, 255, 255, 0.28),
-    0 2.5px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.38),
-    0 4.5px 0 rgba(12, 14, 28, 0.9),
-    0 6px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.25),
-    0 7px 1px rgba(255, 255, 255, 0.2),
+    inset 0 1.5px 1px rgba(255, 244, 218, 0.72),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(236, 206, 152, 0.2),
+    0 1px 0 rgba(255, 248, 232, 0.32),
+    0 2.5px 0 rgba(224, 212, 194, 0.24),
+    0 4.5px 0 rgba(12, 14, 26, 0.92),
+    0 6px 0 rgba(210, 196, 174, 0.18),
+    0 7px 1px rgba(255, 248, 232, 0.18),
     0 18px 26px -4px rgba(0, 0, 0, 0.88);
 }
 
-/* Understated Active Rim Glow Preserving Full 3D Block Extrusion */
+/* Understated Cool-Slate Focus Accent for Selected Tile (Zero Loud Neon Bloom) */
 .ico-clear-glass.is-active,
 .ico-uploaded.is-active {
-  border: 1.25px solid rgba(170, 126, 56, 0.72);
+  border: 1.25px solid rgba(51, 65, 85, 0.56);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 4px rgba(26, 24, 21, 0.16),
-    inset 0 0 0 1px rgba(255, 246, 228, 0.62),
-    0 1px 0 rgba(255, 255, 255, 0.94),
-    0 2.5px 0 rgba(var(--icon-rgb, 190, 152, 255), 0.48),
-    0 4.5px 0 rgba(116, 108, 96, 0.88),
-    0 6px 0 rgba(var(--icon-rgb, 190, 152, 255), 0.38),
-    0 7px 1px rgba(26, 24, 21, 0.2),
-    0 0 12px -2px rgba(var(--icon-rgb, 190, 152, 255), 0.3),
-    0 14px 20px -3px rgba(26, 24, 21, 0.34);
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -2px 4px rgba(15, 23, 42, 0.11),
+    inset 0 0 0 1px rgba(226, 232, 240, 0.82),
+    0 0 10px -2px rgba(100, 116, 139, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.98),
+    0 2.5px 0 rgba(148, 163, 184, 0.42),
+    0 4.5px 0 rgba(100, 116, 139, 0.5),
+    0 6px 0 rgba(148, 163, 184, 0.32),
+    0 7px 1px rgba(15, 23, 42, 0.14),
+    0 14px 20px -3px rgba(15, 23, 42, 0.24);
 }
 
 .dark .ico-clear-glass.is-active,
 .dark .ico-uploaded.is-active {
-  border: 1.25px solid rgba(255, 238, 206, 0.62);
+  border: 1.25px solid rgba(236, 206, 152, 0.65);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.64),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.44),
-    inset 0 0 0 1px rgba(255, 238, 206, 0.2),
-    0 1px 0 rgba(255, 255, 255, 0.28),
-    0 2.5px 0 rgba(var(--icon-rgb, 190, 152, 255), 0.38),
-    0 4.5px 0 rgba(12, 14, 28, 0.9),
-    0 6px 0 rgba(var(--icon-rgb, 190, 152, 255), 0.26),
-    0 7px 1px rgba(255, 255, 255, 0.2),
-    0 0 12px -2px rgba(var(--icon-rgb, 190, 152, 255), 0.32),
-    0 16px 24px -4px rgba(0, 0, 0, 0.84);
+    inset 0 1.5px 1px rgba(255, 244, 218, 0.74),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(236, 206, 152, 0.24),
+    0 0 10px -2px rgba(236, 206, 152, 0.24),
+    0 1px 0 rgba(255, 248, 232, 0.34),
+    0 2.5px 0 rgba(226, 212, 190, 0.26),
+    0 4.5px 0 rgba(12, 14, 26, 0.92),
+    0 6px 0 rgba(212, 196, 170, 0.2),
+    0 7px 1px rgba(255, 248, 232, 0.2),
+    0 16px 24px -4px rgba(0, 0, 0, 0.86);
 }
 
 /* Tactile Glass Keycap Press (:active) — Depress Downward 2px & Compress 3D Bottom Wall by 2px */
@@ -720,15 +821,16 @@
 .ico-uploaded.is-active:active {
   transform: translateY(2px);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(26, 24, 21, 0.18),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
-    0 1px 0 rgba(255, 255, 255, 0.88),
-    0 2px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.42),
-    0 3px 0 rgba(124, 118, 110, 0.86),
-    0 4px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.32),
-    0 5px 1px rgba(26, 24, 21, 0.16),
-    0 7px 10px -3px rgba(26, 24, 21, 0.28);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.56),
+    0 0 0 0.75px rgba(15, 23, 42, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 0 rgba(148, 163, 184, 0.34),
+    0 3px 0 rgba(100, 116, 139, 0.44),
+    0 4px 0 rgba(148, 163, 184, 0.26),
+    0 5px 1px rgba(15, 23, 42, 0.12),
+    0 7px 10px -3px rgba(15, 23, 42, 0.2);
 }
 
 .dark .ico-clear-glass:active,
@@ -737,15 +839,15 @@
 .dark .ico-uploaded.is-active:active {
   transform: translateY(2px);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
     0 1px 0 rgba(255, 255, 255, 0.22),
-    0 2px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.34),
-    0 3px 0 rgba(12, 14, 28, 0.9),
-    0 4px 0 rgba(var(--icon-rgb, 152, 132, 224), 0.22),
-    0 5px 1px rgba(255, 255, 255, 0.15),
-    0 8px 12px -4px rgba(0, 0, 0, 0.76);
+    0 2px 0 rgba(210, 218, 240, 0.18),
+    0 3px 0 rgba(12, 14, 26, 0.92),
+    0 4px 0 rgba(186, 196, 224, 0.16),
+    0 5px 1px rgba(255, 255, 255, 0.14),
+    0 8px 12px -4px rgba(0, 0, 0, 0.78);
 }
 
 @media (max-width: 767px) {
@@ -814,10 +916,10 @@
 }
 
 .glass-btn-primary {
-  background: linear-gradient(180deg, #2a2622 0%, #161412 100%);
-  color: #faf7f0;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(214, 186, 142, 0.28);
+  border: 1px solid rgba(15, 23, 42, 0.22);
   box-shadow: var(--shadow-btn-primary);
   transition:
     filter var(--duration-fast) var(--ease-standard),
@@ -895,16 +997,16 @@
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(26, 24, 21, 0.16);
+  border: 1px solid rgba(15, 23, 42, 0.14);
   color: var(--tx);
   box-shadow: var(--shadow-inset-well);
 }
 
 .glass-input:hover:not(:disabled):not(:focus) {
-  border-color: rgba(26, 24, 21, 0.26);
-  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(15, 23, 42, 0.24);
+  background: #ffffff;
 }
 
 .dark .glass-input {
@@ -1016,12 +1118,12 @@
 .studio-icon-showcase {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(248, 244, 237, 0.62) 100%
+    #ffffff 0%,
+    rgba(248, 250, 252, 0.84) 100%
   );
-  border: 1px solid rgba(140, 120, 91, 0.2);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   box-shadow:
-    0 2px 10px -6px rgba(28, 24, 19, 0.08),
+    0 2px 10px -6px rgba(15, 23, 42, 0.07),
     inset 0 1px 0 var(--inner-highlight);
 }
 
@@ -1080,11 +1182,11 @@
   transform: translateY(0) scale(0.985);
 }
 
-/* Grounded Champagne-Metallic Primary Action (Obsidian Bronze in Light, Champagne Gold in Dark) */
+/* Grounded Metallic Primary Action (Arctic Slate Ink in Light, Champagne Gold in Dark) */
 .studio-btn-champagne {
-  background: linear-gradient(180deg, #2a2622 0%, #161412 100%);
-  color: #faf7f0;
-  border: 1px solid rgba(214, 186, 142, 0.3);
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.24);
   box-shadow: var(--shadow-btn-primary);
   transition:
     filter var(--duration-fast) var(--ease-standard),
@@ -1095,7 +1197,7 @@
 
 .studio-btn-champagne:hover:not(:disabled) {
   filter: brightness(1.07);
-  border-color: rgba(214, 186, 142, 0.46);
+  border-color: rgba(15, 23, 42, 0.36);
   box-shadow: var(--shadow-btn-primary-hover);
   transform: translateY(-1px);
 }
@@ -1125,7 +1227,7 @@
 .studio-cosmic-halo {
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(214, 186, 142, 0.12) 0%,
+    rgba(148, 163, 184, 0.14) 0%,
     transparent 68%
   );
 }
@@ -1146,12 +1248,19 @@
   .float,
   .orbital-spin,
   .icon-turntable-spin,
+  .ico-glass-sheen,
+  .ico-glass-sheen-focus,
   .caustic-1,
   .caustic-2,
   .caustic-3,
   .name-shimmer,
   .brand-v-letter {
     animation: none !important;
+  }
+
+  .ico-glass-sheen,
+  .ico-glass-sheen-focus {
+    opacity: 0 !important;
   }
 
   * {
