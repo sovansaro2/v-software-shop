@@ -50,7 +50,7 @@ export function ClayIconButton({
           initial={prefersReduced ? false : { scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={MOTION_TRANSITION.press}
-          className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1A1815] px-1 text-[10px] font-bold text-[#FAF7F0] tabular-nums dark:bg-[#E9DFC8] dark:text-[#11121A]"
+          className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[color:var(--ink)] px-1 text-[10px] font-bold text-[color:var(--ivory)] tabular-nums dark:bg-[color:var(--accent)]"
           aria-hidden="true"
         >
           {badgeCount}

@@ -470,6 +470,7 @@ export function GalaxyOrbitStage({
   className,
   children,
 }: GalaxyOrbitStageProps) {
+  const stageContainerRef = useRef<HTMLDivElement>(null);
   const backCanvasRef = useRef<HTMLCanvasElement>(null);
   const frontCanvasRef = useRef<HTMLCanvasElement>(null);
   const orbitItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -700,11 +701,12 @@ export function GalaxyOrbitStage({
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let maxDpr = lowPower ? 1.5 : 2;
 
     const resize = () => {
       width = Math.max(1, backCanvas.clientWidth || backCanvas.offsetWidth);
       height = Math.max(1, backCanvas.clientHeight || backCanvas.offsetHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       backCanvas.width = Math.round(width * dpr);
       backCanvas.height = Math.round(height * dpr);
@@ -721,11 +723,19 @@ export function GalaxyOrbitStage({
 
     let rafId = 0;
     let isLoopRunning = false;
+    let inView = true;
     let lastTime = performance.now();
     let elapsed = 0;
     let nebulaRot = 0;
     let orbitAngle = 0.35;
     let orbitVelocity = 0.24;
+
+    // Silent one-way FPS governor: 2s average frame-time window; < 45fps twice consecutively -> cap DPR <= 1.25 & trim ~35% stars
+    let governorDegraded = false;
+    let lowFpsStreak = 0;
+    let fpsSampleTime = 0;
+    let fpsSampleFrames = 0;
+    let lastSampleNow = performance.now();
     let lastBurstSignal = burstSignalRef.current;
     let pendingArrivalBurst = false;
     let arrivalBurst: ArrivalBurst | null = null;
@@ -782,6 +792,37 @@ export function GalaxyOrbitStage({
     const wakeSegments = lowPower ? 12 : 20;
 
     const renderFrame = (now: number) => {
+      if (!governorDegraded && !prefersReduced) {
+        const frameDelta = now - lastSampleNow;
+        lastSampleNow = now;
+        if (frameDelta > 0 && frameDelta < 250) {
+          fpsSampleTime += frameDelta;
+          fpsSampleFrames++;
+          if (fpsSampleTime >= 2000) {
+            const avgFps = (fpsSampleFrames * 1000) / fpsSampleTime;
+            if (avgFps < 45) {
+              lowFpsStreak++;
+              if (lowFpsStreak >= 2) {
+                governorDegraded = true;
+                maxDpr = Math.min(maxDpr, 1.25);
+                let writeIdx = 0;
+                for (let i = 0; i < stars.length; i++) {
+                  if ((i * 7) % 20 >= 7) {
+                    stars[writeIdx++] = stars[i];
+                  }
+                }
+                stars.length = Math.max(1, writeIdx);
+                resize();
+              }
+            } else {
+              lowFpsStreak = 0;
+            }
+            fpsSampleTime = 0;
+            fpsSampleFrames = 0;
+          }
+        }
+      }
+
       const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -1261,7 +1302,7 @@ export function GalaxyOrbitStage({
         }
       }
 
-      if (!prefersReduced && !document.hidden && !pausedRef.current) {
+      if (!prefersReduced && !document.hidden && !pausedRef.current && inView) {
         rafId = requestAnimationFrame(renderFrame);
       } else {
         rafId = 0;
@@ -1278,28 +1319,53 @@ export function GalaxyOrbitStage({
     };
 
     const startLoop = () => {
-      if (isLoopRunning || prefersReduced || document.hidden || pausedRef.current) {
+      if (
+        isLoopRunning ||
+        prefersReduced ||
+        document.hidden ||
+        pausedRef.current ||
+        !inView
+      ) {
         return;
       }
       isLoopRunning = true;
-      lastTime = performance.now();
+      const now = performance.now();
+      lastTime = now;
+      lastSampleNow = now;
+      fpsSampleTime = 0;
+      fpsSampleFrames = 0;
       rafId = requestAnimationFrame(renderFrame);
     };
 
     const syncLoopState = () => {
-      if (document.hidden || pausedRef.current) {
+      if (document.hidden || pausedRef.current || !inView) {
         stopLoop();
       } else {
         startLoop();
       }
     };
 
+    let io: IntersectionObserver | null = null;
+    const containerEl = stageContainerRef.current;
+    if (containerEl && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          inView = entry.isIntersecting;
+          syncLoopState();
+        },
+        { threshold: 0 }
+      );
+      io.observe(containerEl);
+    }
+
     loopSyncRef.current = syncLoopState;
     document.addEventListener('visibilitychange', syncLoopState);
 
     if (prefersReduced) {
       renderFrame(performance.now());
-    } else if (document.hidden || pausedRef.current) {
+    } else if (document.hidden || pausedRef.current || !inView) {
       // Draw initial static frame while paused so layout stays populated
       renderFrame(performance.now());
     } else {
@@ -1310,6 +1376,7 @@ export function GalaxyOrbitStage({
       loopSyncRef.current = null;
       stopLoop();
       document.removeEventListener('visibilitychange', syncLoopState);
+      io?.disconnect();
       ro.disconnect();
     };
   }, [prefersReduced, pointerRef, seedKey, prefersReduced ? theme : null]);
@@ -1324,6 +1391,7 @@ export function GalaxyOrbitStage({
 
   return (
     <div
+      ref={stageContainerRef}
       className={`relative isolate select-none ${
         className ?? 'mx-auto h-[clamp(290px,49vh,470px)] w-full max-w-[980px]'
       }`}
@@ -1479,7 +1547,7 @@ export function GalaxyOrbitStage({
               }}
               className={`pointer-events-none absolute left-1/2 top-[calc(100%+9px)] inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-tight shadow-md transition-[opacity,transform,border-color] duration-200 ${
                 isLockedFront
-                  ? 'border-[#E8C996]/60 bg-white/95 text-[#1A1815] opacity-100 shadow-[0_6px_18px_-4px_rgba(232,186,126,0.45)] dark:bg-[#14172C]/95 dark:text-[#FFFDF8]'
+                  ? 'border-[#E8C996]/60 bg-white/95 text-[color:var(--ink)] opacity-100 shadow-[0_6px_18px_-4px_rgba(232,186,126,0.45)] dark:bg-[#14172C]/95'
                   : isHovered || isHighlighted
                     ? 'border-[color:var(--line)] bg-white/95 text-[color:var(--tx)] opacity-100 dark:bg-[#111426]/95'
                     : 'border-[color:var(--line)] bg-white/95 text-[color:var(--tx)] opacity-0 dark:bg-[#111426]/95'

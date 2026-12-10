@@ -472,7 +472,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                           onClick={item.onSelect}
                           className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition cursor-pointer ${
                             isActive
-                              ? 'bg-[#1A1815]/[0.08] text-[color:var(--tx)] dark:bg-white/[0.11]'
+                              ? 'bg-[color:var(--ink)]/[0.08] text-[color:var(--tx)] dark:bg-white/[0.11]'
                               : 'text-[color:var(--tx)] hover:bg-[color:var(--surface-soft)]'
                           }`}
                         >

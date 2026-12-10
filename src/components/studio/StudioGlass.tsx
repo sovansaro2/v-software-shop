@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ProductPlatform, ProductStatus } from '../../types/product';
+import { useSpotlight } from '../../hooks/useSpotlight';
 
 interface StudioPanelProps {
   children: ReactNode;
@@ -8,17 +9,20 @@ interface StudioPanelProps {
 }
 
 /**
- * Reusable spatial frosted-glass container honoring V Software's Pearl Light
- * and Midnight Cosmic Dark tokens with subtle specular top edge and depth.
+ * Reusable spatial frosted-glass container honoring V Software's Arctic Light
+ * and Midnight Cosmic Dark tokens with masked 1px gradient edge and pointer spotlight.
  */
 export function StudioPanel({
   children,
   className = '',
   elevated = false,
 }: StudioPanelProps) {
+  const spotlight = useSpotlight();
+
   return (
     <div
-      className={`relative rounded-[24px] ${
+      {...spotlight}
+      className={`glass-surface rounded-[24px] ${
         elevated ? 'studio-glass-elevated' : 'studio-glass'
       } ${className}`}
     >
@@ -44,7 +48,7 @@ export function StudioSectionHeading({
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--line)] pb-4">
       <div className="min-w-0">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-6 min-w-[26px] items-center justify-center rounded-lg border border-[#8C785B]/30 bg-white/80 px-1.5 text-[11px] font-bold tabular-nums text-[color:var(--bronze)] shadow-2xs dark:border-[#E9DFC8]/25 dark:bg-white/[0.08] dark:text-[#E9DFC8]">
+          <span className="inline-flex h-6 min-w-[26px] items-center justify-center rounded-lg border border-[color:var(--accent)]/30 bg-white/80 px-1.5 text-[11px] font-bold tabular-nums text-[color:var(--bronze)] shadow-2xs dark:border-[color:var(--accent)]/25 dark:bg-white/[0.08] dark:text-[color:var(--accent)]">
             {String(stepNumber).padStart(2, '0')}
           </span>
           <h2 className="text-base font-bold tracking-[-0.01em] text-[color:var(--tx)] sm:text-lg">

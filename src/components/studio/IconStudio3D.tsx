@@ -275,7 +275,7 @@ export function IconStudio3D({
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#1A1815] transition-all duration-150 dark:bg-[#E9DFC8]"
+                  className="h-full rounded-full bg-[color:var(--ink)] transition-all duration-150 dark:bg-[color:var(--accent)]"
                   style={{ width: `${uploadState.progress}%` }}
                 />
               </div>

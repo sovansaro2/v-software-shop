@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  Clock,
   Copy,
   CreditCard,
   Download,
@@ -284,59 +285,66 @@ export function CheckoutModal({
         ) : session && order ? (
           /* Created Order — KHQR / ABA PayWay Payment Details */
           <div className="space-y-4">
-            <div className="flex flex-col items-center gap-3 text-center">
-              {paymentMethod === 'khqr' && (
-                <KhqrPreviewMatrix payload={session.khqrPayload} />
-              )}
+            {session.configured ? (
+              <div className="flex flex-col items-center gap-3 text-center">
+                {paymentMethod === 'khqr' && (
+                  <KhqrPreviewMatrix payload={session.khqrPayload} />
+                )}
 
-              <div className="w-full space-y-2 rounded-2xl border border-[color:var(--line)] bg-[color:var(--surface-soft)] p-3.5 text-left text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[color:var(--mut)]">
-                    {km ? 'លេខប្រតិបត្តិការ' : 'Transaction ID'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy(order.tranId, 'tran')}
-                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-[color:var(--tx)] hover:text-[color:var(--bronze)] cursor-pointer"
-                  >
-                    <span>{order.tranId}</span>
-                    {copiedValue === 'tran' ? (
-                      <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <Copy className="h-3 w-3 opacity-70" />
-                    )}
-                  </button>
+                <div className="w-full space-y-2 rounded-2xl border border-[color:var(--line)] bg-[color:var(--surface-soft)] p-3.5 text-left text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[color:var(--mut)]">
+                      {km ? 'លេខប្រតិបត្តិការ' : 'Transaction ID'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy(order.tranId, 'tran')}
+                      className="inline-flex items-center gap-1.5 font-mono font-semibold text-[color:var(--tx)] hover:text-[color:var(--bronze)] cursor-pointer"
+                    >
+                      <span>{order.tranId}</span>
+                      {copiedValue === 'tran' ? (
+                        <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3 w-3 opacity-70" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[color:var(--mut)]">
+                      {km ? 'ស្ថានភាព' : 'Status'}
+                    </span>
+                    <span className="font-mono font-semibold uppercase text-[color:var(--bronze)]">
+                      {order.status}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[color:var(--mut)]">
+                      {km ? 'វិធីទូទាត់' : 'Method'}
+                    </span>
+                    <span className="font-semibold text-[color:var(--tx)]">
+                      {paymentMethod === 'khqr' ? 'KHQR · Bakong' : 'ABA PayWay'}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[color:var(--mut)]">
-                    {km ? 'ស្ថានភាព' : 'Status'}
-                  </span>
-                  <span className="font-mono font-semibold uppercase text-[color:var(--bronze)]">
-                    {order.status}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[color:var(--mut)]">
-                    {km ? 'វិធីទូទាត់' : 'Method'}
-                  </span>
-                  <span className="font-semibold text-[color:var(--tx)]">
-                    {paymentMethod === 'khqr' ? 'KHQR · Bakong' : 'ABA PayWay'}
-                  </span>
-                </div>
+                <p className="text-xs text-[color:var(--mut)]">
+                  {km
+                    ? 'ស្កេន KHQR ដើម្បីទូទាត់ និងទទួល License Key។'
+                    : 'Scan KHQR to pay and receive your License Key.'}
+                </p>
               </div>
-
-              <p className="text-xs leading-relaxed text-[color:var(--mut)]">
-                {session.configured
-                  ? km
-                    ? 'ស្កេន KHQR ឬបន្តទៅ ABA PayWay ដើម្បីបញ្ចប់។ License Key នឹងបង្ហាញដោយស្វ័យប្រវត្តិក្រោយផ្ទៀងផ្ទាត់។'
-                    : 'Scan KHQR or proceed with ABA PayWay. Your License Key activates once verified.'
-                  : km
-                    ? 'ការបញ្ជាទិញត្រូវបានរក្សាទុកក្នុង Firestore។ ភ្ជាប់ ABA PayWay Merchant Key ក្នុង Server ដើម្បីទូទាត់ផ្ទាល់។'
-                    : 'Order saved in Firestore. Configure ABA PayWay merchant keys on the server to process live payments.'}
-              </p>
-            </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-[color:var(--line)] bg-[color:var(--surface-soft)] py-8 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[color:var(--line)] bg-[color:var(--surface)] text-[color:var(--bronze)]">
+                  <Clock className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="text-sm font-semibold text-[color:var(--tx)]">
+                  {km ? 'ឆាប់ៗ' : 'Soon'}
+                </p>
+              </div>
+            )}
 
             <ClayButton type="button" variant="secondary" fullWidth onClick={onClose}>
               {km ? 'បិទ' : 'Close'}

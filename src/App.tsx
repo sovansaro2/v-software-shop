@@ -2,8 +2,6 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { MainLayout } from './layouts/MainLayout';
-import HomePage from './pages/HomePage';
-import MobileAppsPage from './pages/MobileAppsPage';
 import { ClayCard } from './components/ui/ClayCard';
 import { ClayButton } from './components/ui/ClayButton';
 import { FirebaseErrorBoundary } from './components/ui/FirebaseErrorBoundary';
@@ -12,7 +10,9 @@ import { CatalogProvider } from './context/CatalogContext';
 import { useLanguageStore } from './store/languageStore';
 import { getTranslations } from './i18n/translations';
 
-// Route-based code splitting for secondary pages (ProductDetailPage & Cart removed)
+// Route-based code splitting across workspaces and secondary pages
+const HomePage = lazy(() => import('./pages/HomePage'));
+const MobileAppsPage = lazy(() => import('./pages/MobileAppsPage'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -34,8 +34,15 @@ function ScrollToTop() {
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[260px] items-center justify-center">
-      <div className="h-10 w-10 rounded-[14px] bg-[color:var(--surface-soft)] animate-pulse" />
+    <div
+      aria-busy="true"
+      className="mx-auto w-full max-w-[1140px] space-y-6 py-4"
+    >
+      <div className="glass-skeleton h-20 w-full rounded-[24px]" />
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="glass-skeleton h-64 rounded-[24px]" />
+        <div className="glass-skeleton h-64 rounded-[24px]" />
+      </div>
     </div>
   );
 }

@@ -191,7 +191,7 @@ export function ProfileHero3D({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2A2622] to-[#141210] text-2xl font-bold tracking-tight text-[#FAF7F0] dark:from-[#E9DFC8] dark:to-[#C8B899] dark:text-[#11121A]">
+                    <div className="flex h-full w-full items-center justify-center bg-[color:var(--ink)] text-2xl font-bold tracking-tight text-[color:var(--ivory)] dark:bg-gradient-to-br dark:from-[color:var(--accent)] dark:to-[color:var(--accent-2)]">
                       {getInitials(displayName, email)}
                     </div>
                   )}

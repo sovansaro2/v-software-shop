@@ -1,5 +1,7 @@
 import {
+  useEffect,
   useRef,
+  useState,
   type PointerEvent,
   type TouchEvent,
   type WheelEvent,
@@ -116,10 +118,43 @@ export function MacPreviewStage({
   const prefersReduced = useReducedMotion();
   const lang = useLanguageStore((state) => state.lang);
   const t = getTranslations(lang);
+  const stageRef = useRef<HTMLElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
   const glyphRef = useRef<HTMLDivElement>(null);
   const pointerTiltRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDocHidden, setIsDocHidden] = useState(() =>
+    typeof document !== 'undefined' ? document.hidden : false
+  );
+  const [isStageInView, setIsStageInView] = useState(true);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsDocHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    let io: IntersectionObserver | null = null;
+    const stageEl = stageRef.current;
+    if (stageEl && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          setIsStageInView(entry.isIntersecting);
+        },
+        { threshold: 0 }
+      );
+      io.observe(stageEl);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      io?.disconnect();
+    };
+  }, []);
+
+  const isAnimationPaused = paused || isDocHidden || !isStageInView;
 
   // Trackpad single-step horizontal gesture lock state
   const gestureLockedRef = useRef(false);
@@ -258,6 +293,7 @@ export function MacPreviewStage({
 
   return (
     <main
+      ref={stageRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onWheel={handleWheel}
@@ -307,10 +343,10 @@ export function MacPreviewStage({
         {/* Center Core Hub — Exclusively levitates via float while Galaxy stays anchored at exact (width / 2, height / 2) */}
         <div
           className="float relative aspect-square w-[min(148px,22vw,19.5vh)]"
-          style={{ animationPlayState: paused ? 'paused' : 'running' }}
+          style={{ animationPlayState: isAnimationPaused ? 'paused' : 'running' }}
         >
           {/* Expanding Cosmic Harmonic Pulse Wave triggered on every app change */}
-          {!prefersReduced && !paused && (
+          {!prefersReduced && !isAnimationPaused && (
             <div
               key={`pulse-${shownKey}`}
               className="stage-pulse-ring"
@@ -334,7 +370,7 @@ export function MacPreviewStage({
             className="orbital-spin pointer-events-none absolute -inset-3.5 rounded-full opacity-60 blur-xl"
             style={{
               animationDuration: '16s',
-              animationPlayState: paused ? 'paused' : 'running',
+              animationPlayState: isAnimationPaused ? 'paused' : 'running',
               background:
                 'conic-gradient(from 0deg, rgba(255, 212, 134, 0.52), rgba(176, 110, 255, 0.46), rgba(244, 174, 110, 0.42), rgba(134, 84, 246, 0.48), rgba(255, 212, 134, 0.52))',
             }}
@@ -365,7 +401,7 @@ export function MacPreviewStage({
                 }`}
                 style={{
                   transformStyle: 'preserve-3d',
-                  animationPlayState: paused ? 'paused' : 'running',
+                  animationPlayState: isAnimationPaused ? 'paused' : 'running',
                 }}
               >
                 {/* 9-slice Machined 3D Rim Depth Stack (preserving solid sidewall + front/back faces) */}
@@ -537,7 +573,7 @@ export function MacPreviewStage({
                         </span>
                         <span
                           aria-hidden="true"
-                          className="h-[clamp(22px,3vw,32px)] w-px bg-gradient-to-b from-transparent via-[#8C785B]/75 to-transparent"
+                          className="h-[clamp(22px,3vw,32px)] w-px bg-gradient-to-b from-transparent via-[color:var(--accent)]/75 to-transparent"
                         />
                         <span className="name-shimmer font-display text-[clamp(28px,4.2vw,42px)] font-semibold leading-none">
                           {cur.name.replace(/^V\s+/i, '')}
@@ -547,9 +583,9 @@ export function MacPreviewStage({
                         aria-hidden="true"
                         className="mt-2.5 flex items-center justify-center gap-2.5"
                       >
-                        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#8C785B]/55" />
-                        <span className="h-1.5 w-1.5 rotate-45 bg-[#8C785B]/80" />
-                        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#8C785B]/55" />
+                        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[color:var(--accent)]/55" />
+                        <span className="h-1.5 w-1.5 rotate-45 bg-[color:var(--accent)]/80" />
+                        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[color:var(--accent)]/55" />
                       </span>
                     </span>
                   ) : (
@@ -567,11 +603,11 @@ export function MacPreviewStage({
                 {product && (
                   <div className="mt-2 flex items-center justify-center gap-2 text-xs font-medium text-[color:var(--mut)] tabular-nums">
                     <span>{formatPlatforms(product.platforms)}</span>
-                    <span aria-hidden="true" className="text-[#8C785B]/75">
+                    <span aria-hidden="true" className="text-[color:var(--accent)]/75">
                       ·
                     </span>
                     <span>v{product.version}</span>
-                    <span aria-hidden="true" className="text-[#8C785B]/75">
+                    <span aria-hidden="true" className="text-[color:var(--accent)]/75">
                       ·
                     </span>
                     <span className="font-semibold text-[color:var(--tx)]">
@@ -609,7 +645,7 @@ export function MacPreviewStage({
                         stiffness: 380,
                         damping: 26,
                       }}
-                      className="block h-[5px] rounded-full bg-[#1A1815] transition-opacity group-hover:opacity-60 dark:bg-[#F5F3EE]"
+                      className="block h-[5px] rounded-full bg-[color:var(--ink)] transition-opacity group-hover:opacity-60"
                     />
                   </button>
                 );

@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Globe, Moon, Search, Sun } from 'lucide-react';
 import { MobileDrawer, MobileMenuTrigger } from './MobileDrawer';
-import { CommandPalette } from './CommandPalette';
 import { StoreLogo } from './StoreLogo';
+
+const CommandPalette = lazy(() =>
+  import('./CommandPalette').then((mod) => ({
+    default: mod.CommandPalette,
+  }))
+);
 import { useLanguageStore } from '../../store/languageStore';
 import { useThemeStore } from '../../store/themeStore';
 import { useAuth } from '../../context/AuthContext';
@@ -112,7 +117,7 @@ export function ClayNavigation() {
                 <motion.span
                   layoutId="softly-nav-active"
                   transition={prefersReduced ? { duration: 0 } : MOTION_TRANSITION.navIndicator}
-                  className="absolute inset-0 -z-10 rounded-lg bg-[#1A1815]/[0.08] dark:bg-white/[0.11]"
+                  className="absolute inset-0 -z-10 rounded-lg bg-[color:var(--ink)]/[0.08] dark:bg-white/[0.11]"
                 />
               )}
               {item.label}
@@ -172,12 +177,12 @@ export function ClayNavigation() {
           to={accountRoute}
           className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13.5px] transition ${
             isAccountActive
-              ? 'bg-[#1A1815]/[0.08] font-semibold text-[color:var(--tx)] dark:bg-white/[0.11]'
+              ? 'bg-[color:var(--ink)]/[0.08] font-semibold text-[color:var(--tx)] dark:bg-white/[0.11]'
               : 'text-[color:var(--mut)] hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]'
           }`}
         >
           {user && (
-            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--line)] bg-[#1A1815] text-[10px] font-bold text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]">
+            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--line)] bg-[color:var(--ink)] text-[10px] font-bold text-[color:var(--ivory)]">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
@@ -199,7 +204,14 @@ export function ClayNavigation() {
       </header>
 
       <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

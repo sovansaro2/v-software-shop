@@ -24,7 +24,7 @@ export const useToastStore = create<ToastState>((set) => ({
       set((state) => ({
         toasts: state.toasts.filter((t) => t.id !== id),
       }));
-    }, 2800);
+    }, 2400);
   },
   dismissToast: (id) => {
     set((state) => ({

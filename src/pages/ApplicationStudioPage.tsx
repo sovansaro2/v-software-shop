@@ -1081,7 +1081,7 @@ export default function ApplicationStudioPage() {
                               }
                               className={`min-h-[42px] rounded-xl border px-3 text-xs font-semibold transition active:scale-[0.99] cursor-pointer ${
                                 active
-                                  ? 'border-[#8C785B]/45 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/32 dark:bg-white/[0.11] dark:text-[#E9DFC8] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                  ? 'border-[color:var(--accent)]/45 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/32 dark:bg-white/[0.11] dark:text-[color:var(--accent)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                                   : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:border-black/15 hover:text-[color:var(--tx)] dark:hover:border-white/20'
                               }`}
                             >
@@ -1147,7 +1147,7 @@ export default function ApplicationStudioPage() {
                                 aria-pressed={active}
                                 className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition active:scale-[0.99] cursor-pointer ${
                                   active
-                                    ? 'border-[#8C785B]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                    ? 'border-[color:var(--accent)]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                                     : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:border-black/15 hover:text-[color:var(--tx)] dark:hover:border-white/20'
                                 }`}
                               >
@@ -1155,7 +1155,7 @@ export default function ApplicationStudioPage() {
                                   <span
                                     className={`flex h-8 w-8 items-center justify-center rounded-xl ${
                                       active
-                                        ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#E9DFC8] dark:text-[#11121A]'
+                                        ? 'bg-[color:var(--ink)] text-[color:var(--ivory)] dark:bg-[color:var(--accent)]'
                                         : 'bg-white/70 text-[color:var(--mut)] dark:bg-white/[0.07]'
                                     }`}
                                   >
@@ -1193,7 +1193,7 @@ export default function ApplicationStudioPage() {
                                 aria-pressed={active}
                                 className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition active:scale-[0.99] cursor-pointer ${
                                   active
-                                    ? 'border-[#8C785B]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                    ? 'border-[color:var(--accent)]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                                     : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:border-black/15 hover:text-[color:var(--tx)] dark:hover:border-white/20'
                                 }`}
                               >
@@ -1201,7 +1201,7 @@ export default function ApplicationStudioPage() {
                                   <span
                                     className={`flex h-8 w-8 items-center justify-center rounded-xl ${
                                       active
-                                        ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#E9DFC8] dark:text-[#11121A]'
+                                        ? 'bg-[color:var(--ink)] text-[color:var(--ivory)] dark:bg-[color:var(--accent)]'
                                         : 'bg-white/70 text-[color:var(--mut)] dark:bg-white/[0.07]'
                                     }`}
                                   >
@@ -1239,7 +1239,7 @@ export default function ApplicationStudioPage() {
                                 aria-pressed={active}
                                 className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition active:scale-[0.99] cursor-pointer ${
                                   active
-                                    ? 'border-[#8C785B]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                    ? 'border-[color:var(--accent)]/50 bg-white/90 text-[color:var(--tx)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/35 dark:bg-white/[0.11] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                                     : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:border-black/15 hover:text-[color:var(--tx)] dark:hover:border-white/20'
                                 }`}
                               >
@@ -1247,7 +1247,7 @@ export default function ApplicationStudioPage() {
                                   <span
                                     className={`flex h-8 w-8 items-center justify-center rounded-xl ${
                                       active
-                                        ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#E9DFC8] dark:text-[#11121A]'
+                                        ? 'bg-[color:var(--ink)] text-[color:var(--ivory)] dark:bg-[color:var(--accent)]'
                                         : 'bg-white/70 text-[color:var(--mut)] dark:bg-white/[0.07]'
                                     }`}
                                   >
@@ -1290,7 +1290,7 @@ export default function ApplicationStudioPage() {
                           onClick={() => setPriceText('0')}
                           className={`rounded-2xl border p-3.5 text-left transition active:scale-[0.99] cursor-pointer ${
                             parsedPrice === 0
-                              ? 'border-[#8C785B]/50 bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                              ? 'border-[color:var(--accent)]/50 bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/35 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                               : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] hover:bg-white/55 dark:hover:bg-white/[0.06]'
                           }`}
                         >
@@ -1314,7 +1314,7 @@ export default function ApplicationStudioPage() {
                           }}
                           className={`rounded-2xl border p-3.5 text-left transition active:scale-[0.99] cursor-pointer ${
                             parsedPrice > 0
-                              ? 'border-[#8C785B]/50 bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                              ? 'border-[color:var(--accent)]/50 bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/35 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                               : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] hover:bg-white/55 dark:hover:bg-white/[0.06]'
                           }`}
                         >
@@ -1939,7 +1939,7 @@ export default function ApplicationStudioPage() {
                               }
                               className={`rounded-2xl border p-3.5 text-left transition active:scale-[0.99] cursor-pointer ${
                                 active
-                                  ? 'border-[#8C785B]/50 bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/35 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                  ? 'border-[color:var(--accent)]/50 bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/35 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                                   : 'border-[color:var(--line)] bg-[color:var(--surface-soft)] hover:bg-white/55 dark:hover:bg-white/[0.06]'
                               }`}
                             >

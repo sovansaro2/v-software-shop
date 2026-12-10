@@ -74,7 +74,7 @@ export default function AboutPage() {
       >
         <motion.div
           style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-          className="h-full w-full bg-gradient-to-r from-[#8C785B]/75 via-[#1A1815] to-[#8C785B]/75 dark:from-[#D6BA8E]/75 dark:via-white dark:to-[#D6BA8E]/75"
+          className="h-full w-full bg-gradient-to-r from-[color:var(--accent)]/75 via-[color:var(--ink)] to-[color:var(--accent)]/75 dark:from-[color:var(--accent-2)]/75 dark:via-white dark:to-[color:var(--accent-2)]/75"
         />
       </div>
 
@@ -100,17 +100,17 @@ export default function AboutPage() {
         {/* Delicate floating orbital compass rings in deep parallax */}
         <motion.div
           style={prefersReduced ? undefined : { y: orbTopY, rotate: ringRotate }}
-          className="absolute right-[7%] top-[14%] h-[360px] w-[360px] rounded-full border border-[#1A1815]/[0.08] dark:border-white/[0.1]"
+          className="absolute right-[7%] top-[14%] h-[360px] w-[360px] rounded-full border border-[color:var(--ink)]/[0.08] dark:border-white/[0.1]"
         >
-          <span className="absolute inset-4 rounded-full border border-dashed border-[#8C785B]/20 dark:border-[#D6BA8E]/25" />
-          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#1A1815]/75 shadow-[0_0_0_3px_rgba(246,241,230,0.9)] dark:bg-white/80 dark:shadow-[0_0_0_3px_rgba(7,8,16,0.9)]" />
+          <span className="absolute inset-4 rounded-full border border-dashed border-[color:var(--accent)]/20 dark:border-[color:var(--accent-2)]/25" />
+          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[color:var(--ink)]/75 shadow-[0_0_0_3px_rgba(246,241,230,0.9)] dark:bg-white/80 dark:shadow-[0_0_0_3px_rgba(7,8,16,0.9)]" />
         </motion.div>
 
         <motion.div
           style={prefersReduced ? undefined : { y: orbBottomY }}
-          className="absolute bottom-[10%] left-[6%] h-[270px] w-[270px] rounded-full border border-[#1A1815]/[0.07] dark:border-white/[0.09]"
+          className="absolute bottom-[10%] left-[6%] h-[270px] w-[270px] rounded-full border border-[color:var(--ink)]/[0.07] dark:border-white/[0.09]"
         >
-          <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#8C785B]/85 shadow-[0_0_0_3px_rgba(246,241,230,0.9)] dark:bg-[#D6BA8E] dark:shadow-[0_0_0_3px_rgba(7,8,16,0.9)]" />
+          <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[color:var(--accent)]/85 shadow-[0_0_0_3px_rgba(246,241,230,0.9)] dark:bg-[color:var(--accent-2)] dark:shadow-[0_0_0_3px_rgba(7,8,16,0.9)]" />
         </motion.div>
       </div>
 
@@ -129,7 +129,7 @@ export default function AboutPage() {
           >
             <ArchitecturalMark />
             <span>{t.about.kickerBrand}</span>
-            <span aria-hidden="true" className="text-[#1A1815]/28 dark:text-white/30">
+            <span aria-hidden="true" className="text-[color:var(--ink)]/28 dark:text-white/30">
               ·
             </span>
             <span>{t.about.kickerPage}</span>
@@ -168,7 +168,7 @@ export default function AboutPage() {
             transition={{ duration: 0.85, delay: 0.42 }}
             className="mt-14 flex items-center gap-4 text-xs text-[color:var(--mut)]"
           >
-            <span className="relative h-9 w-px overflow-hidden bg-[#1A1815]/18 dark:bg-white/20">
+            <span className="relative h-9 w-px overflow-hidden bg-[color:var(--ink)]/18 dark:bg-white/20">
               {!prefersReduced && (
                 <motion.span
                   animate={{ y: ['-100%', '240%'] }}
@@ -177,7 +177,7 @@ export default function AboutPage() {
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
-                  className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent via-[#1A1815] to-transparent dark:via-white"
+                  className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent via-[color:var(--ink)] to-transparent dark:via-white"
                 />
               )}
             </span>
@@ -186,7 +186,7 @@ export default function AboutPage() {
         </motion.header>
 
         {/* Seamless Editorial Chapters — Title + 3 Concise Points */}
-        <div className="divide-y divide-[#1A1815]/[0.09] dark:divide-white/[0.1]">
+        <div className="divide-y divide-[color:var(--ink)]/[0.09] dark:divide-white/[0.1]">
           {t.about.chapters.map((chapter) => (
             <motion.section
               key={chapter.number}
@@ -206,7 +206,7 @@ export default function AboutPage() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="h-px w-8 bg-[#1A1815]/20 dark:bg-white/20 md:w-10"
+                  className="h-px w-8 bg-[color:var(--ink)]/20 dark:bg-white/20 md:w-10"
                 />
                 <span className="text-xs text-[color:var(--mut)]">{chapter.kicker}</span>
               </div>
@@ -242,9 +242,9 @@ export default function AboutPage() {
           className="mt-6 border-t border-[color:var(--line)] pt-16 text-center sm:pt-20"
         >
           <div className="mx-auto flex items-center justify-center gap-3 text-[color:var(--bronze)]">
-            <span aria-hidden="true" className="h-px w-12 bg-[#1A1815]/18 dark:bg-white/20" />
+            <span aria-hidden="true" className="h-px w-12 bg-[color:var(--ink)]/18 dark:bg-white/20" />
             <ArchitecturalMark />
-            <span aria-hidden="true" className="h-px w-12 bg-[#1A1815]/18 dark:bg-white/20" />
+            <span aria-hidden="true" className="h-px w-12 bg-[color:var(--ink)]/18 dark:bg-white/20" />
           </div>
 
           <blockquote className="mx-auto mt-8 max-w-2xl text-balance text-lg font-medium leading-[2] text-[color:var(--tx)] sm:text-xl">

@@ -112,7 +112,7 @@ export function StudioLivePreview({
                 onClick={() => setPreviewMode(mode)}
                 className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
                   active
-                    ? 'bg-white text-[color:var(--tx)] shadow-xs dark:bg-white/[0.15] dark:text-[#F5F3EE]'
+                    ? 'bg-white text-[color:var(--tx)] shadow-xs dark:bg-white/[0.15] dark:text-[color:var(--ink)]'
                     : 'text-[color:var(--mut)] hover:text-[color:var(--tx)]'
                 }`}
               >

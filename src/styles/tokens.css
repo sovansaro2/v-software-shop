@@ -10,6 +10,16 @@
   --bg: #fcfdfe;
   --bg-highlight: #ffffff;
   --bg-shade: #f4f6fa;
+  --bg-ambient:
+    radial-gradient(62% 48% at 14% 16%, rgba(218, 194, 154, 0.1) 0%, transparent 66%),
+    radial-gradient(54% 46% at 86% 20%, rgba(148, 163, 184, 0.11) 0%, transparent 68%),
+    radial-gradient(58% 50% at 52% 88%, rgba(203, 213, 225, 0.1) 0%, transparent 70%),
+    radial-gradient(
+      ellipse 120% 90% at 50% 10%,
+      var(--bg-highlight) 0%,
+      var(--bg) 52%,
+      var(--bg-shade) 100%
+    );
 
   /* Grounded Glass & Structural Surfaces */
   --surface: #ffffff;
@@ -29,18 +39,24 @@
   /* Borders & Specular Inner Highlights */
   --line: rgba(15, 23, 42, 0.08);
   --line-strong: rgba(15, 23, 42, 0.16);
-  --line-accent: rgba(100, 116, 139, 0.34);
+  --line-accent: rgba(140, 120, 91, 0.34);
   --inner-highlight: rgba(255, 255, 255, 0.92);
   --inner-highlight-strong: #ffffff;
+
+  /* Brand & Contrast Tokens */
+  --ink: #1a1815;
+  --ivory: #faf7f0;
+  --accent: #8c785b;
+  --accent-2: #b69f7d;
 
   /* Typography & High-Contrast Palette (WCAG AA+) */
   --tx: #0f172a;
   --tx-secondary: #334155;
   --mut: #64748b;
-  --bronze: #475569;
-  --accent-soft: rgba(71, 85, 105, 0.1);
+  --bronze: #7a6748;
+  --accent-soft: rgba(122, 103, 72, 0.12);
   --focus-ring: rgba(15, 23, 42, 0.72);
-  --focus-glow: rgba(100, 116, 139, 0.18);
+  --focus-glow: rgba(140, 120, 91, 0.18);
 
   /* Typography Families & Scale */
   --font-sans: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
@@ -138,6 +154,12 @@
   --line-accent: rgba(214, 186, 142, 0.34);
   --inner-highlight: rgba(255, 255, 255, 0.11);
   --inner-highlight-strong: rgba(255, 255, 255, 0.15);
+
+  /* Brand & Contrast Tokens */
+  --ink: #f5f3ee;
+  --ivory: #11121a;
+  --accent: #e9dfc8;
+  --accent-2: #dabf94;
 
   /* High-Legibility Starlight Text & Champagne Accent */
   --tx: #f6f4ef;

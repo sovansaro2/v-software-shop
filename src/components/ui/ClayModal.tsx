@@ -40,6 +40,8 @@ export function ClayModal({
 }: ClayModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId = useId();
   const prefersReduced = useReducedMotion();
 
@@ -67,7 +69,7 @@ export function ClayModal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -113,7 +115,7 @@ export function ClayModal({
         previous.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -130,7 +132,7 @@ export function ClayModal({
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReduced ? 0.01 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#1A1815]/36 dark:bg-black/68"
+            className="fixed inset-0 bg-[color:var(--ink)]/36 dark:bg-black/68"
           />
 
           <motion.div

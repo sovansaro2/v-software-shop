@@ -48,9 +48,9 @@ export const DESKTOP_PRODUCTS: Product[] = [
     tagline: 'កែរូបភាពឆាប់រហ័ស',
     taglineEn: 'Fast Pro Photo Studio',
     description:
-      'កម្មវិធីកែរូបភាពកម្រិតអាជីព រួមបញ្ចូលមុខងារ AI កែពន្លឺ ឯកសារ RAW និងការរៀបចំ Layers បានយ៉ាងរហ័ស។',
+      'កម្មវិធីកែរូបភាពកម្រិតអាជីព រួមបញ្ចូលមុខងារកែពន្លឺស្វ័យប្រវត្តិ ឯកសារ RAW និងការរៀបចំ Layers បានយ៉ាងរហ័ស។',
     descriptionEn:
-      'Professional desktop photo editor featuring instant AI lighting adjustments, native RAW decoding, and non-destructive layers.',
+      'Professional desktop photo editor featuring instant smart lighting adjustments, native RAW decoding, and non-destructive layers.',
     category: 'software',
     deviceType: 'desktop',
     price: 29,
@@ -59,7 +59,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     platforms: ['macOS', 'Windows'],
     icon: 'photopro',
     colors: ['#3C273A', '#17121C'],
-    features: ['AI', 'RAW', 'Layers'],
+    features: ['Smart', 'RAW', 'Layers'],
     screenshots: ['kh-office-export', 'kh-office-main'],
     requirements: [
       'macOS 13 Ventura+ or Windows 10/11 (64-bit)',
@@ -256,7 +256,7 @@ export const DESKTOP_PRODUCTS: Product[] = [
     platforms: ['macOS', 'Windows', 'Linux'],
     icon: 'codelab',
     colors: ['#233446', '#101822'],
-    features: ['AI', 'Git', 'Debug'],
+    features: ['Auto', 'Git', 'Debug'],
     screenshots: ['rv-view-reader', 'rv-view-tabs'],
     requirements: [
       'Windows 10 / 11, macOS 12+, or Linux (64-bit)',

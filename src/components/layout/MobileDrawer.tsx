@@ -108,7 +108,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReduced ? 0.01 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#1A1815]/36 dark:bg-black/68"
+            className="fixed inset-0 bg-[color:var(--ink)]/36 dark:bg-black/68"
           />
 
           <motion.aside

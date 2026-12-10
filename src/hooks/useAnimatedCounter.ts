@@ -1,35 +1,38 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
+import {
+  animate,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
+import { useReducedMotion } from './useReducedMotion';
+
+const CUBIC_OUT: [number, number, number, number] = [0.215, 0.61, 0.355, 1];
 
 /**
  * Smoothly animates a numeric value with a cubic ease-out curve (550ms)
- * when switching between active applications in the right workspace panel.
+ * via MotionValue without causing React component re-renders per frame.
  */
-export function useAnimatedCounter(targetValue: number): number {
-  const [displayValue, setDisplayValue] = useState(targetValue);
-  const previousRef = useRef(targetValue);
+export function useAnimatedCounter(targetValue: number): MotionValue<number> {
+  const prefersReduced = useReducedMotion();
+  const motionValue = useMotionValue(targetValue);
+  const rounded = useTransform(motionValue, (value) => Math.round(value));
 
   useEffect(() => {
-    const startVal = previousRef.current;
-    const startTime = performance.now();
-    let frameId = 0;
+    if (prefersReduced) {
+      motionValue.set(targetValue);
+      return;
+    }
 
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - startTime) / 550);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayValue(Math.round(startVal + (targetValue - startVal) * eased));
-      if (progress < 1) {
-        frameId = requestAnimationFrame(step);
-      } else {
-        previousRef.current = targetValue;
-      }
-    };
+    const controls = animate(motionValue, targetValue, {
+      duration: 0.55,
+      ease: CUBIC_OUT,
+    });
 
-    frameId = requestAnimationFrame(step);
     return () => {
-      cancelAnimationFrame(frameId);
-      previousRef.current = targetValue;
+      controls.stop();
     };
-  }, [targetValue]);
+  }, [targetValue, prefersReduced, motionValue]);
 
-  return displayValue;
+  return rounded;
 }

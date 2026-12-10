@@ -944,7 +944,7 @@ export default function AccountPage() {
                                 </span>
 
                                 {active && (
-                                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[color:var(--bronze)] text-[#11121A]">
+                                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[color:var(--bronze)] text-[color:var(--ivory)]">
                                     <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
                                   </span>
                                 )}
@@ -1013,7 +1013,7 @@ export default function AccountPage() {
                               </div>
 
                               {active && (
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--bronze)] text-[#11121A]">
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--bronze)] text-[color:var(--ivory)]">
                                   <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
                                 </span>
                               )}
@@ -1117,7 +1117,7 @@ export default function AccountPage() {
                                   )}
                                 </div>
                                 {active && (
-                                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[color:var(--bronze)] text-[#11121A]">
+                                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[color:var(--bronze)] text-[color:var(--ivory)]">
                                     <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
                                   </span>
                                 )}

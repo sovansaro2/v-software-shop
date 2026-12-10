@@ -357,7 +357,7 @@ export default function LoginPage() {
                   className="h-11 w-11 rounded-xl border border-[color:var(--line)] object-cover"
                 />
               ) : (
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1A1815] text-sm font-bold text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[color:var(--ink)] text-sm font-bold text-[color:var(--ivory)]">
                   {getInitials(user.displayName, user.email)}
                 </div>
               )}
@@ -496,7 +496,7 @@ export default function LoginPage() {
                           onClick={() => setRegPlatform(platform)}
                           className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                             active
-                              ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]'
+                              ? 'bg-[color:var(--ink)] text-[color:var(--ivory)]'
                               : 'border border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:text-[color:var(--tx)]'
                           }`}
                         >
@@ -521,7 +521,7 @@ export default function LoginPage() {
                           onClick={() => setRegLanguage(code)}
                           className={`min-h-[36px] whitespace-nowrap rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                             active
-                              ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]'
+                              ? 'bg-[color:var(--ink)] text-[color:var(--ivory)]'
                               : 'border border-[color:var(--line)] bg-[color:var(--surface-soft)] text-[color:var(--mut)] hover:text-[color:var(--tx)]'
                           }`}
                         >

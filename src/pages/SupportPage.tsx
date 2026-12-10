@@ -181,11 +181,18 @@ export default function SupportPage() {
                     aria-hidden="true"
                   />
                 </button>
-                {isOpen && (
-                  <div className="border-t border-[color:var(--line)] px-5 py-4 text-sm leading-relaxed text-[color:var(--mut)]">
-                    {item.a}
+                <div
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                    isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="border-t border-[color:var(--line)] px-5 py-4 text-sm leading-relaxed text-[color:var(--mut)]">
+                      {item.a}
+                    </div>
                   </div>
-                )}
+                </div>
               </ClayCard>
             );
           })}
@@ -209,16 +216,12 @@ export default function SupportPage() {
             </div>
 
             {!user ? (
-              <div className="mt-5 glass-well p-5 space-y-3">
+              <div className="mt-5 glass-well flex flex-col items-center gap-3 p-6 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--line)] bg-[color:var(--surface)] text-[color:var(--bronze)]">
+                  <LogIn className="h-5 w-5" aria-hidden="true" />
+                </span>
                 <p className="text-sm font-semibold text-[color:var(--tx)]">
-                  {isKm
-                    ? 'សូមចូលគណនីដើម្បីផ្ញើសំណើជំនួយ'
-                    : 'Sign in to submit a support ticket'}
-                </p>
-                <p className="text-xs leading-relaxed text-[color:var(--mut)]">
-                  {isKm
-                    ? 'សំណើរបស់អ្នកនឹងត្រូវបានរក្សាទុកក្នុងគណនីដោយសុវត្ថិភាព។'
-                    : 'Tickets are tied securely to your account so you can track replies.'}
+                  {isKm ? 'ចូលគណនីដើម្បីផ្ញើសំណើ' : 'Sign in to contact support'}
                 </p>
                 <Link
                   to="/login"
@@ -267,14 +270,14 @@ export default function SupportPage() {
                       <option
                         key={p.id}
                         value={p.id}
-                        className="bg-[#FAF6EE] text-[#1E222D] dark:bg-[#121526] dark:text-[#F5F3EE]"
+                        className="bg-[color:var(--ivory)] text-[color:var(--ink)]"
                       >
                         {p.name}
                       </option>
                     ))}
                     <option
                       value="general"
-                      className="bg-[#FAF6EE] text-[#1E222D] dark:bg-[#121526] dark:text-[#F5F3EE]"
+                      className="bg-[color:var(--ivory)] text-[color:var(--ink)]"
                     >
                       {t.support.generalOption}
                     </option>

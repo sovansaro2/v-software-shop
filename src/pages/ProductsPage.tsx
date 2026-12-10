@@ -15,6 +15,7 @@ import type {
 import { ProductAppIcon } from '../components/products/ProductAppIcon';
 import { PlatformVectorIcon } from '../components/studio/StudioGlass';
 import { ClayButton } from '../components/ui/ClayButton';
+import { TiltCard } from '../components/ui/TiltCard';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useCatalog } from '../context/CatalogContext';
 import { useLanguageStore } from '../store/languageStore';
@@ -315,7 +316,7 @@ export default function ProductsPage({ lockedCategory }: ProductsPageProps = {})
                   onClick={() => handleDeviceChange(item.id)}
                   className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-[10px] px-3 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#F5F3EE] dark:text-[#0B0C14]'
+                      ? 'bg-[color:var(--ink)] text-[color:var(--ivory)]'
                       : 'text-[color:var(--mut)] hover:text-[color:var(--tx)]'
                   }`}
                 >
@@ -463,12 +464,13 @@ export default function ProductsPage({ lockedCategory }: ProductsPageProps = {})
                 }}
                 className={spec.spanClass}
               >
-                <Link
-                  to={getAppDestination(product)}
-                  className={`studio-glass group relative flex h-full flex-col justify-between overflow-hidden rounded-[24px] transition-all duration-150 hover:-translate-y-0.5 hover:border-[color:var(--line-strong)] focus-visible:outline-none ${
-                    isHero ? 'min-h-[250px] p-6 sm:p-7' : isWide ? 'min-h-[220px] p-5 sm:p-6' : 'min-h-[210px] p-5'
-                  }`}
-                >
+                <TiltCard className="studio-glass h-full overflow-hidden rounded-[24px] transition-colors duration-150 hover:border-[color:var(--line-strong)]">
+                  <Link
+                    to={getAppDestination(product)}
+                    className={`group relative flex h-full flex-col justify-between focus-visible:outline-none ${
+                      isHero ? 'min-h-[250px] p-6 sm:p-7' : isWide ? 'min-h-[220px] p-5 sm:p-6' : 'min-h-[210px] p-5'
+                    }`}
+                  >
                   {/* Whisper-subtle corner specular tint — strictly grounded */}
                   <div
                     aria-hidden="true"
@@ -577,7 +579,8 @@ export default function ProductsPage({ lockedCategory }: ProductsPageProps = {})
                       </span>
                     </div>
                   </div>
-                </Link>
+                  </Link>
+                </TiltCard>
               </motion.div>
             );
           })}

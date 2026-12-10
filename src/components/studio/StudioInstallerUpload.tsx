@@ -141,7 +141,7 @@ export function StudioInstallerUpload({
 
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#8C785B] to-[#1A1815] transition-all duration-150 dark:from-[#9275BE] dark:to-[#E9DFC8]"
+                className="h-full rounded-full bg-gradient-to-r from-[color:var(--accent)] to-[color:var(--ink)] transition-all duration-150 dark:from-[#9275BE] dark:to-[color:var(--accent)]"
                 style={{ width: `${uploadState.progress}%` }}
               />
             </div>
@@ -149,7 +149,7 @@ export function StudioInstallerUpload({
         ) : hasUploaded ? (
           <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8C785B]/30 bg-white/85 text-[color:var(--tx)] shadow-xs dark:border-[#E9DFC8]/25 dark:bg-white/[0.1] dark:text-[#E9DFC8]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[color:var(--accent)]/30 bg-white/85 text-[color:var(--tx)] shadow-xs dark:border-[color:var(--accent)]/25 dark:bg-white/[0.1] dark:text-[color:var(--accent)]">
                 <FileArchive className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
@@ -201,7 +201,7 @@ export function StudioInstallerUpload({
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-3 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8C785B]/25 bg-white/85 text-[color:var(--tx)] shadow-xs dark:border-[#E9DFC8]/20 dark:bg-white/[0.08] dark:text-[#E9DFC8]">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[color:var(--accent)]/25 bg-white/85 text-[color:var(--tx)] shadow-xs dark:border-[color:var(--accent)]/20 dark:bg-white/[0.08] dark:text-[color:var(--accent)]">
               <Upload className="h-5 w-5" aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[color:var(--tx)]">

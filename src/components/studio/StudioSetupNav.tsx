@@ -63,7 +63,7 @@ export function StudioSetupNav({
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-[#8C785B] to-[#1A1815] dark:from-[#9275BE] dark:to-[#E9DFC8]"
+              className="h-full rounded-full bg-gradient-to-r from-[color:var(--accent)] to-[color:var(--ink)] dark:from-[#9275BE] dark:to-[color:var(--accent)]"
               initial={false}
               animate={{ width: `${readiness.completionPercent}%` }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -95,11 +95,11 @@ export function StudioSetupNav({
                   <motion.span
                     layoutId="studio-nav-active-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 38 }}
-                    className="absolute inset-0 -z-10 overflow-hidden rounded-xl border border-[#8C785B]/45 bg-white/88 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[#E9DFC8]/28 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                    className="absolute inset-0 -z-10 overflow-hidden rounded-xl border border-[color:var(--accent)]/45 bg-white/88 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-[color:var(--accent)]/28 dark:bg-white/[0.1] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-1.5 left-0 top-1.5 w-[3px] rounded-r-full bg-[color:var(--bronze)] dark:bg-[#E9DFC8]"
+                      className="absolute bottom-1.5 left-0 top-1.5 w-[3px] rounded-r-full bg-[color:var(--bronze)] dark:bg-[color:var(--accent)]"
                     />
                   </motion.span>
                 )}
@@ -107,7 +107,7 @@ export function StudioSetupNav({
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                     active
-                      ? 'bg-[#1A1815] text-[#FAF7F0] dark:bg-[#E9DFC8] dark:text-[#11121A]'
+                      ? 'bg-[color:var(--ink)] text-[color:var(--ivory)] dark:bg-[color:var(--accent)]'
                       : 'bg-[color:var(--surface-soft)] text-[color:var(--mut)] group-hover:text-[color:var(--tx)]'
                   }`}
                 >
@@ -174,7 +174,7 @@ export function StudioCompactStepStrip({
                 aria-current={active ? 'step' : undefined}
                 className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-semibold transition cursor-pointer ${
                   active
-                    ? 'border border-[#8C785B]/45 bg-white/95 text-[color:var(--tx)] shadow-xs dark:border-[#E9DFC8]/35 dark:bg-white/[0.14] dark:text-[#E9DFC8]'
+                    ? 'border border-[color:var(--accent)]/45 bg-white/95 text-[color:var(--tx)] shadow-xs dark:border-[color:var(--accent)]/35 dark:bg-white/[0.14] dark:text-[color:var(--accent)]'
                     : 'text-[color:var(--mut)] hover:bg-[color:var(--surface-soft)] hover:text-[color:var(--tx)]'
                 }`}
               >

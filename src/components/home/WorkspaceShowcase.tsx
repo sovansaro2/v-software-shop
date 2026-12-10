@@ -1,13 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Product, ProductPlatform } from '../../types/product';
 import type { StageIdleTheme } from '../../data/products';
 import { MacPreviewStage } from './MacPreviewStage';
-import { MacInspectorPanel } from './MacInspectorPanel';
 import { MacDock } from './MacDock';
 import { StarfieldBackground } from '../layout/StarfieldBackground';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
+
+const MacInspectorPanel = lazy(() =>
+  import('./MacInspectorPanel').then((mod) => ({
+    default: mod.MacInspectorPanel,
+  }))
+);
 
 type PlatformFilterOption = 'all' | ProductPlatform;
 
@@ -213,7 +226,7 @@ export function WorkspaceShowcase({
                 onClick={() => handlePlatformChange(os)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   isActive
-                    ? 'bg-[#1A1815] text-[#FAF7F0] shadow-sm dark:bg-[#F5F3EE] dark:text-[#0B0C14]'
+                    ? 'bg-[color:var(--ink)] text-[color:var(--ivory)] shadow-sm'
                     : 'text-[color:var(--mut)] hover:text-[color:var(--tx)]'
                 }`}
               >
@@ -258,13 +271,15 @@ export function WorkspaceShowcase({
 
       {/* Right Workspace Active Panel (expands to Fullscreen when the green traffic light is clicked) */}
       {panelProduct && (
-        <MacInspectorPanel
-          product={panelProduct}
-          open={activeIndex !== null}
-          expanded={panelExpanded}
-          onToggleExpand={() => setPanelExpanded((prev) => !prev)}
-          onClose={handleClosePanel}
-        />
+        <Suspense fallback={null}>
+          <MacInspectorPanel
+            product={panelProduct}
+            open={activeIndex !== null}
+            expanded={panelExpanded}
+            onToggleExpand={() => setPanelExpanded((prev) => !prev)}
+            onClose={handleClosePanel}
+          />
+        </Suspense>
       )}
 
       {/* Bottom Physics-Driven 3D Perspective Glass Shelf Dock */}

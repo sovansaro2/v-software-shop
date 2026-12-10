@@ -157,7 +157,7 @@ export function StudioMediaGallery({
         }`}
       >
         <div className="flex items-center gap-3 text-left">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color:var(--line)] bg-white/85 text-[color:var(--tx)] dark:bg-white/[0.08] dark:text-[#E9DFC8]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color:var(--line)] bg-white/85 text-[color:var(--tx)] dark:bg-white/[0.08] dark:text-[color:var(--accent)]">
             {activeUploadCount > 0 ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -242,7 +242,7 @@ export function StudioMediaGallery({
               {task.status === 'uploading' && (
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
                   <div
-                    className="h-full rounded-full bg-[#1A1815] transition-all duration-150 dark:bg-[#E9DFC8]"
+                    className="h-full rounded-full bg-[color:var(--ink)] transition-all duration-150 dark:bg-[color:var(--accent)]"
                     style={{ width: `${task.progress}%` }}
                   />
                 </div>

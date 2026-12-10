@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Check, Copy, Cpu, Download, Hash, Loader2 } from 'lucide-react';
 import type {
   Product,
@@ -15,6 +23,7 @@ import { ProductAppGlyph } from '../products/ProductAppIcon';
 import { AppScreenshotPreview } from '../products/AppScreenshotPreview';
 import { PlatformVectorIcon } from '../studio/StudioGlass';
 import { useAnimatedCounter } from '../../hooks/useAnimatedCounter';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { formatPlatforms } from '../../utils/format';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
@@ -22,7 +31,12 @@ import { useToastStore } from '../../store/toastStore';
 import { useAuth } from '../../context/AuthContext';
 import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 import { downloadProtectedSoftware } from '../../services/softwareService';
-import { CheckoutModal } from '../payments/CheckoutModal';
+
+const CheckoutModal = lazy(() =>
+  import('../payments/CheckoutModal').then((mod) => ({
+    default: mod.CheckoutModal,
+  }))
+);
 
 interface MacInspectorPanelProps {
   product: Product;
@@ -86,6 +100,7 @@ export function MacInspectorPanel({
   const t = getTranslations(lang);
   const showToast = useToastStore((state) => state.showToast);
   const { user, isAdmin } = useAuth();
+  const prefersReduced = useReducedMotion();
   const animatedPrice = useAnimatedCounter(product.price ?? 0);
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -210,8 +225,29 @@ export function MacInspectorPanel({
     ? `${t.panel.downloadFor} ${primaryOS}`
     : `${t.panel.buyFor} ${primaryOS} · $${product.price}`;
 
+  const panelEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
   return (
-    <aside
+    <motion.aside
+      layout={!prefersReduced && open}
+      initial={false}
+      animate={
+        open
+          ? { opacity: 1, x: 0, scale: 1 }
+          : prefersReduced
+            ? { opacity: 0, x: 0, scale: 1 }
+            : { opacity: 0, x: 48, scale: 0.96 }
+      }
+      transition={
+        prefersReduced
+          ? { duration: 0.01 }
+          : {
+              duration: 0.38,
+              ease: panelEase,
+              layout: { duration: 0.42, ease: panelEase },
+            }
+      }
+      style={{ borderRadius: 24 }}
       aria-label={`${product.name} details panel`}
       aria-hidden={!open}
       className={`softly-panel studio-glass-elevated flex flex-col gap-4 rounded-3xl p-5 sm:p-6 ${
@@ -353,7 +389,7 @@ export function MacInspectorPanel({
             {product.features.map((feat, idx) => (
               <span key={feat} className="inline-flex items-center gap-2">
                 {idx > 0 && (
-                  <span aria-hidden="true" className="text-[#8C785B]/75">
+                  <span aria-hidden="true" className="text-[color:var(--accent)]/75">
                     ·
                   </span>
                 )}
@@ -376,26 +412,30 @@ export function MacInspectorPanel({
             style={delayStyle(3)}
           >
             <div className="grid grid-cols-3 divide-x divide-[color:var(--line)] py-2.5">
-              {(
-                [
-                  [t.panel.version, `v${product.version}`],
-                  [t.panel.size, product.fileSize ?? '180 MB'],
-                  [
-                    t.panel.price,
-                    product.isFree ? t.panel.free : `$${animatedPrice}`,
-                  ],
-                ] as [string, string][]
-              ).map(([label, val]) => (
-                <div
-                  key={label}
-                  className="px-2 text-center text-[10px] text-[color:var(--mut)]"
-                >
-                  {label}
-                  <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
-                    {val}
-                  </b>
-                </div>
-              ))}
+              <div className="px-2 text-center text-[10px] text-[color:var(--mut)]">
+                {t.panel.version}
+                <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
+                  v{product.version}
+                </b>
+              </div>
+              <div className="px-2 text-center text-[10px] text-[color:var(--mut)]">
+                {t.panel.size}
+                <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
+                  {product.fileSize ?? '180 MB'}
+                </b>
+              </div>
+              <div className="px-2 text-center text-[10px] text-[color:var(--mut)]">
+                {t.panel.price}
+                <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
+                  {product.isFree ? (
+                    t.panel.free
+                  ) : (
+                    <>
+                      $<motion.span>{animatedPrice}</motion.span>
+                    </>
+                  )}
+                </b>
+              </div>
             </div>
 
             <div className="flex items-center justify-between gap-2 border-t border-[color:var(--line)] px-3 py-2 font-mono text-[11px]">
@@ -530,7 +570,7 @@ export function MacInspectorPanel({
                   {product.features.map((feat, idx) => (
                     <span key={feat} className="inline-flex items-center gap-2">
                       {idx > 0 && (
-                        <span aria-hidden="true" className="text-[#8C785B]/75">
+                        <span aria-hidden="true" className="text-[color:var(--accent)]/75">
                           ·
                         </span>
                       )}
@@ -756,12 +796,16 @@ export function MacInspectorPanel({
         </div>
       )}
 
-      <CheckoutModal
-        open={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        product={product}
-        onVerifiedDownload={() => void triggerProtectedDownload(primaryOS)}
-      />
-    </aside>
+      {checkoutOpen && (
+        <Suspense fallback={null}>
+          <CheckoutModal
+            open={checkoutOpen}
+            onClose={() => setCheckoutOpen(false)}
+            product={product}
+            onVerifiedDownload={() => void triggerProtectedDownload(primaryOS)}
+          />
+        </Suspense>
+      )}
+    </motion.aside>
   );
 }

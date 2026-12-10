@@ -165,12 +165,13 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let maxDpr = 2;
+    let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -388,17 +389,57 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
     const halos = getHaloSprites();
     let rafId = 0;
     let isLoopRunning = false;
+    let inView = true;
     let frame = 0;
     let nextMeteorFrame = 55;
 
+    // Silent one-way FPS governor: 2s average frame-time window; < 45fps twice consecutively -> cap DPR <= 1.25 & trim ~35% stars
+    let governorDegraded = false;
+    let lowFpsStreak = 0;
+    let fpsSampleTime = 0;
+    let fpsSampleFrames = 0;
+    let lastSampleNow = performance.now();
+
     spawnShootingStar(false);
 
-    const tick = () => {
-      if (document.hidden || pausedRef.current) {
+    const tick = (now: number) => {
+      if (document.hidden || pausedRef.current || !inView) {
         rafId = 0;
         isLoopRunning = false;
         return;
       }
+
+      if (!governorDegraded) {
+        const frameDelta = now - lastSampleNow;
+        lastSampleNow = now;
+        if (frameDelta > 0 && frameDelta < 250) {
+          fpsSampleTime += frameDelta;
+          fpsSampleFrames++;
+          if (fpsSampleTime >= 2000) {
+            const avgFps = (fpsSampleFrames * 1000) / fpsSampleTime;
+            if (avgFps < 45) {
+              lowFpsStreak++;
+              if (lowFpsStreak >= 2) {
+                governorDegraded = true;
+                maxDpr = Math.min(maxDpr, 1.25);
+                let writeIdx = 0;
+                for (let i = 0; i < stars.length; i++) {
+                  if ((i * 7) % 20 >= 7) {
+                    stars[writeIdx++] = stars[i];
+                  }
+                }
+                stars.length = Math.max(1, writeIdx);
+                resize();
+              }
+            } else {
+              lowFpsStreak = 0;
+            }
+            fpsSampleTime = 0;
+            fpsSampleFrames = 0;
+          }
+        }
+      }
+
       frame++;
       const dark = isDarkRef.current;
       ctx.clearRect(0, 0, width, height);
@@ -692,7 +733,7 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
         }
       }
 
-      if (!document.hidden && !pausedRef.current) {
+      if (!document.hidden && !pausedRef.current && inView) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = 0;
@@ -709,18 +750,35 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
     };
 
     const startLoop = () => {
-      if (isLoopRunning || document.hidden || pausedRef.current) return;
+      if (isLoopRunning || document.hidden || pausedRef.current || !inView) return;
       isLoopRunning = true;
+      lastSampleNow = performance.now();
+      fpsSampleTime = 0;
+      fpsSampleFrames = 0;
       rafId = requestAnimationFrame(tick);
     };
 
     const syncLoopState = () => {
-      if (document.hidden || pausedRef.current) {
+      if (document.hidden || pausedRef.current || !inView) {
         stopLoop();
       } else {
         startLoop();
       }
     };
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          inView = entry.isIntersecting;
+          syncLoopState();
+        },
+        { threshold: 0 }
+      );
+      io.observe(canvas);
+    }
 
     loopSyncRef.current = syncLoopState;
     document.addEventListener('visibilitychange', syncLoopState);
@@ -729,6 +787,7 @@ export function StarfieldBackground({ paused = false }: StarfieldBackgroundProps
     return () => {
       loopSyncRef.current = null;
       stopLoop();
+      io?.disconnect();
       document.removeEventListener('visibilitychange', syncLoopState);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);

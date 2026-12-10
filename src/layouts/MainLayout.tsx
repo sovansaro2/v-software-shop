@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { ClayNavigation } from '../components/layout/ClayNavigation';
 import { Footer } from '../components/layout/Footer';
 import { StarfieldBackground } from '../components/layout/StarfieldBackground';
 import { ClayToastContainer } from '../components/ui/ClayToast';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { MOTION_TRANSITION } from '../lib/motion';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -11,6 +14,7 @@ interface MainLayoutProps {
 
 export function MainLayout({ children }: MainLayoutProps) {
   const location = useLocation();
+  const prefersReduced = useReducedMotion();
   const isFullScreenWorkspace =
     location.pathname === '/' || location.pathname === '/mobile';
   const isStudioRoute =
@@ -58,7 +62,18 @@ export function MainLayout({ children }: MainLayoutProps) {
                       : 'max-w-[1140px]'
               }`}
             >
-              {children}
+              <motion.div
+                key={location.pathname}
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={
+                  prefersReduced
+                    ? { duration: 0.01 }
+                    : MOTION_TRANSITION.management
+                }
+              >
+                {children}
+              </motion.div>
             </div>
           </main>
 
