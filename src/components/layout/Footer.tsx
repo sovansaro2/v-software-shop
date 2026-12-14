@@ -11,11 +11,11 @@ export function Footer() {
     <footer className="mt-12 border-t border-[color:var(--line)] bg-[color:var(--surface)] px-4 py-6 sm:px-6">
       <div className="mx-auto flex max-w-[1220px] flex-col items-center justify-between gap-4 sm:flex-row">
         <div className="flex items-center gap-4">
-          <Link to="/" aria-label="V Software Home">
+          <Link to="/" aria-label="V SOFTWARE Home">
             <StoreLogo size="sm" />
           </Link>
           <span className="font-mono text-xs text-[color:var(--mut)]">
-            &copy; {new Date().getFullYear()} V Software
+            &copy; {new Date().getFullYear()} V SOFTWARE
           </span>
         </div>
 

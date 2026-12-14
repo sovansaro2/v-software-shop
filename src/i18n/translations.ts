@@ -21,14 +21,8 @@ export const TRANSLATIONS = {
       lightMode: 'ផ្ទៃភ្លឺ (Light)',
     },
     stage: {
-      desktopIdleTagline: 'កម្មវិធីកុំព្យូទ័រ · ជ្រើសកម្មវិធីខាងក្រោម',
-      mobileIdleTagline: 'កម្មវិធីទូរស័ព្ទ iOS & Android · ជ្រើសកម្មវិធីខាងក្រោម',
       filterAll: 'ទាំងអស់',
       filterPlatformAria: 'ជ្រើសរើសប្រព័ន្ធដំណើរការ',
-      dockDesktopLabel: 'កម្មវិធីកុំព្យូទ័រ',
-      dockMobileLabel: 'កម្មវិធីទូរស័ព្ទ',
-      dockCatalogAction: 'បើកបញ្ជីកម្មវិធី',
-      dockManageAction: 'គ្រប់គ្រងកម្មវិធី',
     },
     panel: {
       close: 'បិទផ្ទាំង (Close)',
@@ -167,7 +161,7 @@ export const TRANSLATIONS = {
     login: {
       signInTitle: 'ចូលគណនី',
       registerTitle: 'បង្កើតគណនី',
-      subtitle: 'ចូលគណនី V Software របស់អ្នក។',
+      subtitle: 'ចូលគណនី V SOFTWARE របស់អ្នក។',
       signInTab: 'ចូលគណនី',
       registerTab: 'ចុះឈ្មោះ',
       continueWithGoogle: 'បន្តជាមួយ Google',
@@ -644,7 +638,7 @@ export const TRANSLATIONS = {
       updated: 'បច្ចុប្បន្នភាព 2026',
       privacy: {
         title: 'គោលការណ៍ឯកជនភាព',
-        lead: 'ឯកជនភាពអ្នកប្រើប្រាស់គឺជាអាទិភាពរបស់ V Software។',
+        lead: 'ឯកជនភាពអ្នកប្រើប្រាស់គឺជាអាទិភាពរបស់ V SOFTWARE។',
         items: [
           {
             heading: 'ទិន្នន័យគណនី',
@@ -656,13 +650,13 @@ export const TRANSLATIONS = {
           },
           {
             heading: 'គ្មានការតាមដាន',
-            body: 'V Software មិនលក់ទិន្នន័យ និងគ្មានផ្ទាំងពាណិជ្ជកម្មរំខាន។',
+            body: 'V SOFTWARE មិនលក់ទិន្នន័យ និងគ្មានផ្ទាំងពាណិជ្ជកម្មរំខាន។',
           },
         ],
       },
       terms: {
         title: 'លក្ខខណ្ឌប្រើប្រាស់',
-        lead: 'លក្ខខណ្ឌសង្ខេបសម្រាប់ការប្រើប្រាស់ V Software។',
+        lead: 'លក្ខខណ្ឌសង្ខេបសម្រាប់ការប្រើប្រាស់ V SOFTWARE។',
         items: [
           {
             heading: 'អាជ្ញាប័ណ្ណ',
@@ -670,7 +664,7 @@ export const TRANSLATIONS = {
           },
           {
             heading: 'ការទាញយក',
-            body: 'ឯកសារដំឡើង និងកំណែថ្មីផ្ដល់ជូនផ្ទាល់ពី V Software។',
+            body: 'ឯកសារដំឡើង និងកំណែថ្មីផ្ដល់ជូនផ្ទាល់ពី V SOFTWARE។',
           },
           {
             heading: 'ជំនួយ',
@@ -711,14 +705,8 @@ export const TRANSLATIONS = {
       lightMode: 'Light Mode',
     },
     stage: {
-      desktopIdleTagline: 'Desktop Software · Pick an app below',
-      mobileIdleTagline: 'iOS & Android Mobile Apps · Pick an app below',
       filterAll: 'All',
       filterPlatformAria: 'Filter by platform',
-      dockDesktopLabel: 'DESKTOP APPS',
-      dockMobileLabel: 'MOBILE APPS',
-      dockCatalogAction: 'Browse Catalog',
-      dockManageAction: 'Manage Apps',
     },
     panel: {
       close: 'Close panel',
@@ -857,7 +845,7 @@ export const TRANSLATIONS = {
     login: {
       signInTitle: 'Sign in',
       registerTitle: 'Create account',
-      subtitle: 'Access your V Software account.',
+      subtitle: 'Access your V SOFTWARE account.',
       signInTab: 'Sign In',
       registerTab: 'Register',
       continueWithGoogle: 'Continue with Google',
@@ -1334,7 +1322,7 @@ export const TRANSLATIONS = {
       updated: 'Updated 2026',
       privacy: {
         title: 'Privacy Policy',
-        lead: 'Your privacy comes first at V Software.',
+        lead: 'Your privacy comes first at V SOFTWARE.',
         items: [
           {
             heading: 'Account Data',
@@ -1346,13 +1334,13 @@ export const TRANSLATIONS = {
           },
           {
             heading: 'No Tracking',
-            body: 'V Software never sells user data or injects ads.',
+            body: 'V SOFTWARE never sells user data or injects ads.',
           },
         ],
       },
       terms: {
         title: 'Terms of Use',
-        lead: 'Simple terms for using V Software.',
+        lead: 'Simple terms for using V SOFTWARE.',
         items: [
           {
             heading: 'License',
@@ -1360,7 +1348,7 @@ export const TRANSLATIONS = {
           },
           {
             heading: 'Downloads',
-            body: 'Installers and updates are provided directly through V Software.',
+            body: 'Installers and updates are provided directly through V SOFTWARE.',
           },
           {
             heading: 'Support',

@@ -1,4 +1,3 @@
-import { IDLE_MOBILE_STAGE_THEME } from '../data/products';
 import { WorkspaceShowcase } from '../components/home/WorkspaceShowcase';
 import { useCatalog } from '../context/CatalogContext';
 
@@ -11,7 +10,6 @@ export default function MobileAppsPage() {
   return (
     <WorkspaceShowcase
       products={mobileProducts}
-      idleTheme={IDLE_MOBILE_STAGE_THEME}
       platformFilters={['all', 'iOS', 'Android']}
     />
   );

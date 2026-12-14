@@ -82,11 +82,10 @@ export function ClayNavigation() {
   return (
     <>
       <header className="glass-menubar fixed left-0 right-0 top-[env(safe-area-inset-top,0px)] z-20 flex h-12 items-center gap-1.5 border-x-0 border-t-0 px-4 select-none">
-        {/* Brand Lockup — Sculpted V Software Architectural Emblem */}
         <Link
           to="/"
-          aria-label="V Software Home"
-          className="mr-4 flex shrink-0 items-center transition-opacity hover:opacity-95"
+          aria-label="V SOFTWARE Home"
+          className="md:mr-4 flex shrink-0 items-center transition-opacity hover:opacity-95"
         >
           <StoreLogo size="xs" />
         </Link>

@@ -79,7 +79,7 @@ export function createEmptyForm(): SoftwareFormInput {
     packageUrl: '',
     packageFileName: '',
     sha256: '',
-    icon: 'photopro',
+    icon: 'default',
     screenshots: [],
     requirements: [
       'Windows 10/11 (64-bit) or macOS 12+',

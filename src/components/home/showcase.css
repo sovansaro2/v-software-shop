@@ -1,0 +1,252 @@
+.gold-showcase {
+  position:fixed;
+  inset:0;
+  overflow:auto;
+  background:#030201;
+  color:#ffe8bf;
+  --card:min(21vw,37svh);
+}
+.gold-stage {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  height:100%;
+  min-height:480px;
+  background:radial-gradient(ellipse at 50% 64%,#302014 0, #0b0704 38%,#010101 72%);
+}
+.gold-stage::after {
+  content:'';
+  position:absolute;
+  inset:60% 0 0;
+  background:
+    radial-gradient(ellipse 10% 3% at 50% 20%,#fff7de,#ffbc5a77 38%,transparent),
+    radial-gradient(ellipse 18% 100% at 50% 65%,#af743940,transparent),
+    linear-gradient(transparent,#030200b8);
+  z-index:-1;
+}
+.eclipse {
+  position:absolute;
+  top:11%;
+  left:50%;
+  translate:-50%;
+  width:max(77vw,106svh);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0%,#ffefd9 0,#885b32 0.25%,#281b0e 1.3%,#090603 10%,#020100 32%);
+  box-shadow:0 -2px 2px #ffd797,0 -6px 26px #efa85b88,0 -25px 80px #ffb36042;
+  mask-image:linear-gradient(black 4%,transparent 31%);
+  border-top:2px solid #fac781;
+  pointer-events:none;
+}
+.gold-stage::before {
+  content:'';
+  position:absolute;
+  top:11%;
+  left:50%;
+  translate:-50% -50%;
+  width:50%;
+  height:24%;
+  background:radial-gradient(ellipse 16% 2%,#fff,#ffdc9d80 48%,transparent),radial-gradient(ellipse closest-side,#ffcc8155,transparent);
+  z-index:1;
+  pointer-events:none;
+}
+.coverflow { position:absolute;inset:15% 0 30%;touch-action:pan-y;user-select:none; }
+.gold-card {
+  position:absolute;
+  width:var(--card);
+  height:var(--card);
+  left:50%;
+  top:54%;
+  margin:calc(var(--card) / -2);
+  transform:translateX(calc(var(--offset) * var(--card) * 1.055)) translateY(calc((1 - var(--scale)) * var(--card) * .24)) perspective(calc(var(--card)*2.5)) rotateY(var(--angle)) scale(var(--scale));
+  transition:transform .65s cubic-bezier(.21,.8,.24,1),filter .25s;
+  border-radius:23%;
+  cursor:pointer;
+  -webkit-box-reflect:below 5px linear-gradient(transparent 55%,#0001 78%,#0005);
+}
+.gold-card::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(#fff2cd,#c38638 6%,#402409 19%,#120b04 49%,#be7e33 84%,#ffdf94 95%,#6e4216);
+  transform:translateX(calc(var(--side) * -5%));
+}
+.gold-face {
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  border:2px solid transparent;
+  background:
+    radial-gradient(ellipse at 0% 0%,#fff5e153,transparent 31%),
+    linear-gradient(135deg,#261c14,#090705 50%,#20170f) padding-box,
+    linear-gradient(162deg,#fff7df,#e6a24c 21%,#563516 39%,#160e08 67%,#fbc678 97%) border-box;
+  box-shadow:inset 0 2px 5px #fff4d478,inset 0 -6px 10px #000,0 7px 14px #000b;
+  display:grid;
+  place-items:center;
+  transition:filter .3s;
+}
+.gold-card:hover .gold-face {filter:brightness(1.24)}
+.gold-card[aria-current=true] .gold-face {
+  background:radial-gradient(ellipse at -5% 0,#fff6e452,transparent 34%),
+    linear-gradient(133deg,#2e241b,#080503 50%,#181009) padding-box,
+    linear-gradient(165deg,#fff,#ffc770 18%,#5f3918 36%,#1e1107 66%,#ffd383 96%) border-box;
+  box-shadow:inset 0 2px 4px #fff4ddaa,inset 0 -6px 12px black,0 0 14px #f5ad5133;
+}
+.gold-card[aria-current=true] .gold-face::after,
+.gold-card[aria-current=true] .gold-face::before {
+  content:'';
+  position:absolute;
+  width:68%;
+  height:10%;
+  top:-5%;
+  left:27%;
+  background:radial-gradient(ellipse 48% 7%,#fff 4%,#ffc87577 56%,transparent),radial-gradient(ellipse closest-side,#ffbc57aa,transparent);
+}
+.gold-card[aria-current=true] .gold-face::after {top:95%;left:15%}
+.showcase-art {
+  position:relative;
+  width:72%;
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  --glyph-primary:#ffebc9;
+  --glyph-secondary:#e5b36f;
+  --glyph-accent:#ffd591;
+  --glyph-cutout:#2e1a09;
+  transform:translateY(-9%);
+  transition:transform .5s;
+  pointer-events:none;
+  filter:drop-shadow(0 8px 10px #0009);
+}
+.showcase-art.custom-art {overflow:hidden;border-radius:20%;width:62%}
+.showcase-art.custom-art img {object-fit:contain}
+.showcase-art svg {filter:drop-shadow(0 2px 0 #9b642b) drop-shadow(0 6px 6px #0008)}
+.gold-card[aria-current=true] .showcase-art {transform:scale(1.1)}
+.card-caption {
+  position:absolute;
+  bottom:10%;
+  font-size:calc(var(--card)*.088);
+  color:#ffefd7;
+  max-width:86%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:opacity .25s;
+}
+.gold-card[aria-current=true] .card-caption {opacity:0}
+.showcase-info {
+  position:absolute;
+  top:69%;
+  left:50%;
+  translate:-50%;
+  text-align:center;
+  width:min(90%,max(46vw,510px));
+  text-shadow:0 1px 6px black;
+}
+.showcase-info h1 {font-size:clamp(30px,5.5svh,66px);line-height:1.1;letter-spacing:.015em;-webkit-text-stroke:.025em}
+.showcase-info p {font-size:clamp(16px,2.8svh,30px);margin:.5svh 0 2.4svh;color:#f7d9ac}
+:lang(km) .showcase-info p {font-size:clamp(14px,2.1svh,22px)}
+.showcase-info>div {padding:0 44px;animation:caption-in .45s ease-out}
+.showcase-info .prev,.showcase-info .next {
+  position:absolute;
+  top:4svh;
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+}
+.prev {left:0}
+.next {right:0}
+.showcase-info svg {width:40px;height:40px;stroke-width:1.2}
+.details-action {
+  background:linear-gradient(170deg,#fff3d8,#dab079 90%);
+  color:#1e1208;
+  text-shadow:none;
+  border:1px solid #ffe3ab;
+  border-radius:10px;
+  font-size:clamp(17px,2.6svh,28px);
+  padding:.32em 2.15em;
+  min-height:44px;
+  box-shadow:0 14px 32px #f7b96033;
+  transition:filter .2s,transform .2s;
+}
+.details-action:hover {filter:brightness(1.1); transform:translateY(-2px)}
+.os-switch {position:absolute;top:64px;left:3%;display:flex;gap:12px;z-index:3}
+.os-switch button {color:#c0ab90;padding:4px;font-size:14px}
+.os-switch button[aria-pressed=true] {color:#fff1c9;border-bottom:1px solid}
+.showcase-details {
+  position:fixed;
+  inset:max(8svh,56px) 14px 14px;
+  z-index:25;
+  color:var(--tx);
+  animation:caption-in .36s ease-out;
+}
+.dark .gold-showcase .showcase-details {
+  background:linear-gradient(135deg,#201b14fa,#090806 65%);
+  color:#ffedd3;
+  border:1px solid #f5ce853b;
+}
+.gold-stage:has(.coverflow)::after {pointer-events:none}
+.gold-stage[inert] {opacity:.15}
+.gold-stage {transition:opacity .35s}
+.gold-showcase .coverflow::after {
+  content:"";
+  position:absolute;
+  inset:78% 0 -60%;
+  pointer-events:none;
+  z-index:7;
+  backdrop-filter:blur(9px);
+  mask-image:linear-gradient(transparent,black 45%);
+}
+.gold-showcase .showcase-info {z-index:8}
+.gold-card[aria-current=true] {filter:drop-shadow(0 5px 5px #ffc36740)}
+.gold-card:focus-visible {outline:2px solid #ffeac6;outline-offset:5px}
+.gold-card:focus-visible .gold-face {filter:brightness(1.14)}
+
+.showcase-details .showcase-art {width:clamp(70px,9vw,128px);transform:none;flex:none}
+.showcase-details .glass-scroll > * {flex-shrink:0}
+.showcase-back {color:var(--tx);display:flex;align-items:center;gap:10px}
+.showcase-back span {font-size:24px}
+@keyframes caption-in {from {opacity:0;translate:0 10px}}
+body:has(.gold-showcase) .glass-menubar {
+  background:linear-gradient(#020100de,transparent);
+  border:none;
+  backdrop-filter:none;
+  box-shadow:none;
+  color:#ffebc6;
+}
+body:has(.gold-showcase) .glass-menubar :is(a,button) { color:#ffe9c6; }
+@media(min-width:1100px){
+  body:has(.gold-showcase) .glass-menubar {height:7.4svh;padding-inline:2.5vw;gap:1vw}
+  body:has(.gold-showcase) .glass-menubar a {font-size:clamp(16px,1.32vw,24px)}
+  body:has(.gold-showcase) .store-name {font-size:1.75vw;margin-right:5vw}
+}
+@media(max-aspect-ratio: 7/5) {
+  .gold-showcase {--card:min(28vw,34svh)}
+}
+@media(max-aspect-ratio:1/1) {
+  .gold-showcase {--card:min(47vw,31svh)}
+  .coverflow {inset:17% 0 34%}
+  .eclipse,.gold-stage::before {top:18%}
+  .eclipse {width:132vw}
+  .showcase-info {top:62%;width:97%}
+  .showcase-info p {margin:1svh 0 3svh}
+  .os-switch {left:50%;translate:-50%;top:54px}
+  body:has(.gold-showcase) .store-name {letter-spacing:.09em}
+}
+@media(max-height:550px) {
+  .gold-showcase {--card:160px}
+  .coverflow {inset:16% 0 36%}
+  .showcase-info {top:68%}
+  .showcase-info p {margin:3px 0 7px}
+}
+@media(max-width:760px) {
+  .gold-showcase .showcase-details { inset:56px 10px 10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gold-showcase *, .gold-showcase *::before, .gold-showcase *::after {
+    animation:none!important;
+    transition:none!important;
+  }
+}

@@ -207,7 +207,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             </nav>
 
             <div className="mt-4 border-t border-[color:var(--line)] pt-3 text-center text-xs text-[color:var(--mut)]">
-              V Software
+              V SOFTWARE
             </div>
           </motion.aside>
         </div>

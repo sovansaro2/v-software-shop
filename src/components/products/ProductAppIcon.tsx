@@ -1,8 +1,10 @@
+import { useState } from 'react';
+import { AppWindow } from 'lucide-react';
 import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 
 interface ProductAppIconProps {
   iconId: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero' | 'dock';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero';
   className?: string;
 }
 
@@ -13,7 +15,6 @@ const sizeClasses: Record<NonNullable<ProductAppIconProps['size']>, string> = {
   lg: 'h-24 w-24 rounded-[23%]',
   xl: 'h-28 w-28 sm:h-32 sm:w-32 rounded-[24%]',
   hero: 'w-full h-full rounded-[24%]',
-  dock: 'w-full h-full rounded-[23%]',
 };
 
 export interface IconThemePalette {
@@ -22,23 +23,11 @@ export interface IconThemePalette {
   glowColor: string;
 }
 
-/**
- * Smoked Cosmic Obsidian & Muted Titanium App Icon Palettes:
- * Every built-in icon shares a deep, dark obsidian-titanium base (`#12101D`..`#16121C`)
- * with only a subtle, muted nebula undertone (champagne bronze, smoked amethyst,
- * midnight slate, or deep bronze) so the entire Dock & Galaxy Orbit form a unified,
- * luxury V Software hardware suite without loud or neon colors.
- */
 export const ICON_PALETTES: Record<string, IconThemePalette> = {
-  'softly-core': {
+  'default': {
     colors: ['#2C243D', '#12101C'],
     gradient: 'linear-gradient(145deg, #2E2540 0%, #1B1729 52%, #110F1A 100%)',
     glowColor: 'rgba(196, 166, 126, 0.34)',
-  },
-  'softly-mobile-core': {
-    colors: ['#312642', '#13101E'],
-    gradient: 'linear-gradient(145deg, #332744 0%, #1E182D 52%, #120F1C 100%)',
-    glowColor: 'rgba(186, 154, 224, 0.34)',
   },
   // Desktop Apps — Deep Smoked Obsidian with Whisper-Subtle Cosmic Undertones
   photopro: {
@@ -115,7 +104,7 @@ export const ICON_PALETTES: Record<string, IconThemePalette> = {
 };
 
 export function getIconPalette(iconId: string): IconThemePalette {
-  return ICON_PALETTES[iconId] ?? ICON_PALETTES['softly-core'];
+  return ICON_PALETTES[iconId] ?? ICON_PALETTES['default'];
 }
 
 /**
@@ -123,6 +112,17 @@ export function getIconPalette(iconId: string): IconThemePalette {
  * Cohesive luxury two-tone palette (#FAF7F0 Ivory, #DFC59B Champagne Gold, and subtle
  * luminous glass layers) so every icon looks refined and unified with V Software.
  */
+function UploadedIcon({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <AppWindow aria-hidden="true" className="m-auto size-3/5 text-[#e9be80]" />
+  ) : (
+    <img src={src} alt="" draggable={false} referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="absolute inset-0 h-full w-full rounded-[inherit] object-contain" />
+  );
+}
+
 export function ProductAppGlyph({
   iconId,
   className = 'h-[56%] w-[56%]',
@@ -131,74 +131,7 @@ export function ProductAppGlyph({
   className?: string;
 }) {
   if (isUploadedAssetUrl(iconId)) {
-    return (
-      <img
-        src={iconId}
-        alt=""
-        draggable={false}
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
-      />
-    );
-  }
-
-  if (iconId === 'softly-core') {
-    return (
-      <svg
-        viewBox="0 0 96 96"
-        className={`${className} drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]`}
-      >
-        <path
-          d="M17 20 L34 20 L48 60 L48 80 L17 20 Z"
-          fill="var(--glyph-primary, #FAF7F0)"
-        />
-        <path
-          d="M79 20 L62 20 L48 60 L48 80 L79 20 Z"
-          fill="var(--glyph-secondary, #D8C3A0)"
-        />
-        <path
-          d="M34 20 L39.5 20 L48 48 L48 60 L34 20 Z"
-          fill="#FFFFFF"
-          fillOpacity="0.42"
-        />
-        <path
-          d="M48 15.5 L54.2 21.8 L48 28 L41.8 21.8 Z"
-          fill="var(--glyph-accent, #E5C185)"
-        />
-      </svg>
-    );
-  }
-
-  if (iconId === 'softly-mobile-core') {
-    return (
-      <svg
-        viewBox="0 0 96 96"
-        className={`${className} drop-shadow-[0_6px_14px_rgba(0,0,0,0.42)]`}
-      >
-        <rect
-          x="26"
-          y="12"
-          width="44"
-          height="72"
-          rx="11"
-          fill="var(--glyph-primary, #FAF7F0)"
-          fillOpacity="0.96"
-        />
-        <rect x="31" y="21" width="34" height="50" rx="5" fill="#171422" />
-        <rect
-          x="41"
-          y="15.5"
-          width="14"
-          height="3"
-          rx="1.5"
-          fill="var(--glyph-cutout, #B8AA96)"
-        />
-        <circle cx="48" cy="77.5" r="2.8" fill="var(--glyph-cutout, #B8AA96)" />
-        <path d="M36 35 L42.5 35 L48 51.5 L48 59.5 L36 35 Z" fill="#FAF7F0" />
-        <path d="M60 35 L53.5 35 L48 51.5 L48 59.5 L60 35 Z" fill="#D8C3A0" />
-        <path d="M48 32.5 L50.6 35.2 L48 37.8 L45.4 35.2 Z" fill="#E5C185" />
-      </svg>
-    );
+    return <UploadedIcon key={iconId} src={iconId} />;
   }
 
   if (iconId === 'photopro') {
@@ -666,7 +599,10 @@ export function ProductAppGlyph({
     );
   }
 
-  // cleaner
+  if (iconId !== 'cleaner') {
+    return <AppWindow className={className} color="var(--glyph-primary, #f4d296)" strokeWidth={1.5} />;
+  }
+
   return (
     <svg
       viewBox="0 0 96 96"
@@ -711,24 +647,18 @@ export function ProductAppIcon({
         }}
         aria-hidden="true"
       >
-        <img
-          src={iconId}
-          alt=""
-          draggable={false}
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
-        />
+        <UploadedIcon key={iconId} src={iconId} />
       </div>
     );
   }
 
-  const palette = getIconPalette(iconId);
+
 
   return (
     <div
       className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-white/16 ${sizeClasses[size]} ${className}`}
       style={{
-        background: palette.gradient,
+        background: 'linear-gradient(145deg,#413224,#18120d 55%,#080604)',
         boxShadow:
           '0 6px 16px -8px rgba(14, 12, 22, 0.42), inset 0 1px 0 rgba(255, 250, 240, 0.28)',
       }}

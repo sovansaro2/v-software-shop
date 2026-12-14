@@ -1,35 +1,28 @@
+import { ShowcaseArt } from './ShowcaseArt';
 import {
   lazy,
   Suspense,
   useEffect,
   useMemo,
   useState,
-  type CSSProperties,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { Check, Copy, Cpu, Download, Hash, Loader2 } from 'lucide-react';
+import { Check, Copy, Cpu, Download, Loader2 } from 'lucide-react';
 import type {
   Product,
   ProductChangelogEntry,
   ProductPlatform,
 } from '../../types/product';
 import {
-  getGradient,
   getProductDescription,
   getProductTagline,
 } from '../../data/products';
-import { ProductAppGlyph } from '../products/ProductAppIcon';
 import { AppScreenshotPreview } from '../products/AppScreenshotPreview';
-import { PlatformVectorIcon } from '../studio/StudioGlass';
-import { useAnimatedCounter } from '../../hooks/useAnimatedCounter';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { formatPlatforms } from '../../utils/format';
 import { useLanguageStore } from '../../store/languageStore';
 import { getTranslations } from '../../i18n/translations';
 import { useToastStore } from '../../store/toastStore';
 import { useAuth } from '../../context/AuthContext';
-import { isUploadedAssetUrl } from '../../lib/softwareValidation';
 import { downloadProtectedSoftware } from '../../services/softwareService';
 
 const CheckoutModal = lazy(() =>
@@ -38,11 +31,8 @@ const CheckoutModal = lazy(() =>
   }))
 );
 
-interface MacInspectorPanelProps {
+interface ProductDetailsProps {
   product: Product;
-  open: boolean;
-  expanded: boolean;
-  onToggleExpand: () => void;
   onClose: () => void;
 }
 
@@ -81,27 +71,15 @@ function resolveReleaseChannel(entry: ProductChangelogEntry): 'stable' | 'beta' 
   return /beta|alpha|rc|preview|dev/i.test(entry.version) ? 'beta' : 'stable';
 }
 
-/**
- * V Software Right Workspace Inspector & Fullscreen Datasheet Window:
- * - Authentic macOS Traffic-Light controls (Close, Minimize/Restore, Fullscreen)
- * - JetBrains Mono technical datasheet (Version · Size · OS · SHA-256 + Copy)
- * - Auto-detected OS primary download CTA + quiet secondary links for other OSes
- * - Vertical Changelog Timeline with Stable / Beta channel labels
- */
-export function MacInspectorPanel({
+export function ProductDetails({
   product,
-  open,
-  expanded,
-  onToggleExpand,
   onClose,
-}: MacInspectorPanelProps) {
+}: ProductDetailsProps) {
   const navigate = useNavigate();
   const lang = useLanguageStore((state) => state.lang);
   const t = getTranslations(lang);
   const showToast = useToastStore((state) => state.showToast);
   const { user, isAdmin } = useAuth();
-  const prefersReduced = useReducedMotion();
-  const animatedPrice = useAnimatedCounter(product.price ?? 0);
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -217,306 +195,18 @@ export function MacInspectorPanel({
     }
   };
 
-  const delayStyle = (step: number): CSSProperties => ({
-    animationDelay: `${0.12 + step * 0.07}s`,
-  });
-
   const primaryCtaLabel = product.isFree
     ? `${t.panel.downloadFor} ${primaryOS}`
     : `${t.panel.buyFor} ${primaryOS} · $${product.price}`;
 
-  const panelEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
   return (
-    <motion.aside
-      layout={!prefersReduced && open}
-      initial={false}
-      animate={
-        open
-          ? { opacity: 1, x: 0, scale: 1 }
-          : prefersReduced
-            ? { opacity: 0, x: 0, scale: 1 }
-            : { opacity: 0, x: 48, scale: 0.96 }
-      }
-      transition={
-        prefersReduced
-          ? { duration: 0.01 }
-          : {
-              duration: 0.38,
-              ease: panelEase,
-              layout: { duration: 0.42, ease: panelEase },
-            }
-      }
-      style={{ borderRadius: 24 }}
-      aria-label={`${product.name} details panel`}
-      aria-hidden={!open}
-      className={`softly-panel studio-glass-elevated flex flex-col gap-4 rounded-3xl p-5 sm:p-6 ${
-        open ? 'open' : ''
-      } ${expanded ? 'expanded' : ''}`}
-    >
-      {/* Top Bar: Authentic macOS Traffic Light Buttons */}
-      <div className="flex items-center justify-between">
-        <div className="group flex items-center gap-2">
-          {/* Red Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.panel.close}
-            title={t.panel.close}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#E0443E]/80 bg-[#FF5F56] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
-          >
-            <svg
-              viewBox="0 0 12 12"
-              className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              <path
-                d="M3.2 3.2 L8.8 8.8 M8.8 3.2 L3.2 8.8"
-                stroke="#4D0000"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
-          {/* Yellow Minimize / Restore Button */}
-          <button
-            type="button"
-            onClick={() => {
-              if (expanded) {
-                onToggleExpand();
-              } else {
-                onClose();
-              }
-            }}
-            aria-label={expanded ? t.panel.restore : t.panel.minimize}
-            title={expanded ? t.panel.restore : t.panel.minimize}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#DEA123]/80 bg-[#FFBD2E] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
-          >
-            <svg
-              viewBox="0 0 12 12"
-              className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              <path
-                d="M2.5 6 H9.5"
-                stroke="#995700"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
-          {/* Green Fullscreen Expand / Collapse Button */}
-          <button
-            type="button"
-            onClick={onToggleExpand}
-            aria-label={expanded ? t.panel.restore : 'Fullscreen'}
-            className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#1AAB29]/80 bg-[#27C93F] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
-          >
-            <svg
-              viewBox="0 0 12 12"
-              className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              {expanded ? (
-                <path
-                  d="M2.5 5.2 H5.2 V2.5 Z M9.5 6.8 H6.8 V9.5 Z"
-                  fill="#006500"
-                />
-              ) : (
-                <path
-                  d="M2.6 2.6 H6.8 L2.6 6.8 Z M9.4 9.4 H5.2 L9.4 5.2 Z"
-                  fill="#006500"
-                />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        <span className="font-mono text-[10px] font-medium text-[color:var(--mut)] tabular-nums">
-          v{product.version}
-        </span>
+    <aside className="showcase-details studio-glass-elevated flex flex-col gap-4 rounded-3xl p-5 sm:p-6" aria-label={product.name}>
+      <div>
+        <button type="button" autoFocus onClick={onClose} className="showcase-back">
+          <span aria-hidden="true">←</span> {lang === 'km' ? 'ត្រឡប់ក្រោយ' : 'Back'}
+        </button>
       </div>
 
-      {/* Main Content Area: Compact Right Panel vs Expanded Fullscreen View */}
-      {!expanded ? (
-        /* COMPACT RIGHT PANEL MODE */
-        <div key={product.id} className="flex min-h-0 flex-1 flex-col gap-3.5">
-          {/* App Header Row */}
-          <div className="rise flex items-center gap-3.5" style={delayStyle(0)}>
-            {isUploadedAssetUrl(product.icon) ? (
-              <div
-                className="relative h-14 w-14 flex-none overflow-hidden rounded-[22%] border border-[color:var(--line)]"
-                style={{ boxShadow: 'var(--shadow-sm)' }}
-              >
-                <img
-                  src={product.icon}
-                  alt=""
-                  draggable={false}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ) : (
-              <div
-                className="relative grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-[22%] border border-white/15"
-                style={{
-                  background: getGradient(product.colors),
-                  boxShadow:
-                    '0 6px 16px -8px rgba(20, 18, 16, 0.36), inset 0 1px 0 rgba(255, 252, 245, 0.28)',
-                }}
-              >
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/20 to-transparent" />
-                <ProductAppGlyph
-                  iconId={product.icon}
-                  className="relative h-[60%] w-[60%]"
-                />
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="truncate text-lg font-bold text-[color:var(--tx)]">
-                {product.name}
-              </div>
-              <div className="truncate text-xs text-[color:var(--mut)]">
-                {tagline}
-              </div>
-            </div>
-          </div>
-
-          {/* Unboxed Feature Metadata */}
-          <div
-            className="rise flex flex-wrap items-center gap-2 border-y border-[color:var(--line)] py-2 text-xs font-semibold text-[color:var(--tx)]"
-            style={delayStyle(1)}
-          >
-            {product.features.map((feat, idx) => (
-              <span key={feat} className="inline-flex items-center gap-2">
-                {idx > 0 && (
-                  <span aria-hidden="true" className="text-[color:var(--accent)]/75">
-                    ·
-                  </span>
-                )}
-                <span>{feat}</span>
-              </span>
-            ))}
-          </div>
-
-          {/* Short Description */}
-          <p
-            className="rise line-clamp-3 text-[13px] leading-relaxed text-[color:var(--mut)]"
-            style={delayStyle(2)}
-          >
-            {description}
-          </p>
-
-          {/* Mono Technical Datasheet Block (Version · Size · OS · SHA-256 + Copy) */}
-          <div
-            className="rise mt-auto overflow-hidden rounded-2xl border border-[color:var(--line)] bg-white/65 dark:bg-white/[0.04]"
-            style={delayStyle(3)}
-          >
-            <div className="grid grid-cols-3 divide-x divide-[color:var(--line)] py-2.5">
-              <div className="px-2 text-center text-[10px] text-[color:var(--mut)]">
-                {t.panel.version}
-                <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
-                  v{product.version}
-                </b>
-              </div>
-              <div className="px-2 text-center text-[10px] text-[color:var(--mut)]">
-                {t.panel.size}
-                <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
-                  {product.fileSize ?? '180 MB'}
-                </b>
-              </div>
-              <div className="px-2 text-center text-[10px] text-[color:var(--mut)]">
-                {t.panel.price}
-                <b className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-[color:var(--tx)] tabular-nums">
-                  {product.isFree ? (
-                    t.panel.free
-                  ) : (
-                    <>
-                      $<motion.span>{animatedPrice}</motion.span>
-                    </>
-                  )}
-                </b>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 border-t border-[color:var(--line)] px-3 py-2 font-mono text-[11px]">
-              <span className="text-[color:var(--mut)]">OS</span>
-              <span className="truncate font-medium text-[color:var(--tx)]">
-                {formatPlatforms(product.platforms)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 border-t border-[color:var(--line)] px-3 py-2 font-mono text-[11px]">
-              <span className="inline-flex shrink-0 items-center gap-1 text-[color:var(--mut)]">
-                <Hash className="h-3 w-3 text-[color:var(--bronze)]" aria-hidden="true" />
-                <span>{t.panel.sha256}</span>
-              </span>
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span
-                  title={product.sha256 || undefined}
-                  className="truncate text-[color:var(--tx)]"
-                >
-                  {formatShortSha256(product.sha256)}
-                </span>
-                {product.sha256 && (
-                  <button
-                    type="button"
-                    onClick={() => void handleCopySha256()}
-                    aria-label={t.panel.copyHash}
-                    title={t.panel.copyHash}
-                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[color:var(--mut)] transition hover:bg-black/[0.06] hover:text-[color:var(--tx)] dark:hover:bg-white/[0.1] cursor-pointer"
-                  >
-                    {copiedHash ? (
-                      <Check
-                        className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Copy className="h-3 w-3" aria-hidden="true" />
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Primary OS-Auto Download CTA + Secondary Other-OS Links */}
-          <div className="rise space-y-2" style={delayStyle(4)}>
-            <button
-              type="button"
-              disabled={downloading}
-              onClick={() => void handleDownloadForOS(primaryOS)}
-              className="studio-btn-champagne flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold disabled:opacity-60 cursor-pointer"
-            >
-              {downloading ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-              ) : (
-                <PlatformVectorIcon platform={primaryOS} className="h-4 w-4 shrink-0" />
-              )}
-              <span className="truncate">{primaryCtaLabel}</span>
-            </button>
-
-            {otherPlatforms.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-[color:var(--mut)]">
-                <span>{t.panel.otherPlatforms}</span>
-                {otherPlatforms.map((os, idx) => (
-                  <span key={os} className="inline-flex items-center gap-2">
-                    {idx > 0 && <span aria-hidden="true">·</span>}
-                    <button
-                      type="button"
-                      disabled={downloading}
-                      onClick={() => void handleDownloadForOS(os)}
-                      className="font-mono font-medium text-[color:var(--tx)] underline-offset-4 transition hover:text-[color:var(--bronze)] hover:underline disabled:opacity-60 cursor-pointer"
-                    >
-                      {os}
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        /* EXPANDED FULLSCREEN WORKSPACE DETAILS MODE */
         <div
           key={`${product.id}-expanded`}
           className="glass-scroll flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pr-1"
@@ -524,36 +214,7 @@ export function MacInspectorPanel({
           {/* Top Fullscreen Hero Header */}
           <div className="flex flex-col justify-between gap-5 border-b border-[color:var(--line)] pb-6 md:flex-row md:items-center">
             <div className="flex items-center gap-5">
-              {isUploadedAssetUrl(product.icon) ? (
-                <div
-                  className="relative h-20 w-20 flex-none overflow-hidden rounded-[23%] border border-[color:var(--line)] sm:h-24 sm:w-24"
-                  style={{ boxShadow: 'var(--shadow-sm)' }}
-                >
-                  <img
-                    src={product.icon}
-                    alt=""
-                    draggable={false}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div
-                  className="relative grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-[23%] border border-white/15 sm:h-24 sm:w-24"
-                  style={{
-                    background: getGradient(product.colors),
-                    boxShadow:
-                      '0 8px 20px -10px rgba(20, 18, 16, 0.38), inset 0 1px 0 rgba(255, 252, 245, 0.28)',
-                  }}
-                >
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/22 to-transparent" />
-                  <ProductAppGlyph
-                    iconId={product.icon}
-                    className="relative h-[60%] w-[60%]"
-                  />
-                </div>
-              )}
-
+              <ShowcaseArt product={product} />
               <div>
                 <div className="flex flex-wrap items-baseline gap-2.5">
                   <h2 className="text-2xl font-extrabold text-[color:var(--tx)] sm:text-3xl">
@@ -794,7 +455,6 @@ export function MacInspectorPanel({
             </div>
           </div>
         </div>
-      )}
 
       {checkoutOpen && (
         <Suspense fallback={null}>
@@ -806,6 +466,6 @@ export function MacInspectorPanel({
           />
         </Suspense>
       )}
-    </motion.aside>
+    </aside>
   );
 }

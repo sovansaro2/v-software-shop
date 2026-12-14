@@ -87,7 +87,7 @@ export default function AboutPage() {
         {!prefersReduced && (
           <motion.div
             style={{ y: sheenY, rotate: sheenRotate }}
-            className="absolute -inset-x-32 top-0 h-60 bg-gradient-to-b from-transparent via-white/55 to-transparent blur-3xl dark:via-[#7C44EB]/18"
+            className="absolute -inset-x-32 top-0 h-60 bg-gradient-to-b from-transparent via-white/55 to-transparent blur-3xl dark:via-[#D9A358]/18"
           />
         )}
 

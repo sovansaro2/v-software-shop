@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>V Software — ហាងកម្មវិធី</title>
+    <link rel="preload" href="/fonts/rajdhani-medium.woff2" as="font" type="font/woff2" crossorigin />
+    <title>V SOFTWARE — ហាងកម្មវិធី</title>
     <meta
       name="description"
-      content="V Software — ហាងកម្មវិធីកុំព្យូទ័រ និងទូរស័ព្ទរចនាបថ Liquid Glass រួមជាមួយចលនារលូន និងភាពច្បាស់លាស់។"
+      content="V SOFTWARE — ហាងកម្មវិធីកុំព្យូទ័រ និងទូរស័ព្ទរចនាបថ Liquid Glass រួមជាមួយចលនារលូន និងភាពច្បាស់លាស់។"
     />
-    <meta property="og:title" content="V Software — ហាងកម្មវិធី" />
+    <meta property="og:title" content="V SOFTWARE — ហាងកម្មវិធី" />
     <meta
       property="og:description"
-      content="V Software — ហាងកម្មវិធីកុំព្យូទ័រ និងទូរស័ព្ទរចនាបថ Liquid Glass រួមជាមួយចលនារលូន និងភាពច្បាស់លាស់។"
+      content="V SOFTWARE — ហាងកម្មវិធីកុំព្យូទ័រ និងទូរស័ព្ទរចនាបថ Liquid Glass រួមជាមួយចលនារលូន និងភាពច្បាស់លាស់។"
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -26,7 +27,7 @@
         try {
           var saved = localStorage.getItem('v-software-theme');
           var isDark =
-            saved === 'dark' ||
+            !saved || saved === 'dark' ||
             (saved === 'system' &&
               window.matchMedia &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);

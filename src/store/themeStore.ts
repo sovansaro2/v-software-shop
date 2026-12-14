@@ -34,7 +34,7 @@ function readInitialPreference(): ThemePreference {
   } catch {
     // Ignore storage access errors
   }
-  return 'light';
+  return 'dark';
 }
 
 const initialPreference = readInitialPreference();

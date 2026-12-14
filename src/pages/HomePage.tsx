@@ -1,4 +1,3 @@
-import { IDLE_STAGE_THEME } from '../data/products';
 import { WorkspaceShowcase } from '../components/home/WorkspaceShowcase';
 import { useCatalog } from '../context/CatalogContext';
 
@@ -11,7 +10,6 @@ export default function HomePage() {
   return (
     <WorkspaceShowcase
       products={desktopProducts}
-      idleTheme={IDLE_STAGE_THEME}
     />
   );
 }

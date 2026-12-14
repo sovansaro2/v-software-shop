@@ -1,33 +1,6 @@
 import type { CategoryInfo, Product } from '../types/product';
 import type { AppLanguage } from '../store/languageStore';
 
-export interface StageIdleTheme {
-  id: string;
-  name: string;
-  tagline: string;
-  taglineEn: string;
-  icon: string;
-  colors: [string, string];
-}
-
-export const IDLE_STAGE_THEME: StageIdleTheme = {
-  id: 'softly-idle',
-  name: 'V Software',
-  tagline: 'កម្មវិធីកុំព្យូទ័រ · ជ្រើសកម្មវិធីខាងក្រោម',
-  taglineEn: 'Desktop Software · Pick an app below',
-  icon: 'softly-core',
-  colors: ['#2C243D', '#12101C'],
-};
-
-export const IDLE_MOBILE_STAGE_THEME: StageIdleTheme = {
-  id: 'softly-mobile-idle',
-  name: 'V Software Mobile',
-  tagline: 'កម្មវិធីទូរស័ព្ទ iOS & Android · ជ្រើសកម្មវិធីខាងក្រោម',
-  taglineEn: 'iOS & Android Mobile Apps · Pick an app below',
-  icon: 'softly-mobile-core',
-  colors: ['#312642', '#13101E'],
-};
-
 export const CATEGORIES: CategoryInfo[] = [
   { id: 'software', label: 'Software' },
   { id: 'utilities', label: 'Utilities' },

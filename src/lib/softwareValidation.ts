@@ -63,6 +63,7 @@ export const MOBILE_PLATFORMS: readonly ProductPlatform[] = ['iOS', 'Android'];
 export const WEB_PLATFORMS: readonly ProductPlatform[] = ['Web'];
 
 export const PRESET_ICON_IDS = [
+  'default',
   'photopro',
   'videocut',
   'kh-office-editor',
@@ -260,7 +261,7 @@ export function sanitizeSoftwareInput(
     .slice(0, SOFTWARE_CONSTRAINTS.CHANGELOG_NOTES_MAX);
 
   const cleanIcon =
-    sanitizeAssetUrl(input.icon, SOFTWARE_CONSTRAINTS.ICON_MAX) || 'photopro';
+    sanitizeAssetUrl(input.icon, SOFTWARE_CONSTRAINTS.ICON_MAX) || 'default';
 
   return {
     name: input.name.trim().slice(0, SOFTWARE_CONSTRAINTS.NAME_MAX),

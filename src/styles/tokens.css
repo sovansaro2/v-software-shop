@@ -1,19 +1,15 @@
-/* ============================================================================
-   V SOFTWARE — CENTRALIZED DESIGN SYSTEM TOKENS (PHASE 1)
-   Identity: Cosmic Glass + Metallic 3D + Refined Motion + Minimal UI
-   Themes:   Arctic White Light Mode (default) & Midnight Cosmic Dark Mode
-   ============================================================================ */
+/* V SOFTWARE — Ivory, black and champagne gold */
 
 :root,
 :root[data-theme="light"] {
   /* Canvas & Ambient Field */
-  --bg: #fcfdfe;
+  --bg: #fcfaf5;
   --bg-highlight: #ffffff;
-  --bg-shade: #f4f6fa;
+  --bg-shade: #f4eee4;
   --bg-ambient:
     radial-gradient(62% 48% at 14% 16%, rgba(218, 194, 154, 0.1) 0%, transparent 66%),
-    radial-gradient(54% 46% at 86% 20%, rgba(148, 163, 184, 0.11) 0%, transparent 68%),
-    radial-gradient(58% 50% at 52% 88%, rgba(203, 213, 225, 0.1) 0%, transparent 70%),
+    radial-gradient(54% 46% at 86% 20%, rgba(188, 152, 100, 0.11) 0%, transparent 68%),
+    radial-gradient(58% 50% at 52% 88%, rgba(232, 207, 165, 0.1) 0%, transparent 70%),
     radial-gradient(
       ellipse 120% 90% at 50% 10%,
       var(--bg-highlight) 0%,
@@ -24,21 +20,21 @@
   /* Grounded Glass & Structural Surfaces */
   --surface: #ffffff;
   --surface-elevated: rgba(255, 255, 255, 0.92);
-  --surface-soft: rgba(15, 23, 42, 0.04);
-  --surface-hover: rgba(15, 23, 42, 0.075);
+  --surface-soft: rgba(49, 32, 17, 0.04);
+  --surface-hover: rgba(49, 32, 17, 0.075);
 
   --glass: rgba(255, 255, 255, 0.82);
   --glass-strong: rgba(255, 255, 255, 0.95);
-  --glass-subtle: rgba(248, 250, 252, 0.72);
+  --glass-subtle: rgba(252, 248, 240, 0.72);
   --glass-card-top: #ffffff;
-  --glass-card-bottom: rgba(248, 250, 252, 0.9);
+  --glass-card-bottom: rgba(252, 248, 240, 0.9);
   --glass-elevated-top: #ffffff;
-  --glass-elevated-bottom: rgba(241, 245, 249, 0.92);
-  --glass-well-bg: rgba(15, 23, 42, 0.03);
+  --glass-elevated-bottom: rgba(249, 241, 228, 0.92);
+  --glass-well-bg: rgba(49, 32, 17, 0.03);
 
   /* Borders & Specular Inner Highlights */
-  --line: rgba(15, 23, 42, 0.08);
-  --line-strong: rgba(15, 23, 42, 0.16);
+  --line: rgba(49, 32, 17, 0.08);
+  --line-strong: rgba(49, 32, 17, 0.16);
   --line-accent: rgba(140, 120, 91, 0.34);
   --inner-highlight: rgba(255, 255, 255, 0.92);
   --inner-highlight-strong: #ffffff;
@@ -50,18 +46,18 @@
   --accent-2: #b69f7d;
 
   /* Typography & High-Contrast Palette (WCAG AA+) */
-  --tx: #0f172a;
-  --tx-secondary: #334155;
-  --mut: #64748b;
+  --tx: #23190e;
+  --tx-secondary: #473826;
+  --mut: #71624f;
   --bronze: #7a6748;
   --accent-soft: rgba(122, 103, 72, 0.12);
-  --focus-ring: rgba(15, 23, 42, 0.72);
+  --focus-ring: rgba(49, 32, 17, 0.72);
   --focus-glow: rgba(140, 120, 91, 0.18);
 
   /* Typography Families & Scale */
-  --font-sans: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
-  --font-display: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Rajdhani", "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+  --font-display: "Rajdhani", "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: "Rajdhani", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --leading-body: 1.6;
   --leading-khmer: 1.72;
 
@@ -71,26 +67,26 @@
   --blur-lg: 28px;
 
   /* Grounded Elevation & Contact Shadows (Zero Excessive Floating Glow) */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-xs: 0 1px 2px rgba(49, 32, 17, 0.05);
   --shadow-sm:
-    0 4px 12px -6px rgba(15, 23, 42, 0.1),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+    0 4px 12px -6px rgba(49, 32, 17, 0.1),
+    0 1px 2px rgba(49, 32, 17, 0.04);
   --shadow-md:
-    0 8px 22px -12px rgba(15, 23, 42, 0.13),
-    0 2px 5px -2px rgba(15, 23, 42, 0.05);
+    0 8px 22px -12px rgba(49, 32, 17, 0.13),
+    0 2px 5px -2px rgba(49, 32, 17, 0.05);
   --shadow-lg:
-    0 14px 32px -16px rgba(15, 23, 42, 0.16),
-    0 3px 8px -3px rgba(15, 23, 42, 0.06);
+    0 14px 32px -16px rgba(49, 32, 17, 0.16),
+    0 3px 8px -3px rgba(49, 32, 17, 0.06);
   --shadow-panel:
-    0 18px 42px -18px rgba(15, 23, 42, 0.19),
-    0 4px 12px -4px rgba(15, 23, 42, 0.07);
+    0 18px 42px -18px rgba(49, 32, 17, 0.19),
+    0 4px 12px -4px rgba(49, 32, 17, 0.07);
   --shadow-btn-primary:
-    0 2px 8px -3px rgba(15, 23, 42, 0.3),
+    0 2px 8px -3px rgba(49, 32, 17, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
   --shadow-btn-primary-hover:
-    0 4px 12px -4px rgba(15, 23, 42, 0.36),
+    0 4px 12px -4px rgba(49, 32, 17, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --shadow-inset-well: inset 0 1px 2px rgba(15, 23, 42, 0.035);
+  --shadow-inset-well: inset 0 1px 2px rgba(49, 32, 17, 0.035);
 
   /* Standardized Radius Scale */
   --radius-sm: 10px;
@@ -110,7 +106,6 @@
   --control-sm: 36px;
   --control-md: 40px;
   --control-lg: 44px;
-  --sz: 58px;
 
   /* Motion Hierarchy Tokens */
   --duration-fast: 140ms;
@@ -129,43 +124,43 @@
 :root.dark,
 :root[data-theme="dark"] {
   /* Canvas & Deep Cosmic Field */
-  --bg: #070810;
-  --bg-highlight: #12152a;
-  --bg-shade: #030408;
+  --bg: #090704;
+  --bg-highlight: #241a0e;
+  --bg-shade: #030201;
 
   /* Grounded Obsidian Glass Surfaces */
-  --surface: rgba(24, 27, 44, 0.82);
-  --surface-elevated: rgba(28, 31, 50, 0.9);
+  --surface: rgba(29, 23, 17, 0.82);
+  --surface-elevated: rgba(33, 26, 18, 0.9);
   --surface-soft: rgba(255, 255, 255, 0.055);
   --surface-hover: rgba(255, 255, 255, 0.1);
 
-  --glass: rgba(15, 17, 30, 0.74);
-  --glass-strong: rgba(14, 16, 28, 0.92);
-  --glass-subtle: rgba(18, 20, 34, 0.62);
-  --glass-card-top: rgba(22, 25, 42, 0.84);
-  --glass-card-bottom: rgba(14, 16, 28, 0.82);
-  --glass-elevated-top: rgba(24, 27, 45, 0.9);
-  --glass-elevated-bottom: rgba(15, 17, 30, 0.88);
+  --glass: rgba(13, 10, 7, 0.74);
+  --glass-strong: rgba(15, 12, 8, 0.92);
+  --glass-subtle: rgba(24, 19, 13, 0.62);
+  --glass-card-top: rgba(34, 27, 19, 0.84);
+  --glass-card-bottom: rgba(15, 12, 8, 0.82);
+  --glass-elevated-top: rgba(38, 30, 21, 0.9);
+  --glass-elevated-bottom: rgba(13, 10, 7, 0.88);
   --glass-well-bg: rgba(255, 255, 255, 0.036);
 
   /* Crisp Borders & Subtle Specular Rim */
-  --line: rgba(255, 255, 255, 0.11);
-  --line-strong: rgba(255, 255, 255, 0.2);
+  --line: rgba(242, 198, 133, 0.19);
+  --line-strong: rgba(242, 198, 133, 0.39);
   --line-accent: rgba(214, 186, 142, 0.34);
   --inner-highlight: rgba(255, 255, 255, 0.11);
   --inner-highlight-strong: rgba(255, 255, 255, 0.15);
 
   /* Brand & Contrast Tokens */
   --ink: #f5f3ee;
-  --ivory: #11121a;
-  --accent: #e9dfc8;
-  --accent-2: #dabf94;
+  --ivory: #170f07;
+  --accent: #ffdfab;
+  --accent-2: #deb275;
 
   /* High-Legibility Starlight Text & Champagne Accent */
-  --tx: #f6f4ef;
-  --tx-secondary: #cfcedb;
-  --mut: #abaabf;
-  --bronze: #dabf94;
+  --tx: #fff2dc;
+  --tx-secondary: #e1d2bb;
+  --mut: #c7b79f;
+  --bronze: #deb275;
   --accent-soft: rgba(218, 191, 148, 0.14);
   --focus-ring: rgba(218, 191, 148, 0.86);
   --focus-glow: rgba(218, 191, 148, 0.22);

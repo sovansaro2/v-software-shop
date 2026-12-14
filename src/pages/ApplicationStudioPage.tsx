@@ -385,7 +385,7 @@ export default function ApplicationStudioPage() {
 
   const handleRemoveCustomIcon = () => {
     const prevIcon = form.icon;
-    setForm((prev) => ({ ...prev, icon: 'photopro' }));
+    setForm((prev) => ({ ...prev, icon: 'default' }));
     setIconUpload(INITIAL_UPLOAD_STATE);
     if (
       prevIcon &&
